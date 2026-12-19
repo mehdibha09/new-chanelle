@@ -9,6 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "render:episode": "node scripts/render-episode.mjs",
     "predev": "node scripts/generate-audio.mjs public/audio/EP000-effects.wav",
     "dev": "vite --host 0.0.0.0",
     "prebuild": "node scripts/generate-audio.mjs public/audio/EP000-effects.wav",
@@ -24,6 +25,7 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "three": "^0.187.0"
   },
   "devDependencies": {

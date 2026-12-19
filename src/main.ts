@@ -1,6 +1,8 @@
+import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
 import { Renderer } from "./core/Renderer";
 import { PALETTE } from "./core/MaterialLibrary";
 import { demoScene } from "./scenes/demo";
+import { paperBridgeScene } from "./scenes/paperBridge";
 import type { QualityName, QualityProfile } from "./types/engine";
 import renderingConfig from "../config/rendering.json";
 
@@ -10,12 +12,22 @@ const app = document.querySelector<HTMLElement>("#app");
 const controls = document.querySelector<HTMLElement>("#controls");
 if (!stage || !app || !controls) throw new Error("Preview page is missing required elements");
 
-const exportMode = new URLSearchParams(location.search).get("export") === "1";
+const query = new URLSearchParams(location.search);
+const exportMode = query.get("export") === "1";
+const activeScene = query.get("scene") === "paper-bridge" ? paperBridgeScene : demoScene;
 const requestedQuality = new URLSearchParams(location.search).get("quality") as QualityName | null;
 const initialQuality: QualityName = requestedQuality && requestedQuality in profiles ? requestedQuality : "preview";
 const makeProfile = (name: QualityName): QualityProfile => ({ name, ...profiles[name] });
-const engine = new Renderer(stage, makeProfile(initialQuality), demoScene.durationSeconds);
-demoScene.build({
+const scrubberInput = document.querySelector<HTMLInputElement>("#scrubber");
+if (scrubberInput) scrubberInput.max = String(activeScene.durationSeconds);
+const previewTitle = document.querySelector<HTMLElement>("#preview-title");
+if (previewTitle) previewTitle.textContent = activeScene.title;
+
+await document.fonts.load('700 72px "IBM Plex Sans Arabic"', "جسر من ورقة");
+await document.fonts.ready;
+
+const engine = new Renderer(stage, makeProfile(initialQuality), activeScene.durationSeconds);
+activeScene.build({
   scene: engine.scene,
   materials: engine.materials,
   camera: engine.cameraManager,
@@ -38,12 +50,12 @@ const playEffectsFromCurrentTime = (): void => {
   });
 };
 const draw = (time: number): void => {
-  currentTime = Math.max(0, Math.min(demoScene.durationSeconds, time));
+  currentTime = Math.max(0, Math.min(activeScene.durationSeconds, time));
   engine.renderFrame(currentTime);
   const scrubber = document.querySelector<HTMLInputElement>("#scrubber");
   const timeReadout = document.querySelector<HTMLElement>("#time-readout");
   if (scrubber && document.activeElement !== scrubber) scrubber.value = String(currentTime);
-  if (timeReadout) timeReadout.textContent = `${currentTime.toFixed(2)} / ${demoScene.durationSeconds.toFixed(2)} s`;
+  if (timeReadout) timeReadout.textContent = `${currentTime.toFixed(2)} / ${activeScene.durationSeconds.toFixed(2)} s`;
 };
 
 const button = (id: string): HTMLButtonElement | null => document.querySelector(`#${id}`);
@@ -92,10 +104,10 @@ function animate(clock: number): void {
     if (lastClock !== 0) {
       const delta = Math.min((clock - lastClock) / 1000, 0.1);
       const nextTime = currentTime + delta;
-      if (nextTime >= demoScene.durationSeconds) {
+      if (nextTime >= activeScene.durationSeconds) {
         playing = false;
         pauseEffects();
-        draw(demoScene.durationSeconds);
+        draw(activeScene.durationSeconds);
       } else {
         draw(nextTime);
       }
@@ -110,7 +122,7 @@ if (exportMode) {
   app.classList.add("export-mode");
   window.__builderStudio = {
     renderFrame(timeSeconds: number) { draw(timeSeconds); },
-    durationSeconds: demoScene.durationSeconds,
+    durationSeconds: activeScene.durationSeconds,
     width: engine.quality.width,
     height: engine.quality.height,
   };
