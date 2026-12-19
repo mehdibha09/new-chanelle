@@ -28,7 +28,7 @@ const beatsFlat = script.flatMap(row => row.slice(2));
 
 // segmented scrub bar + chapters popup
 const ticks = script.map((row, i) => {
-  const segEl = document.createElement('i'); segEl.innerHTML = '<b></b>'; bar.appendChild(segEl);
+  const segEl = document.createElement('i'); segEl.innerHTML = '<b></b>'; segEl.style.flex = String(scenes[i].end - scenes[i].start); bar.appendChild(segEl);
   const b = document.createElement('button');
   b.innerHTML = `<span>${i + 1}. ${row[0]} — ${row[1]}</span><small>${fmt(scenes[i].start)}</small>`;
   b.onclick = () => { seek(scenes[i].start + 0.4); closePopups(); run(true); };
@@ -183,7 +183,11 @@ let position = 0, playing = false, speed = 1, muted = false;
 let anchor = 0, started = 0, raf = 0, lastFrame = 0, lastChapter = -1;
 let recording = false, recorder = null, recordChunks = [], outputCanvas = null, recordingCanceled = false;
 
+function refreshCover(t) {
+  document.body.classList.toggle('opening', !playing && !recording && t === 0 && !params.has('t') && !document.body.classList.contains('clean'));
+}
 function updateChrome(t) {
+  refreshCover(t);
   const index = sceneAt(t), sc = scenes[index];
   const local = clamp(t - sc.start, 0, sc.end - sc.start - 1e-6);
   clockEl.innerHTML = fmt(t) + '<span>/ ' + fmt(TOTAL) + '</span>';
@@ -207,6 +211,7 @@ function seek(t) {
   paint(position);
 }
 function updatePlayButton() {
+  refreshCover(position);
   document.body.classList.toggle('playing', playing);
   playBtn.innerHTML = svgIcon(playing ? 'pause' : 'play');
   playBtn.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
@@ -385,8 +390,5 @@ resize();
 paint(position);
 updatePlayButton();
 sound();
-if (!params.has('t') && !document.body.classList.contains('clean')) {
-  // stay paused until the viewer presses play (browser autoplay-friendly)
-  message(`اضغط تشغيل أو مسافة للبدء · مدة الفيلم ${ar(fmt(TOTAL))}`, true);
-  setTimeout(() => { if (!playing && !recording) noticeEl.hidden = true; }, 5200);
-}
+$('cover').onclick = () => { if (!document.querySelector('.popup:not([hidden])')) run(true); };
+document.fonts.ready.then(() => { if (!playing) paint(position); });

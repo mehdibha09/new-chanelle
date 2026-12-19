@@ -47,14 +47,14 @@ function poly(c, pts, fill, stroke, lw){
 }
 function txt(c, str, x, y, size, col, o = {}){
   c.save(); c.font = `${o.w || 700} ${size}px ${FONT}`; c.fillStyle = col;
-  c.globalAlpha = o.a ?? 1; c.textAlign = o.align || 'center'; c.textBaseline = o.base || 'middle';
+  c.globalAlpha *= o.a ?? 1; c.textAlign = o.align || 'center'; c.textBaseline = o.base || 'middle';
   c.direction = o.dir || 'rtl'; if (o.ls) c.letterSpacing = o.ls + 'px';
   c.fillText(str, x, y); c.restore();
 }
 function label(c, text, x, y, o = {}){
   if ((o.a ?? 1) <= 0.01) return;
   const s = o.s || 24;
-  c.save(); c.globalAlpha = o.a ?? 1; c.font = `${o.w || 700} ${s}px ${FONT}`; c.direction = 'rtl';
+  c.save(); c.globalAlpha *= o.a ?? 1; c.font = `${o.w || 700} ${s}px ${FONT}`; c.direction = 'rtl';
   const w = c.measureText(text).width + s * 1.2, h = s * 1.72;
   if (o.shadow !== false){ c.shadowColor = 'rgba(32,36,42,.2)'; c.shadowBlur = 16; c.shadowOffsetY = 4; }
   rr(c, x - w / 2, y - h / 2, w, h, o.r ?? h / 2);

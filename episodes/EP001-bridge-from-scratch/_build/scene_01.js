@@ -4,13 +4,17 @@ DRAW[0] = (c, L, S, sc) => {
   const rim = 566, xL = 700, xR = 1180, mid = (xL + xR) / 2;
   const ease = (a, b) => eIO(clamp((L - a) / (b - a)));
   valley(c, xL, xR, { rim });
-  // cliff strata hint + rim label
-  txt(c, '٥٠ م للأسفل تقريباً', 120, rim + 96, 20, C.muted, { align: 'right', a: at(1, 0.6) * off(4, 0.4) });
-
   // span + depth dimensions
   dimH(c, xL, xR, rim + 74, '١٢ م', C.ink, { a: at(1, 0.6) * off(4, 0.4), s: 28 });
-  dimV(c, 170, rim, 980, '≈ ٥٠ م', C.ink, { a: at(1, 0.6) * off(4, 0.4), dx: 118, s: 26 });
+  dimV(c, 1260, rim, 784, '≈ ٥٠ م', C.ink, { a: at(1, 0.6) * off(4, 0.4), dx: 118, s: 26 });
 
+  if(L<q(4)){
+    const a=off(4,.45);c.save();c.globalAlpha=a;
+    line(c,1420,rim-14,1420,364,C.dark,7);
+    c.beginPath();c.moveTo(1424,368);c.lineTo(1540,404);c.lineTo(1424,441);c.fillStyle=C.red;c.fill();
+    curveQ(c,735,440,960,195,1320,420,C.orange,6,[15,20]);
+    arrow(c,1290,402,1320,420,C.orange,6,24);c.restore();
+  }
   // ---- bridge state ----
   const steel = at(6, 0.45);
   const wood = at(4, 0.5) * (1 - at(6, 0.3));

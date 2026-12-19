@@ -9,16 +9,16 @@ DRAW[1] = (c, L, S, sc) => {
   const t2 = eOut(seg(L, q(2), q(2) + 0.45));
   if (t0 > 0.01) {
     c.save(); c.globalAlpha = t0; c.translate(960, 360 + (1 - e1) * 24);
-    txt(c, 'مهدي', 0, 0, 210, C.ink, { w: 800 });
-    c.fillStyle = C.orange; c.beginPath(); c.arc(268, 52, 20, 0, 7); c.fill();
+    txt(c, 'مهدي', 0, 0, 164, C.ink, { w: 800 });
+    c.fillStyle = C.orange; c.beginPath(); c.arc(254, 44, 20, 0, 7); c.fill();
     c.restore();
     const s1 = at(1, 0.5) * off(2, 0.25);
-    if (s1 > 0.01) { c.save(); c.globalAlpha = s1; txt(c, 'نبني، نجرّب، ونفهم شلون يشتغل العالم — من الصفر.', 960, 500, 42, C.muted, { w: 700 }); c.restore(); }
+    if (s1 > 0.01) { c.save(); c.globalAlpha = s1; txt(c, 'نبني، نجرّب، ونفهم شلون يشتغل العالم — من الصفر.', 960, 526, 39, C.muted, { w: 700 }); c.restore(); }
   }
   if (t2 > 0.01) {
     c.save(); c.globalAlpha = t2; c.translate(960, 360); c.scale(0.9 + 0.1 * t2, 0.9 + 0.1 * t2);
-    txt(c, 'من الصفر', 0, 0, 200, C.ink, { w: 800 });
-    fillRR(c, -240, 96, 480 * t2, 14, 7, C.orange);
+    txt(c, 'من الصفر', 0, 0, 166, C.ink, { w: 800 });
+    fillRR(c, -240, 142, 480 * t2, 14, 7, C.orange);
     c.restore();
   }
   // accordion paper bridge

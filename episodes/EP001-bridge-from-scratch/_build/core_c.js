@@ -10,7 +10,7 @@ function dimH(c, x1, x2, y, text, col, o = {}){
 }
 function dimV(c, x, y1, y2, text, col, o = {}){
   col = col || C.ink; if ((o.a ?? 1) <= 0.01) return;
-  c.save();
+  c.save(); c.globalAlpha *= o.a ?? 1;
   line(c, x - 14, y1, x + 14, y1, col, 3); line(c, x - 14, y2, x + 14, y2, col, 3);
   arrow(c, x, y1 + 6, x, y2 - 6, col, 3, 13); arrow(c, x, y2 - 6, x, y1 + 6, col, 3, 13);
   if (text) label(c, text, x + (o.dx ?? -64), (y1 + y2) / 2, { s: o.s || 23 });

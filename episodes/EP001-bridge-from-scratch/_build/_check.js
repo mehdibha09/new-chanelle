@@ -36,7 +36,7 @@ const W = 1920, H = 1080, CX = 960;
 const C = { bg:'#F4F3EF', ink:'#20242A', orange:'#FF8A00', red:'#EF4444', teal:'#14B8A6',
   muted:'#707783', line:'#A5A9B0', steel:'#6C7683', dark:'#3A4350', concrete:'#C6C2B7',
   wood:'#B98A5A', stone:'#C9BBA2', water:'#8FC8D8', sand:'#DCC9A0', rock:'#8E949C', gold:'#E3A008' };
-const FONT = '"Noto Sans Arabic UI","IBM Plex Sans Arabic","Noto Sans Arabic",Tajawal,Tahoma,Arial';
+const FONT = 'Cairo,"Noto Sans Arabic UI","IBM Plex Sans Arabic","Noto Sans Arabic",Tajawal,Tahoma,Arial';
 
 /* ---------------- Math helpers ---------------- */
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
@@ -143,14 +143,14 @@ function poly(c, pts, fill, stroke, lw){
 }
 function txt(c, str, x, y, size, col, o = {}){
   c.save(); c.font = `${o.w || 700} ${size}px ${FONT}`; c.fillStyle = col;
-  c.globalAlpha = o.a ?? 1; c.textAlign = o.align || 'center'; c.textBaseline = o.base || 'middle';
+  c.globalAlpha *= o.a ?? 1; c.textAlign = o.align || 'center'; c.textBaseline = o.base || 'middle';
   c.direction = o.dir || 'rtl'; if (o.ls) c.letterSpacing = o.ls + 'px';
   c.fillText(str, x, y); c.restore();
 }
 function label(c, text, x, y, o = {}){
   if ((o.a ?? 1) <= 0.01) return;
   const s = o.s || 24;
-  c.save(); c.globalAlpha = o.a ?? 1; c.font = `${o.w || 700} ${s}px ${FONT}`; c.direction = 'rtl';
+  c.save(); c.globalAlpha *= o.a ?? 1; c.font = `${o.w || 700} ${s}px ${FONT}`; c.direction = 'rtl';
   const w = c.measureText(text).width + s * 1.2, h = s * 1.72;
   if (o.shadow !== false){ c.shadowColor = 'rgba(32,36,42,.2)'; c.shadowBlur = 16; c.shadowOffsetY = 4; }
   rr(c, x - w / 2, y - h / 2, w, h, o.r ?? h / 2);
@@ -213,7 +213,7 @@ function dimH(c, x1, x2, y, text, col, o = {}){
 }
 function dimV(c, x, y1, y2, text, col, o = {}){
   col = col || C.ink; if ((o.a ?? 1) <= 0.01) return;
-  c.save();
+  c.save(); c.globalAlpha *= o.a ?? 1;
   line(c, x - 14, y1, x + 14, y1, col, 3); line(c, x - 14, y2, x + 14, y2, col, 3);
   arrow(c, x, y1 + 6, x, y2 - 6, col, 3, 13); arrow(c, x, y2 - 6, x, y1 + 6, col, 3, 13);
   if (text) label(c, text, x + (o.dx ?? -64), (y1 + y2) / 2, { s: o.s || 23 });
@@ -456,13 +456,17 @@ DRAW[0] = (c, L, S, sc) => {
   const rim = 566, xL = 700, xR = 1180, mid = (xL + xR) / 2;
   const ease = (a, b) => eIO(clamp((L - a) / (b - a)));
   valley(c, xL, xR, { rim });
-  // cliff strata hint + rim label
-  txt(c, '٥٠ م للأسفل تقريباً', 120, rim + 96, 20, C.muted, { align: 'right', a: at(1, 0.6) * off(4, 0.4) });
-
   // span + depth dimensions
   dimH(c, xL, xR, rim + 74, '١٢ م', C.ink, { a: at(1, 0.6) * off(4, 0.4), s: 28 });
-  dimV(c, 170, rim, 980, '≈ ٥٠ م', C.ink, { a: at(1, 0.6) * off(4, 0.4), dx: 118, s: 26 });
+  dimV(c, 1260, rim, 784, '≈ ٥٠ م', C.ink, { a: at(1, 0.6) * off(4, 0.4), dx: 118, s: 26 });
 
+  if(L<q(4)){
+    const a=off(4,.45);c.save();c.globalAlpha=a;
+    line(c,1420,rim-14,1420,364,C.dark,7);
+    c.beginPath();c.moveTo(1424,368);c.lineTo(1540,404);c.lineTo(1424,441);c.fillStyle=C.red;c.fill();
+    curveQ(c,735,440,960,195,1320,420,C.orange,6,[15,20]);
+    arrow(c,1290,402,1320,420,C.orange,6,24);c.restore();
+  }
   // ---- bridge state ----
   const steel = at(6, 0.45);
   const wood = at(4, 0.5) * (1 - at(6, 0.3));
@@ -624,16 +628,16 @@ DRAW[1] = (c, L, S, sc) => {
   const t2 = eOut(seg(L, q(2), q(2) + 0.45));
   if (t0 > 0.01) {
     c.save(); c.globalAlpha = t0; c.translate(960, 360 + (1 - e1) * 24);
-    txt(c, 'مهدي', 0, 0, 210, C.ink, { w: 800 });
-    c.fillStyle = C.orange; c.beginPath(); c.arc(268, 52, 20, 0, 7); c.fill();
+    txt(c, 'مهدي', 0, 0, 164, C.ink, { w: 800 });
+    c.fillStyle = C.orange; c.beginPath(); c.arc(254, 44, 20, 0, 7); c.fill();
     c.restore();
     const s1 = at(1, 0.5) * off(2, 0.25);
-    if (s1 > 0.01) { c.save(); c.globalAlpha = s1; txt(c, 'نبني، نجرّب، ونفهم شلون يشتغل العالم — من الصفر.', 960, 500, 42, C.muted, { w: 700 }); c.restore(); }
+    if (s1 > 0.01) { c.save(); c.globalAlpha = s1; txt(c, 'نبني، نجرّب، ونفهم شلون يشتغل العالم — من الصفر.', 960, 526, 39, C.muted, { w: 700 }); c.restore(); }
   }
   if (t2 > 0.01) {
     c.save(); c.globalAlpha = t2; c.translate(960, 360); c.scale(0.9 + 0.1 * t2, 0.9 + 0.1 * t2);
-    txt(c, 'من الصفر', 0, 0, 200, C.ink, { w: 800 });
-    fillRR(c, -240, 96, 480 * t2, 14, 7, C.orange);
+    txt(c, 'من الصفر', 0, 0, 166, C.ink, { w: 800 });
+    fillRR(c, -240, 142, 480 * t2, 14, 7, C.orange);
     c.restore();
   }
   // accordion paper bridge
@@ -1803,6 +1807,250 @@ DRAW[8] = (c, L, S, sc) => {
 };
 
 
+/* ===== scene_10.js ===== */
+// A consistent river elevation for the second half of the film.
+function riverStage(c,L,level=660){
+  valley(c,290,1630,{rim:512,land:'#dec5a6'});
+  water(c,290,1630,level,L);
+}
+function weight(c,x,y){
+  line(c,x,y,x,y+60,C.ink,7);
+  fillRR(c,x-57,y+45,114,75,12,C.orange,C.ink,5);
+  txt(c,'٣٠ طن',x,y+82,26,C.ink);
+}
+DRAW[9]=(c,L,S,sc)=>{
+  const {at,q,win}=cues(sc,L), scour=win(8,14,1.6), sink=win(7,13,.9)*28;
+  const level=790-165*at(3,1.5);
+  riverStage(c,L,level);
+  ribbon(c,290,1630,x=>710+scour*100*Math.exp(-((x-960)**2)/20000),()=>1080,C.sand,C.wood,5,70);
+  if(L>q(5))for(let i=0;i<6;i++){
+    const x=340+((i*208+L*160)%1120);arrow(c,x,667,x+95,667,'#2589ad',5,14);
+  }
+  const h=at(0,.8)*(1-at(18,.8));
+  if(h>.01){
+    fillRR(c,921,702+sink-165*h,78,165*h,4,C.concrete,C.ink,5);
+    fillRR(c,876,680+sink,168,38,6,C.steel,C.ink,4);
+    for(const x of [900,960,1020])if(at(13))fillRR(c,x-12,717,24,200*at(13),3,C.dark,C.ink,3);
+    for(let i=0;i<14;i++)if(at(14))fillRR(c,800+i*23,700-rnd(i)*14,28,24,12,C.steel,C.dark,3);
+  }
+  deckSide(c,285,1635,500,50,sink);
+  if(win(1,3)>.01){dimH(c,290,940,360,'نصف البحر',C.ink,{a:win(1,3)});dimH(c,980,1630,360,'نصف البحر',C.ink,{a:win(1,3)});}
+  if(L>q(8)&&L<q(15)){
+    const x=1120+60*scour;arrow(c,x,340,1010,656,C.red,6,22);label(c,L<q(13)?'النحر حول الأساس':'خوازيق عميقة',x,307,{s:36});
+  }
+  if(L>q(15)){
+    const x=lerp(380,732,at(15,1.8))+680*at(18,2.4);
+    c.save();c.translate(x,level+Math.sin(L*4)*4);fillRR(c,-70,-53,95,48,5,'white',C.ink,4);
+    for(let i=0;i<3;i++)fillRR(c,-60+i*27,-43,18,14,2,C.dark);
+    fillRR(c,-112,-20,224,40,19,C.orange,C.ink,4);c.restore();
+  }
+};
+
+
+/* ===== scene_11.js ===== */
+DRAW[10]=(c,L,S,sc)=>{
+  const {at,q,win}=cues(sc,L);riverStage(c,L,745);
+  const flip=at(12,1.1), slip=win(8,10)*56;
+  const y=x=>576+(1-2*flip)*(148*((x-960)/670)**2-122)+slip;
+  for(let i=0;i<26;i++){
+    const x=290+i*1340/26;
+    c.save();c.translate(0,220*(1-at(2,1.3)));c.globalAlpha=.28+.72*at(2);
+    ribbon(c,x,x+51.5,y,u=>y(u)+58,i%2?'#d9bb94':'#eccfa4',C.ink,4,6);c.restore();
+    if(i%3===1&&at(2)>.98&&flip<.1)line(c,x+20,440,x+20,y(x+20),C.dark,10);
+  }
+  if(flip<.98){
+    for(const x of [230,1630])fillRR(c,x,432,60,178,4,C.concrete,C.ink,4);
+    deckSide(c,230,1690,398,44,slip);
+  }
+  if(L>q(3)&&L<q(12)){
+    truck(c,960,394+slip,1.1);arrow(c,960,151,960,246,C.orange,9,30);
+    for(const d of [-1,1]){
+      for(let j=0;j<4;j++){const x=960+d*(40+j*140+L*50%60);arrow(c,x,y(x)+28,x+d*94,y(x+d*94)+28,C.red,7,21);}
+      if(at(6))arrow(c,960+d*659,645,960+d*(663+at(7)*220),645,C.red,12,30);
+    }
+    label(c,L<q(6)?'ضغط':'دفع جانبي',1300,280,{s:36});
+  }
+};
+
+
+/* ===== scene_12.js ===== */
+// Shared cable-stayed bridge, with optional construction and deflection.
+function stayed(c,{top=186,span=1,rise=1,sag=0,stress=0,join=true,visible=1}={}){
+  for(const x of [625,1295]){
+    pylon(c,x,755,755-(755-top)*rise,57);
+    fillRR(c,x-88,706,176,46,6,C.dark,C.ink,4);
+    for(const d of [-1,1])for(let j=1;j<=7;j++){
+      const r=j*46;if(r>335*span)continue;
+      const xx=x+r*d;
+      line(c,x,top+14+(7-j)*22,xx,496+sag*(1-((xx-960)/670)**2),mixHex('#ce7026','#ed3131',stress),5);
+    }
+    if(!join&&span>.03)deckSide(c,x-335*span,x+335*span,500,55,0);
+  }
+  if(join&&visible>.01){c.save();c.globalAlpha=visible;deckSide(c,288,1632,500,54,sag);c.restore();}
+}
+DRAW[11]=(c,L,S,sc)=>{
+  const {q,at}=cues(sc,L);riverStage(c,L,685);
+  if(L>=q(17)){stayed(c);label(c,'جسر مدعوم بالكوابل',960,226,{s:31});return;}
+  const lift=at(6,1.4), y=320-lift*140, drop=155*at(2)+42*at(10);
+  const cable=x=>y+drop*(1-((x-960)/520)**2);
+  for(const x of [440,1480]){
+    pylon(c,x,765,y,55);
+    if(at(6))line(c,x,y,x===440?155:1765,500,C.dark,10);
+    if(L>=q(11))fillRR(c,x===440?95:1700,473,132,80,9,C.steel,C.ink,4);
+  }
+  ribbon(c,440,1480,cable,x=>cable(x)+10,L<q(5)?C.wood:C.steel,C.ink,3,72);
+  if(L<q(7))weight(c,960,cable(960));
+  else{
+    for(let x=470;x<1480;x+=70)line(c,x,cable(x)+10,x,500,C.orange,4);
+    deckSide(c,285,1635,500,50,0);
+  }
+  if(L>=q(12)){
+    fillRR(c,806,115,308,100,30,'white',C.line,3);
+    const n=L<q(15)?1:9;
+    for(let i=0;i<n;i++)line(c,840,165+(i-(n-1)/2)*8,1080,165+(i-(n-1)/2)*8,C.steel,n===1?55:5);
+  }
+};
+
+
+/* ===== scene_13.js ===== */
+DRAW[12]=(c,L,S,sc)=>{
+  const {at,q}=cues(sc,L);riverStage(c,L,715);
+  const top=206+231*at(1,4)+48*at(5)-337*at(6,2)+72*at(9);
+  if(L>=q(10)){stayed(c,{top});return;}
+  const tension=clamp(43/Math.max(5,500-top)+.12);
+  for(const x of [625,1295]){
+    pylon(c,x,760,top,58);line(c,x,top,960,500,mixHex(C.teal,C.red,tension),9);
+    arrow(c,960,500,lerp(960,x,.42),lerp(500,top,.42),C.ink,5,22);
+  }
+  weight(c,960,500);gauge(c,1570,190,54,268,tension,{label:'الشد',ls:32});
+  txt(c,ar(Math.round(Math.atan((500-top)/335)*180/Math.PI))+'°',960,376,54,C.ink);
+};
+
+
+/* ===== scene_14.js ===== */
+DRAW[13]=(c,L,S,sc)=>{
+  const {at,q}=cues(sc,L);riverStage(c,L);
+  const progress=[1,3,5,7,9,11,12].reduce((a,i)=>a+at(i,.8),0)/7;
+  stayed(c,{span:progress*.94,rise:at(0,1),join:L>=q(16)});
+  if(L>=q(14)&&L<q(16)){
+    const y=660-160*at(14,1.4);
+    deckSide(c,939,981,y,54,0);
+    for(const x of [945,975])line(c,x,230,x,y,C.dark,3);
+    arrow(c,960,405,960,310,C.teal,7,22);
+  }
+  if(L>q(17))truck(c,215+740*at(17,2),496,.86,{spin:L*6});
+  if(at(19))sun(c,1590,242,72,L,at(19));
+};
+
+
+/* ===== scene_15.js ===== */
+DRAW[14]=(c,L,S,sc)=>{
+  const {at,q,win}=cues(sc,L), expand=at(1,2), gap=110-92*expand+40*at(6);
+  sun(c,1500,220,80,L,1);valley(c,350,1570,{rim:512});
+  for(const d of [-1,1]){
+    const edge=960+d*gap/2;
+    deckSide(c,d<0?340:edge,d<0?edge:1580,500,80,0);
+    const x=960+d*525;
+    fillRR(c,x-100,628,200,125,4,C.concrete,C.ink,4);
+    for(let j=-1;j<=1;j++)fillRR(c,x+j*52-21-d*at(5)*20,582,44,44,22,C.steel,C.ink,4);
+    arrow(c,x,420,x-d*(80+110*expand),420,C.orange,9,22);
+    if(at(4)&&L<q(5))xmark(c,x,602,66,C.red,10);
+  }
+  dimH(c,740,1180,336,'≈ ٥٠ سم لكل كيلومتر',C.ink,{a:win(2,6),s:32});
+  if(L>=q(6)){
+    fillRR(c,922,496,76,48,4,C.dark,C.ink,4);
+    for(let i=0;i<6;i++)line(c,930+i*12,505,930+i*12,535,C.orange,5);
+    const x=lerp(465,1460,seg(L,q(7),q(10)));
+    truck(c,x,495-6*Math.exp(-(((Math.abs(x-960)-62)/14)**2)),1,{spin:x/25});
+    if(win(8,9))label(c,'تك ... تك',960,264,{s:40});
+  }
+};
+
+
+/* ===== scene_16.js ===== */
+DRAW[15]=(c,L,S,sc)=>{
+  const {at,q}=cues(sc,L), strength=(.18+.82*at(2,3))*(1-.92*at(7,2));
+  for(let i=0;i<9;i++){
+    const y=234+i*59;
+    for(let j=0;j<4;j++){
+      const x=((L*370+520*j+43*i)%2100)-180;
+      const dy=(i<4?-1:1)*120*Math.exp(-(((x-910)/400)**2));
+      arrow(c,x,y+dy,x+132,y+dy+Math.sin(L*3+i)*13,'#77bbd3',5,16);
+    }
+  }
+  c.save();c.translate(960,460+Math.cos(5*L)*45*strength);c.rotate(Math.sin(5*L)*.32*strength);
+  const taper=at(7)*134;
+  ribbon(c,-460,460,()=>-53,x=>60-100*clamp((Math.abs(x)-460+taper)/Math.max(1,taper)),C.steel,C.ink,6,60);
+  line(c,-450,-50,450,-50,C.ink,16);
+  for(let x=-300;x<300;x+=100){line(c,x,-42,x+50,45,C.concrete,8);line(c,x+50,45,x+100,-42,C.concrete,8);}
+  if(L>=q(10))fillRR(c,-95,60,190,58,12,C.teal,C.ink,5);
+  c.restore();
+  label(c,L<q(7)?'اهتزاز التوائي':L<q(10)?'مقطع انسيابي':'تخميد الاهتزاز',960,167,{s:32});
+  if(at(14))clockFace(c,1580,302,112,L,at(14));
+};
+
+
+/* ===== scene_17.js ===== */
+DRAW[16]=(c,L,S,sc)=>{
+  const {at,q}=cues(sc,L);
+  if(L<q(8)){
+    const bend=(.8*at(1)-1.4*at(3)+1.4*at(4)+at(5)*Math.sin(10*L)*.58)*(1-at(6));
+    for(const d of [-1,1]){
+      c.save();c.translate(960+d*60*at(6),460+100*at(6));c.rotate(d*bend);
+      line(c,0,0,d*315,0,C.dark,30);line(c,0,-5,d*315,-5,C.line,9);c.restore();
+    }
+    if(at(6))xmark(c,960,490,60,C.red,10);
+    label(c,'التعب المعدني',960,218,{s:36});return;
+  }
+  beamI(c,300,1620,446,181);truck(c,365+L*224%1170,445,1.25,{spin:L*9});
+  const damage=at(9,3)*(1-at(12));
+  for(let j=0;j<7;j++)line(c,960+(j%2)*20,620-j*21*damage,960+(1-j%2)*20,620-(j+1)*21*damage,rgba(C.red,damage),7);
+  if(L>=q(12))line(c,300,637,1620,637,C.teal,12);
+  if(L>=q(14)){
+    const x=500+850*at(14,4);c.beginPath();c.arc(x,545,84,0,Math.PI*2);c.strokeStyle=C.orange;c.lineWidth=9;c.stroke();line(c,x+60,605,x+130,675,C.dark,19);
+  }
+  label(c,L<q(12)?'شقوق متنامية':L<q(14)?'طبقة حماية':'الفحص الدوري',960,182,{s:35});
+};
+
+
+/* ===== scene_18.js ===== */
+DRAW[17]=(c,L,S,sc)=>{
+  const {at,q,win}=cues(sc,L);riverStage(c,L);
+  const x=200+746*seg(L,q(1),q(3))+790*seg(L,q(10),q(13));
+  const sag=14*win(3,13,1.2),u=clamp((x-288)/1344);
+  stayed(c,{sag,stress:.8*win(5,10)});
+  truck(c,x,496+4*u*(1-u)*sag,1,{spin:x/25});
+  if(L<q(2))label(c,'٣٠ طن',x,332,{s:28});
+  if(win(2,5))arrow(c,x,286,x,367,C.orange,8,26);
+  if(win(3,6))arrow(c,x,504,x,580,C.orange,8,20);
+  for(const d of [-1,1]){
+    const tower=960+d*335;
+    if(win(5,6))arrow(c,960+d*50,480,tower,220,C.red,9,26);
+    if(win(6,8))arrow(c,tower,380,tower,690,C.orange,10,28);
+  }
+  if(at(13)){badge(c,960,310,56,true,at(13));label(c,'نجح الاختبار!',960,411,{s:32});}
+};
+
+
+/* ===== scene_19.js ===== */
+DRAW[18]=(c,L,S,sc)=>{
+  const {at,q}=cues(sc,L), vanish=at(3,.8),wings=at(4,1),flight=at(6,3);
+  riverStage(c,L);if(vanish<1){c.save();c.translate(0,660*vanish);stayed(c);c.restore();}
+  if(L<q(8)){
+    c.save();c.translate(1750-790*at(1,2)-1190*flight,0);c.scale(-1,1);
+    truck(c,0,495+109*vanish-170*wings-200*flight,1+.3*wings,{wings,prop:at(5)*L*35,spin:L*3,shadow:!vanish,rot:-.14*flight});
+    c.restore();
+    txt(c,'؟',960,278,112,C.orange,{a:1-wings});
+  }else{
+    const end=at(14);
+    txt(c,L<q(10)?'شكراً للمشاهدة':L<q(12)?'الركيزة':L<q(15)?'مهدي':'من الصفر',960,300,124,C.ink,{w:900});
+    fillRR(c,748,422,424,12,6,C.orange);
+    txt(c,'Builder Studio',960,190,35,C.dark,{dir:'ltr'});
+    sheet(c,960,566,350,178,-.08*end,{});
+  }
+};
+
+
 /* ===== engine.js ===== */
 /* ---------------- Frame dispatch, canvas targets, captions ---------------- */
 const LOGIC_W = W, LOGIC_H = H;
@@ -1847,9 +2095,9 @@ function updateCaption(t) {
   capTag.textContent = `المشهد ${ar(sc.i + 1)} / ${ar(N_SCENES)} · ${sc.tag}`;
   capTitle.textContent = sc.title;
   const silent = b.text.startsWith('[');
-  capSub.textContent = silent ? '…' : b.text;
+  capSub.textContent = silent ? '' : b.text;
   let a = 0;
-  if (!info.pre) {
+  if (!info.pre && !silent) {
     const fi = smooth(clamp((t - b.start) / 0.24));
     const fo = 1 - smooth(clamp((t - (b.end - 0.15)) / 0.15));
     a = clamp(fi * fo);
@@ -1895,7 +2143,7 @@ const beatsFlat = script.flatMap(row => row.slice(2));
 
 // segmented scrub bar + chapters popup
 const ticks = script.map((row, i) => {
-  const segEl = document.createElement('i'); segEl.innerHTML = '<b></b>'; bar.appendChild(segEl);
+  const segEl = document.createElement('i'); segEl.innerHTML = '<b></b>'; segEl.style.flex = String(scenes[i].end - scenes[i].start); bar.appendChild(segEl);
   const b = document.createElement('button');
   b.innerHTML = `<span>${i + 1}. ${row[0]} — ${row[1]}</span><small>${fmt(scenes[i].start)}</small>`;
   b.onclick = () => { seek(scenes[i].start + 0.4); closePopups(); run(true); };
@@ -2050,7 +2298,11 @@ let position = 0, playing = false, speed = 1, muted = false;
 let anchor = 0, started = 0, raf = 0, lastFrame = 0, lastChapter = -1;
 let recording = false, recorder = null, recordChunks = [], outputCanvas = null, recordingCanceled = false;
 
+function refreshCover(t) {
+  document.body.classList.toggle('opening', !playing && !recording && t === 0 && !params.has('t') && !document.body.classList.contains('clean'));
+}
 function updateChrome(t) {
+  refreshCover(t);
   const index = sceneAt(t), sc = scenes[index];
   const local = clamp(t - sc.start, 0, sc.end - sc.start - 1e-6);
   clockEl.innerHTML = fmt(t) + '<span>/ ' + fmt(TOTAL) + '</span>';
@@ -2074,6 +2326,7 @@ function seek(t) {
   paint(position);
 }
 function updatePlayButton() {
+  refreshCover(position);
   document.body.classList.toggle('playing', playing);
   playBtn.innerHTML = svgIcon(playing ? 'pause' : 'play');
   playBtn.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
@@ -2252,9 +2505,6 @@ resize();
 paint(position);
 updatePlayButton();
 sound();
-if (!params.has('t') && !document.body.classList.contains('clean')) {
-  // stay paused until the viewer presses play (browser autoplay-friendly)
-  message(`اضغط تشغيل أو مسافة للبدء · مدة الفيلم ${ar(fmt(TOTAL))}`, true);
-  setTimeout(() => { if (!playing && !recording) noticeEl.hidden = true; }, 5200);
-}
+$('cover').onclick = () => { if (!document.querySelector('.popup:not([hidden])')) run(true); };
+document.fonts.ready.then(() => { if (!playing) paint(position); });
 

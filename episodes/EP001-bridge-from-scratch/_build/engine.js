@@ -41,9 +41,9 @@ function updateCaption(t) {
   capTag.textContent = `المشهد ${ar(sc.i + 1)} / ${ar(N_SCENES)} · ${sc.tag}`;
   capTitle.textContent = sc.title;
   const silent = b.text.startsWith('[');
-  capSub.textContent = silent ? '…' : b.text;
+  capSub.textContent = silent ? '' : b.text;
   let a = 0;
-  if (!info.pre) {
+  if (!info.pre && !silent) {
     const fi = smooth(clamp((t - b.start) / 0.24));
     const fo = 1 - smooth(clamp((t - (b.end - 0.15)) / 0.15));
     a = clamp(fi * fo);
