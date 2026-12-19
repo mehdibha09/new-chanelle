@@ -8,14 +8,21 @@ import { easeInOutCubic, easeOutCubic } from "../utils/easing";
 
 const TOTAL_DURATION = 300;
 const SECTION_STARTS = [0, 62.184, 135, 208.128, 279.576, 300] as const;
-const SECTION_LABELS = [
-  "تگدر ورقة تحمل كتاب؟",
-  "اختبار ١ — الورقة المسطّحة",
-  "فشل... شنو نغيّر؟",
-  "نغيّر الشكل، مو المادة",
-  "نفس الكتاب — اختبار جديد",
-  "هندسة مختلفة، استجابة مختلفة",
-  "تحدّاك: شنو الشكل الأفضل؟",
+const VISUAL_BEATS = [
+  { time: 0, caption: "تحدّي الورقة", card: "ورقة + دعامتين + كتاب", diagram: "kit", zoom: 9.8 },
+  { time: 13, caption: "سطح مسطّح", card: "التجربة الأولى — ورقة مسطّحة", diagram: "flat", zoom: 9.1 },
+  { time: 29, caption: "الحمل في المنتصف", card: "الحمل فوق منتصف الورقة", diagram: "load", zoom: 8.5 },
+  { time: 43, caption: "الانحناء", card: "قوة للأسفل ← انحناء أكبر", diagram: "sag", zoom: 8.1 },
+  { time: 62.184, caption: "اختبار ١", card: "نفس الورقة، بلا طيّات", diagram: "flat", zoom: 9.2 },
+  { time: 82, caption: "فشل الاختبار", card: "النتيجة: السطح ينحني", diagram: "fail", zoom: 8.2 },
+  { time: 104, caption: "معلومة من الفشل", card: "نغيّر الشكل، لا المادة", diagram: "fail", zoom: 9.2 },
+  { time: 135, caption: "طيّات أكورديون", card: "طيّات متكررة ترفع السطح", diagram: "fold", zoom: 8.5 },
+  { time: 161, caption: "شكل متكرر", card: "الشكل يوزّع الانحناء", diagram: "fold", zoom: 8.2 },
+  { time: 188, caption: "نفس الدعامتين", card: "لا نضيف مادة جديدة", diagram: "fold", zoom: 9.1 },
+  { time: 208.128, caption: "إعادة الاختبار", card: "نقارن الشكلين تحت الحمل", diagram: "foldLoad", zoom: 8.4 },
+  { time: 237, caption: "نتيجة هذا الاختبار", card: "النتيجة تعتمد على الورق والمسافة", diagram: "pass", zoom: 9.1 },
+  { time: 260, caption: "هندسة مختلفة", card: "نفس المادة — استجابة مختلفة", diagram: "compare", zoom: 9.5 },
+  { time: 279.576, caption: "تحدّاك!", card: "أنبوب، طيّات، أو مثلثات؟", diagram: "challenge", zoom: 9.8 },
 ] as const;
 
 /** A five-minute illustrative paper-bridge design challenge. */
@@ -51,7 +58,7 @@ export const paperBridgeScene: SceneModule = {
     const segmentsZ = 2;
     const positionsArray: number[] = [];
     const colorsArray: number[] = [];
-    const baseColor = new THREE.Color(PALETTE.primary);
+    const baseColor = new THREE.Color("#F5F1E8");
     for (let ix = 0; ix <= segmentsX; ix++) {
       const x = -length / 2 + (length * ix) / segmentsX;
       for (let iz = 0; iz <= segmentsZ; iz++) {
@@ -86,15 +93,27 @@ export const paperBridgeScene: SceneModule = {
     const cover = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.16, 1.35), materials.get("dark"));
     cover.name = "bookCover";
     cover.castShadow = true;
-    const pages = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.48, 1.29), materials.get("primary"));
+    const pageMaterial = new THREE.MeshStandardMaterial({ color: "#F7F4EC", roughness: 0.92 });
+    const pageEdgeMaterial = new THREE.MeshStandardMaterial({ color: "#C9C5BC", roughness: 0.95 });
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.48, 1.29), pageMaterial);
     pages.name = "bookPages";
     pages.position.y = -0.32;
     pages.castShadow = true;
+    const pageLines: THREE.Mesh[] = [];
+    for (let index = 0; index < 5; index++) {
+      const line = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.012, 0.018), pageEdgeMaterial);
+      line.position.set(0, -0.16 - index * 0.075, 0.657);
+      pageLines.push(line);
+    }
+    const coverMark = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.035, 0.018), materials.get("newComponent"));
+    coverMark.position.set(0.12, 0.04, 0.684);
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.52, 0.035), materials.get("newComponent"));
+    spine.position.set(-0.7, -0.27, 0.675);
     const lowerCover = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 1.35), materials.get("dark"));
     lowerCover.name = "lowerCover";
     lowerCover.position.y = -0.63;
     lowerCover.castShadow = true;
-    book.add(cover, pages, lowerCover);
+    book.add(cover, pages, lowerCover, coverMark, spine, ...pageLines);
     book.position.set(0, 5.4, 0);
     scene.add(book);
 
@@ -118,6 +137,36 @@ export const paperBridgeScene: SceneModule = {
     caption.renderOrder = 10;
     scene.add(caption);
 
+    const questionCanvas = document.createElement("canvas");
+    questionCanvas.width = 240;
+    questionCanvas.height = 240;
+    const questionContext = questionCanvas.getContext("2d");
+    if (!questionContext) throw new Error("Canvas 2D context is unavailable for the question marker");
+    questionContext.fillStyle = PALETTE.newComponent;
+    questionContext.beginPath();
+    questionContext.arc(120, 120, 106, 0, Math.PI * 2);
+    questionContext.fill();
+    questionContext.direction = "rtl";
+    questionContext.textAlign = "center";
+    questionContext.textBaseline = "middle";
+    questionContext.font = '700 148px "IBM Plex Sans Arabic", sans-serif';
+    questionContext.fillStyle = "#FFFFFF";
+    questionContext.fillText("؟", 120, 116);
+    const questionTexture = new THREE.CanvasTexture(questionCanvas);
+    questionTexture.colorSpace = THREE.SRGBColorSpace;
+    const questionMarker = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: questionTexture,
+      transparent: true,
+      depthTest: false,
+      toneMapped: false,
+    }));
+    questionMarker.name = "questionMarkCue";
+    questionMarker.position.set(-3.6, 5.0, 0.85);
+    questionMarker.scale.set(0.78, 0.78, 1);
+    questionMarker.renderOrder = 12;
+    questionMarker.visible = false;
+    scene.add(questionMarker);
+
     const arrow = new THREE.ArrowHelper(
       new THREE.Vector3(0, -1, 0),
       new THREE.Vector3(0, 4.6, 0.1),
@@ -130,10 +179,28 @@ export const paperBridgeScene: SceneModule = {
     arrow.visible = false;
     scene.add(arrow);
 
+    const impactMaterial = new THREE.MeshBasicMaterial({
+      color: PALETTE.newComponent,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    const impactRing = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.25, 48), impactMaterial);
+    impactRing.name = "bookImpactCue";
+    impactRing.position.set(0, paperY + 0.04, 0.9);
+    impactRing.scale.setScalar(0.25);
+    impactRing.visible = false;
+    impactRing.renderOrder = 13;
+    scene.add(impactRing);
+
     const positionAttribute = paperGeometry.getAttribute("position") as THREE.BufferAttribute;
     const colorAttribute = paperGeometry.getAttribute("color") as THREE.BufferAttribute;
     const restPositions = new Float32Array(positionAttribute.array);
     const stressYellow = new THREE.Color("#FACC15");
+    const sideCameraPosition = new THREE.Vector3(0, 1.5, 20);
     const stressRed = new THREE.Color(PALETTE.failure);
     const orange = new THREE.Color(PALETTE.newComponent);
     const teal = new THREE.Color(PALETTE.success);
@@ -154,24 +221,106 @@ export const paperBridgeScene: SceneModule = {
       captionTexture.needsUpdate = true;
     };
 
+    const cardCanvas = document.createElement("canvas");
+    cardCanvas.width = 1280;
+    cardCanvas.height = 360;
+    const cardContext = cardCanvas.getContext("2d");
+    if (!cardContext) throw new Error("Canvas 2D context is unavailable for the storyboard card");
+    const cardTexture = new THREE.CanvasTexture(cardCanvas);
+    cardTexture.colorSpace = THREE.SRGBColorSpace;
+    const cardMaterial = new THREE.SpriteMaterial({ map: cardTexture, transparent: true, depthTest: false, toneMapped: false });
+    const infoCard = new THREE.Sprite(cardMaterial);
+    infoCard.name = "storyBeatCard";
+    infoCard.position.set(3.9, 4.4, 0.45);
+    infoCard.scale.set(6.0, 1.69, 1);
+    infoCard.renderOrder = 9;
+    scene.add(infoCard);
+    let lastCard = "";
+    const setCard = (label: string, diagram: string): void => {
+      const key = `${label}|${diagram}`;
+      if (key === lastCard) return;
+      lastCard = key;
+      cardContext.clearRect(0, 0, cardCanvas.width, cardCanvas.height);
+      cardContext.fillStyle = "rgba(255,255,255,0.96)";
+      cardContext.beginPath();
+      cardContext.roundRect(20, 18, 1240, 324, 28);
+      cardContext.fill();
+      cardContext.fillStyle = PALETTE.newComponent;
+      cardContext.fillRect(24, 28, 14, 304);
+      cardContext.fillStyle = PALETTE.dark;
+      cardContext.direction = "rtl";
+      cardContext.textAlign = "right";
+      cardContext.textBaseline = "middle";
+      cardContext.font = '700 43px "IBM Plex Sans Arabic", sans-serif';
+      cardContext.fillText(label, 1195, 120, 650);
+      cardContext.fillStyle = "#6B7078";
+      cardContext.font = '500 25px "IBM Plex Sans Arabic", sans-serif';
+      cardContext.fillText("تجربة توضيحية — ليست محاكاة إنشائية", 1195, 206, 720);
+      const baseline = 292;
+      cardContext.fillStyle = PALETTE.primary;
+      cardContext.fillRect(90, baseline - 76, 45, 76);
+      cardContext.fillRect(500, baseline - 76, 45, 76);
+      cardContext.fillStyle = PALETTE.dark;
+      cardContext.fillRect(135, baseline - 82, 365, 10);
+      cardContext.fillRect(135, baseline - 6, 365, 10);
+      cardContext.fillStyle = PALETTE.newComponent;
+      if (["fold", "foldLoad", "pass", "challenge"].includes(diagram)) {
+        cardContext.beginPath();
+        cardContext.moveTo(140, baseline - 82);
+        for (let i = 1; i <= 19; i++) cardContext.lineTo(140 + i * 18, baseline - (i % 2 ? 122 : 82));
+        cardContext.lineTo(500, baseline - 82);
+        cardContext.strokeStyle = PALETTE.newComponent;
+        cardContext.lineWidth = 10;
+        cardContext.stroke();
+      } else {
+        cardContext.fillRect(140, baseline - 82, 360, 10);
+        if (diagram === "sag" || diagram === "fail" || diagram === "load") {
+          cardContext.strokeStyle = diagram === "fail" ? PALETTE.failure : PALETTE.newComponent;
+          cardContext.lineWidth = 10;
+          cardContext.beginPath();
+          cardContext.moveTo(140, baseline - 82);
+          cardContext.quadraticCurveTo(320, baseline - (diagram === "fail" ? 24 : 54), 500, baseline - 82);
+          cardContext.stroke();
+        }
+      }
+      if (["load", "sag", "fail", "foldLoad", "pass"].includes(diagram)) {
+        cardContext.fillStyle = PALETTE.dark;
+        cardContext.fillRect(275, baseline - 166, 90, 55);
+        cardContext.fillStyle = "#F4F3EF";
+        cardContext.fillRect(282, baseline - 157, 76, 38);
+        cardContext.strokeStyle = PALETTE.failure;
+        cardContext.lineWidth = 7;
+        cardContext.beginPath();
+        cardContext.moveTo(320, baseline - 108);
+        cardContext.lineTo(320, baseline - 89);
+        cardContext.stroke();
+        cardContext.fillStyle = PALETTE.failure;
+        cardContext.beginPath();
+        cardContext.moveTo(308, baseline - 96);
+        cardContext.lineTo(320, baseline - 80);
+        cardContext.lineTo(332, baseline - 96);
+        cardContext.fill();
+      }
+      cardTexture.needsUpdate = true;
+    };
+
     const updatePaper = (fold: number, bend: number, stress: number, success: number): void => {
-      const foldColor = baseColor.clone().lerp(orange, fold * 0.72);
-      const successColor = foldColor.clone().lerp(teal, success);
       for (let i = 0; i < positionAttribute.count; i++) {
         const x = restPositions[i * 3];
         const z = restPositions[i * 3 + 2];
         const normalizedX = Math.abs(x) / (length / 2);
         const centerInfluence = Math.max(0, 1 - normalizedX * normalizedX);
-        const phase = ((x + length / 2) / length) * 10 * Math.PI * 2;
+        const phase = ((x + length / 2) / length) * 5 * Math.PI * 2;
         const foldShape = Math.abs(Math.sin(phase));
-        const creaseHeight = fold * 0.26 * foldShape;
+        const creaseHeight = fold * 0.38 * foldShape;
         const edgeSoftener = Math.max(0, 1 - Math.pow(Math.abs(z) / 1.35, 4));
         const y = creaseHeight * edgeSoftener - bend * centerInfluence;
         positionAttribute.setY(i, y);
 
+        const creaseColor = baseColor.clone().lerp(orange, fold * foldShape * 0.9).lerp(teal, success);
         const localStress = Math.min(1, stress * centerInfluence);
         const color = localStress < 0.5
-          ? successColor.clone().lerp(stressYellow, localStress * 2)
+          ? creaseColor.lerp(stressYellow, localStress * 2)
           : stressYellow.clone().lerp(stressRed, (localStress - 0.5) * 2);
         colorAttribute.setXYZ(i, color.r, color.g, color.b);
       }
@@ -179,7 +328,6 @@ export const paperBridgeScene: SceneModule = {
       colorAttribute.needsUpdate = true;
       paperGeometry.computeVertexNormals();
       paper.material = materials.get("deck");
-      book.position.y = paperY + 0.72 - bend;
     };
 
     // Reset every mutable property first; section tracks then create a pure time-based pose.
@@ -190,21 +338,23 @@ export const paperBridgeScene: SceneModule = {
       book.rotation.set(0, 0, 0);
       arrow.visible = false;
       arrow.position.set(0, 4.6, 0.1);
+      questionMarker.visible = false;
+      impactRing.visible = false;
+      impactMaterial.opacity = 0;
+      camera.camera.position.copy(sideCameraPosition);
       paper.material = materials.get("deck");
       for (const support of supports) support.material = supportMaterial;
       updatePaper(0, 0, 0, 0);
 
-      let captionIndex = SECTION_STARTS.findIndex((start, index) => time >= start && time < SECTION_STARTS[index + 1]);
-      if (captionIndex < 0) captionIndex = SECTION_LABELS.length - 1;
-      setCaption(SECTION_LABELS[captionIndex]);
+
     });
 
     // Part 1: curiosity shot and the untouched flat sheet; keep the book hovering as a tease.
     timeline.add(0, SECTION_STARTS[1], (time) => {
-      const reveal = easeOutCubic(clamp01((time - 12) / 6));
+      const reveal = 0.45 + 0.55 * easeOutCubic(clamp01(time / 3));
       book.visible = true;
       book.scale.setScalar(Math.max(0.001, reveal));
-      book.position.y = 5.05 + Math.sin(time * 1.2) * 0.035;
+      book.position.y = 5.05;
       arrow.visible = time > 38;
     });
 
@@ -219,30 +369,49 @@ export const paperBridgeScene: SceneModule = {
       updatePaper(0, bend, failure, 0);
       if (local > 44) {
         book.position.y = 1.25;
-        book.rotation.z = Math.sin(local * 5) * 0.045;
+        const settleTime = local - 44;
+        book.rotation.z = Math.sin(settleTime * 8) * 0.045 * Math.exp(-settleTime * 0.65);
       }
     });
 
-    // Part 3: fold the same sheet into repeating corrugations, with no material swap.
+    // Part 3: lift the book away, release the failed bend, then fold the same sheet.
     timeline.add(SECTION_STARTS[2], SECTION_STARTS[3], (local) => {
-      const fold = easeInOutCubic(clamp01((local - 20) / 25));
+      const unbend = easeInOutCubic(clamp01(local / 8));
+      const bend = 0.92 * (1 - unbend);
+      const fold = easeInOutCubic(clamp01((local - 10) / 20));
       const bookDrop = easeInOutCubic(clamp01((local - 58) / 10));
-      book.visible = true;
       book.rotation.z = 0;
-      book.position.y = lerp(5.1, paperY + 0.72, bookDrop);
+      if (local < 8) {
+        book.visible = true;
+        book.scale.setScalar(1);
+        book.position.y = lerp(1.25, 5.1, unbend);
+      } else if (local < 58) {
+        book.visible = false;
+        book.scale.setScalar(0.001);
+        book.position.y = 5.1;
+      } else {
+        book.visible = true;
+        book.scale.setScalar(1);
+        book.position.y = lerp(5.1, paperY + 0.72 + fold * 0.38, bookDrop);
+      }
       arrow.visible = local > 56;
-      updatePaper(fold, 0, 0, 0);
+      updatePaper(fold, bend, 0, 0);
     });
 
     // Part 4: repeat the book test on the folded sheet and show the limited, illustrative response.
     timeline.add(SECTION_STARTS[3], SECTION_STARTS[4], (local) => {
       const fold = 1;
+      const lift = easeOutCubic(clamp01(local / 6));
       const drop = easeInOutCubic(clamp01((local - 24) / 14));
       const test = easeInOutCubic(clamp01((local - 39) / 21));
       const bend = 0.18 * test;
+      const foldedRestY = paperY + 0.72 + fold * 0.38;
       book.visible = true;
+      book.scale.setScalar(1);
       book.rotation.z = 0;
-      book.position.y = lerp(5.1, paperY + 0.72 - bend, drop);
+      book.position.y = local < 24
+        ? lerp(foldedRestY, 5.1, lift)
+        : lerp(5.1, foldedRestY - bend, drop);
       arrow.visible = local > 25 && local < 62;
       updatePaper(fold, bend, 0.24 * test, test > 0.92 ? 1 : 0);
     });
@@ -251,10 +420,52 @@ export const paperBridgeScene: SceneModule = {
     timeline.add(SECTION_STARTS[4], TOTAL_DURATION, (local) => {
       book.visible = true;
       book.rotation.z = 0;
-      book.position.y = paperY + 0.72 - 0.18;
+      book.position.y = paperY + 0.72 + 0.38 - 0.18;
       arrow.visible = false;
       updatePaper(1, 0.18, 0, 1);
-      if (local > 8) setCaption(SECTION_LABELS[6]);
+      if (local > 8) setCaption("تحدّاك: شنو الشكل الأفضل؟");
+    });
+
+    // Frequent narration-matched visual beats: labeled diagrams, close framing, and readable cues.
+    timeline.add(0, TOTAL_DURATION, (time) => {
+      let beatIndex = VISUAL_BEATS.findIndex((beat, index) =>
+        time >= beat.time && time < (VISUAL_BEATS[index + 1]?.time ?? TOTAL_DURATION + 1),
+      );
+      if (beatIndex < 0) beatIndex = VISUAL_BEATS.length - 1;
+      const beat = VISUAL_BEATS[beatIndex];
+      const previousBeat = VISUAL_BEATS[Math.max(0, beatIndex - 1)];
+      const transition = easeInOutCubic(clamp01((time - beat.time) / 2.5));
+      const viewSize = lerp(previousBeat.zoom, beat.zoom, transition);
+      const targetY = lerp(2.65, 3.0, transition);
+      camera.setViewSize(viewSize);
+      camera.setTarget(new THREE.Vector3(0, targetY, 0));
+      caption.position.y = targetY + viewSize * 0.37;
+      setCaption(beat.caption);
+      setCard(beat.card, beat.diagram);
+      const cardPop = 1 + 0.035 * Math.sin(Math.min(1, (time - beat.time) / 0.55) * Math.PI);
+      infoCard.scale.set(6.0 * cardPop, 1.69 * cardPop, 1);
+      infoCard.position.set(3.9, 4.4 + 0.08 * Math.sin(Math.min(1, (time - beat.time) / 0.55) * Math.PI), 0.45);
+
+      const questionStart = time < 10 ? 0 : time >= 22 && time < 29 ? 22 : time >= 270 && time < 280 ? 270 : null;
+      questionMarker.visible = questionStart !== null;
+      if (questionStart !== null) {
+        const entrance = Math.min(1, (time - questionStart) / 0.55);
+        const pulse = 1 + 0.12 * Math.sin(entrance * Math.PI);
+        questionMarker.scale.set(0.78 * pulse, 0.78 * pulse, 1);
+        questionMarker.position.y = 5 + 0.12 * Math.sin(entrance * Math.PI);
+      }
+
+      const impactStart = [84.2, 246.2].find((start) => time >= start && time < start + 1.2);
+      impactRing.visible = impactStart !== undefined;
+      if (impactStart !== undefined) {
+        const impactProgress = clamp01((time - impactStart) / 1.2);
+        impactRing.position.y = impactStart < 100 ? paperY + 0.04 : paperY + 0.42;
+        impactRing.scale.setScalar(0.25 + impactProgress * 1.7);
+        impactMaterial.opacity = 0.55 * (1 - impactProgress);
+      } else {
+        impactMaterial.opacity = 0;
+      }
     });
   },
+
 };

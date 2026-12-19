@@ -46,6 +46,8 @@ test-results/
 *.wav
 *.flac
 *.mp3
+# EP001 voiceover is a source dependency for preview and reproducible export.
+!episodes/EP001-paper-bridge/07_voiceover/*.mp3
 *.aac
 
 # Large local assets

@@ -35,9 +35,9 @@ const voiceFilters = speechFiles.map((_, index) =>
 const filterGraph = [
   voiceFilters,
   `${concatInputs}concat=n=${speechFiles.length}:v=0:a=1[narrationRaw]`,
-  `[narrationRaw]atrim=duration=${duration},asetpts=PTS-STARTPTS[narration]`,
-  `[${speechFiles.length + 1}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=0.22[effects]`,
-  `[narration][effects]amix=inputs=2:duration=longest:dropout_transition=0,alimiter=limit=0.96[aout]`,
+  `[narrationRaw]atrim=duration=${duration},asetpts=PTS-STARTPTS,volume=4.0[voiceMix]`,
+  `[${speechFiles.length + 1}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=0.65[effects]`,
+  `[voiceMix][effects]amix=inputs=2:duration=longest:dropout_transition=0,alimiter=limit=0.89:level=false[aout]`,
 ].join(";");
 const ffmpegArgs = ["-y", "-hide_banner", "-loglevel", "error", "-f", "image2pipe", "-vcodec", "png", "-framerate", String(profile.fps), "-i", "-"];
 for (const speechFile of speechFiles) ffmpegArgs.push("-i", speechFile);

@@ -23,6 +23,8 @@
       .eyebrow { color: var(--muted); font-size: 12px; letter-spacing: .08em; margin: 0 0 5px; }
       h1 { font-size: clamp(20px, 3vw, 28px); line-height: 1.25; margin: 0; font-weight: 700; }
       .disclaimer { color: var(--muted); font-size: 12px; margin: 7px 0 0; }
+      .heading-controls { display: flex; align-items: center; gap: 10px; }
+      .scene-label { color: var(--muted); font-size: 12px; white-space: nowrap; }
       .stage { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--background); }
       canvas { display: block; width: 100%; height: 100%; }
       .controls { display: grid; grid-template-columns: auto minmax(120px, 1fr) auto auto; align-items: center; gap: 12px; }
@@ -38,7 +40,8 @@
       .export-mode .stage { width: 100%; border: 0; border-radius: 0; }
       @media (max-width: 700px) {
         body { padding: 12px; }
-        .heading { align-items: start; flex-direction: column; gap: 4px; }
+        .heading { align-items: start; flex-direction: column; gap: 10px; }
+        .heading-controls { width: 100%; }
         .controls { grid-template-columns: 1fr auto; }
         .buttons { grid-column: 1 / -1; }
         .readout { grid-column: 1; grid-row: 2; text-align: right; }
@@ -50,13 +53,20 @@
     <main id="app">
       <header class="heading">
         <div>
-          <p class="eyebrow">BUILDER STUDIO · EP000</p>
+          <p class="eyebrow" id="episode-label">BUILDER STUDIO · EP000</p>
           <h1 id="preview-title">اختبار تحمّل الجسر</h1>
           <p class="disclaimer">عرض توضيحي حركي — الانحناء ليس محاكاة هندسية مُتحقَّقاً منها.</p>
         </div>
+        <label class="scene-label" for="scene-selector">المشهد
+          <select id="scene-selector" aria-label="اختيار المشهد">
+            <option value="demo">EP000 — اختبار الجسر</option>
+            <option value="paper-bridge">EP001 — جسر من ورقة</option>
+          </select>
+        </label>
       </header>
       <div class="stage" id="stage" aria-label="Bridge load test Three.js preview"></div>
       <audio id="effects-audio" preload="auto" src="/audio/EP000-effects.wav"></audio>
+      <audio id="narration-audio" preload="auto"></audio>
       <section class="controls" id="controls" aria-label="Preview controls">
         <div class="buttons">
           <button id="restart" type="button" aria-label="إعادة من البداية">إعادة</button>

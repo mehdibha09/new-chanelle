@@ -2,7 +2,18 @@
 
 Ordered backlog. Only the first unchecked task should be `IN_PROGRESS` at any time.
 
-## Now — v0.1.0 rendering foundation
+## Now — complete EP001 YouTube-quality cut
+
+- [x] Expand animation into narration-matched visual beats; fix book drop state reset; align fold geometry and infographic.
+- [x] Remove burned-in narration sentences; retain concise Arabic scene labels/question cue and optional SRT sidecar.
+- [x] Improve book/page model, contact-sheet QA, and synchronized SFX positions.
+- [x] Test narration/effects-only mix levels and metadata.
+- [ ] Recheck all representative frames after final motion revisions and revise if needed.
+- [ ] Run end-to-end listening and subtitle/audio synchronization checks on the muxed file.
+- [ ] When the creator allows rendering again, produce draft → review → final 1920×1080 30 fps export and verify with FFprobe.
+- [ ] Create final thumbnail asset, attach YouTube chapters/captions, and receive creator approval before any upload/publication.
+
+## Backlog — v0.1.0 rendering foundation
 
 - [x] Install dependencies: `three`, `typescript`, `vite`, `playwright`, `@sparticuz/chromium`, bundled FFmpeg/FFprobe, and type packages.
 - [x] `src/core/Renderer.ts` — WebGL renderer, quality profiles, shadow map, pixel ratio 1.
@@ -36,12 +47,12 @@ Ordered backlog. Only the first unchecked task should be `IN_PROGRESS` at any ti
 - [ ] v0.3.0 component library expansion.
 - [ ] v0.4.0 animation library expansion.
 - [ ] v0.5.0 educational graphics (arrows, measurements, stress maps).
-- [ ] v0.6.0 Arabic RTL overlays and subtitles.
-- [ ] v0.7.0 audio engine and narration sync.
+- [x] v0.6.0 Arabic RTL overlays and subtitles (EP001 implementation; reusable toolkit remains future work).
+- [x] v0.7.0 audio preview/export integration for EP001 (final-mux verification remains pending).
 - [ ] v0.8.0 automatic montage.
 - [ ] v0.9.0 episode director.
 - [ ] v1.0.0 first complete episode.
 
 ## Blocked
 
-Nothing is blocked. The engine has simply not been started.
+- Updated EP001 full-video render is paused because the creator requested rendering stop. Resume only after creator approval.
