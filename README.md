@@ -52,6 +52,8 @@ npm run render -- --quality=final   # 1080p / 30 fps MP4
 
 Open `http://localhost:5173` for the bridge preview. `npm run capture` captures standard review timestamps; add `-- --quality=final` for 1920×1080 screenshots or pass timestamps as arguments. `npm run render -- --quality=final` exports the six-second 1080p/30 fps H.264 video. Chromium, FFmpeg, and FFprobe are installed as npm dependencies. The bridge deformation is illustrative, not a validated structural simulation.
 
+This checkout is configured to auto-push commits on `arena/c73bbc92-new-chanelle` to the matching `origin` branch through `.githooks/post-commit`. Uncommitted edits are not pushed. To enable the same hook in another checkout, run `git config core.hooksPath .githooks`.
+
 ## Documentation
 
 - `AGENTS.md` — permanent project rules

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+expected_branch="arena/c73bbc92-new-chanelle"
+current_branch="$(git symbolic-ref --quiet --short HEAD || true)"
+
+if [ "$current_branch" != "$expected_branch" ]; then
+  echo "Auto-push skipped: expected $expected_branch, found ${current_branch:-detached HEAD}." >&2
+  exit 0
+fi
+
+exec git push origin "$current_branch"
