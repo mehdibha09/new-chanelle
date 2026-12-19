@@ -64,7 +64,7 @@ script.forEach((row, i) => {
   row.slice(2).forEach(text => {
     let d;
     if (text.startsWith('[')) d = text.length > 30 ? 2.8 : 2.5;
-    else d = clamp(0.35 + normChars(text) / 23.7, 0.95, 5.8);
+    else d = clamp(0.75 + normChars(text) / 13, 2.4, 11);
     d = Math.round(d * 10) / 10;
     beats.push({ i: beats.length, text, start: cur, end: cur + d, dur: d });
     cur += d;
@@ -2092,7 +2092,7 @@ const captionEl = document.getElementById('caption');
 function updateCaption(t) {
   t = normT(t);
   const info = activeBeat(t), sc = info.sc, b = info.beat;
-  capTag.textContent = `المشهد ${ar(sc.i + 1)} / ${ar(N_SCENES)} · ${sc.tag}`;
+  capTag.textContent = sc.tag;
   capTitle.textContent = sc.title;
   const silent = b.text.startsWith('[');
   capSub.textContent = silent ? '' : b.text;
@@ -2145,7 +2145,7 @@ const beatsFlat = script.flatMap(row => row.slice(2));
 const ticks = script.map((row, i) => {
   const segEl = document.createElement('i'); segEl.innerHTML = '<b></b>'; segEl.style.flex = String(scenes[i].end - scenes[i].start); bar.appendChild(segEl);
   const b = document.createElement('button');
-  b.innerHTML = `<span>${i + 1}. ${row[0]} — ${row[1]}</span><small>${fmt(scenes[i].start)}</small>`;
+  b.innerHTML = `<span>${row[0]} — ${row[1]}</span><small>${fmt(scenes[i].start)}</small>`;
   b.onclick = () => { seek(scenes[i].start + 0.4); closePopups(); run(true); };
   chaptersPop.appendChild(b);
   return segEl.querySelector('b');
@@ -2180,7 +2180,7 @@ function message(text, keep = false) {
 const synth = window.speechSynthesis;
 let spokenKey = -1, activeSpeech = null, voiceTrack = null, voiceSource = null, hasWarnedVoice = false;
 function updateVoices() {
-  const prev = reader.value || 'auto';
+  const prev = reader.value || 'off';
   reader.innerHTML = '';
   reader.add(new Option('صوت عربي تلقائي · معاينة', 'auto'));
   if (synth) synth.getVoices().filter(v => /^ar/i.test(v.lang)).forEach(v => reader.add(new Option(v.name, v.voiceURI)));

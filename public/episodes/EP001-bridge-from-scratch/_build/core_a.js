@@ -37,7 +37,7 @@ script.forEach((row, i) => {
   row.slice(2).forEach(text => {
     let d;
     if (text.startsWith('[')) d = text.length > 30 ? 2.8 : 2.5;
-    else d = clamp(0.35 + normChars(text) / 23.7, 0.95, 5.8);
+    else d = clamp(0.75 + normChars(text) / 13, 2.4, 11);
     d = Math.round(d * 10) / 10;
     beats.push({ i: beats.length, text, start: cur, end: cur + d, dur: d });
     cur += d;

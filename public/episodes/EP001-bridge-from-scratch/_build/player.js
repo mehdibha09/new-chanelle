@@ -30,7 +30,7 @@ const beatsFlat = script.flatMap(row => row.slice(2));
 const ticks = script.map((row, i) => {
   const segEl = document.createElement('i'); segEl.innerHTML = '<b></b>'; segEl.style.flex = String(scenes[i].end - scenes[i].start); bar.appendChild(segEl);
   const b = document.createElement('button');
-  b.innerHTML = `<span>${i + 1}. ${row[0]} — ${row[1]}</span><small>${fmt(scenes[i].start)}</small>`;
+  b.innerHTML = `<span>${row[0]} — ${row[1]}</span><small>${fmt(scenes[i].start)}</small>`;
   b.onclick = () => { seek(scenes[i].start + 0.4); closePopups(); run(true); };
   chaptersPop.appendChild(b);
   return segEl.querySelector('b');
@@ -65,7 +65,7 @@ function message(text, keep = false) {
 const synth = window.speechSynthesis;
 let spokenKey = -1, activeSpeech = null, voiceTrack = null, voiceSource = null, hasWarnedVoice = false;
 function updateVoices() {
-  const prev = reader.value || 'auto';
+  const prev = reader.value || 'off';
   reader.innerHTML = '';
   reader.add(new Option('صوت عربي تلقائي · معاينة', 'auto'));
   if (synth) synth.getVoices().filter(v => /^ar/i.test(v.lang)).forEach(v => reader.add(new Option(v.name, v.voiceURI)));

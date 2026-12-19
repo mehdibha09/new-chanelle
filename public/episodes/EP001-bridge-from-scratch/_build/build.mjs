@@ -9,7 +9,7 @@ const fix = (s, a, b) => { if (!s.includes(a)) { console.error('MISSING in shell
 head = fix(head, '<title>ابنِ جسراً يعبر الوادي | Builder Studio · EP.000</title>', '<title>كيف تبني جسراً من الصفر؟ | Builder Studio · EP.001</title>');
 head = fix(head, 'aria-label="فيلم تعليمي: ابنِ جسراً يعبر الوادي"', 'aria-label="فيلم تعليمي: كيف تبني جسراً من الصفر؟"');
 head = fix(head, 'Builder Studio<span class="ep">EP. 000</span>', 'Builder Studio<span class="ep">EP. 001</span>');
-head = fix(head, '<span id="cap-tag">الفصل ١ / ٨ · المهمة</span>', '<span id="cap-tag">المشهد ١ / ١٩ · التحدي</span>');
+head = fix(head, '<span id="cap-tag">الفصل ١ / ٨ · المهمة</span>', '<span id="cap-tag">التحدي</span>');
 head = fix(head, '<h1 id="cap-title">ابنِ جسراً يعبر الوادي</h1>', '<h1 id="cap-title">عندك مشكلة</h1>');
 if (head.includes('</style>')) {
   head = head.replace('</style>', `.disclaimer-sub{position:absolute;top:calc(4.2% + 30px);left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:#727985;white-space:nowrap}\n</style>`);

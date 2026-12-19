@@ -38,7 +38,7 @@ const captionEl = document.getElementById('caption');
 function updateCaption(t) {
   t = normT(t);
   const info = activeBeat(t), sc = info.sc, b = info.beat;
-  capTag.textContent = `المشهد ${ar(sc.i + 1)} / ${ar(N_SCENES)} · ${sc.tag}`;
+  capTag.textContent = sc.tag;
   capTitle.textContent = sc.title;
   const silent = b.text.startsWith('[');
   capSub.textContent = silent ? '' : b.text;
