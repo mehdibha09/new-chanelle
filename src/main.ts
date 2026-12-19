@@ -50,18 +50,59 @@ activeScene.build({
 });
 
 let currentTime = 0;
-let playing = !exportMode;
+let playing = !exportMode && sceneId !== "paper-bridge";
 let lastClock = 0;
 const effectsAudio = document.querySelector<HTMLAudioElement>("#effects-audio");
+const narrationAudio = document.querySelector<HTMLAudioElement>("#narration-audio");
+const narrationClips = [
+  { src: "/episodes/EP001-paper-bridge/07_voiceover/EP001_VO_001.mp3", start: 0, end: 62.184 },
+  { src: "/episodes/EP001-paper-bridge/07_voiceover/EP001_VO_002.mp3", start: 62.184, end: 135 },
+  { src: "/episodes/EP001-paper-bridge/07_voiceover/EP001_VO_003.mp3", start: 135, end: 208.128 },
+  { src: "/episodes/EP001-paper-bridge/07_voiceover/EP001_VO_004.mp3", start: 208.128, end: 279.576 },
+  { src: "/episodes/EP001-paper-bridge/07_voiceover/EP001_VO_005.mp3", start: 279.576, end: 299.712 },
+];
+let narrationClipIndex = -1;
+if (effectsAudio) effectsAudio.src = sceneId === "paper-bridge" ? "/audio/EP001-effects.wav" : "/audio/EP000-effects.wav";
 const pauseEffects = (): void => {
   effectsAudio?.pause();
+  narrationAudio?.pause();
 };
+const syncNarration = (shouldPlay: boolean): void => {
+  if (!narrationAudio || sceneId !== "paper-bridge" || exportMode) return;
+  const selectedIndex = narrationClips.findIndex((clip, index) =>
+    currentTime >= clip.start && (currentTime < clip.end || index === narrationClips.length - 1),
+  );
+  if (selectedIndex < 0) return;
+  const clip = narrationClips[selectedIndex];
+  const sourceChanged = narrationClipIndex !== selectedIndex;
+  if (sourceChanged) {
+    narrationClipIndex = selectedIndex;
+    narrationAudio.src = clip.src;
+    narrationAudio.load();
+  }
+  const seekAndPlay = (): void => {
+    const clipTime = Math.max(0, Math.min(clip.end - clip.start, currentTime - clip.start));
+    if (Math.abs(narrationAudio.currentTime - clipTime) > 0.45) narrationAudio.currentTime = clipTime;
+    if (shouldPlay) void narrationAudio.play().catch((error: unknown) => console.warn("Narration could not start:", error));
+  };
+  if (narrationAudio.readyState >= HTMLMediaElement.HAVE_METADATA) seekAndPlay();
+  else narrationAudio.addEventListener("loadedmetadata", seekAndPlay, { once: true });
+};
+narrationAudio?.addEventListener("ended", () => {
+  if (!playing || sceneId !== "paper-bridge") return;
+  const nextIndex = narrationClipIndex + 1;
+  if (nextIndex >= narrationClips.length) return;
+  narrationClipIndex = nextIndex - 1;
+  currentTime = narrationClips[nextIndex].start;
+  syncNarration(true);
+});
 const playEffectsFromCurrentTime = (): void => {
   if (!effectsAudio || exportMode) return;
-  effectsAudio.currentTime = currentTime;
-  void effectsAudio.play().catch((error: unknown) => {
-    console.warn("Sound effects could not start:", error);
-  });
+  if (currentTime < effectsAudio.duration) {
+    effectsAudio.currentTime = currentTime;
+    void effectsAudio.play().catch((error: unknown) => console.warn("Sound effects could not start:", error));
+  }
+  syncNarration(true);
 };
 const draw = (time: number): void => {
   currentTime = Math.max(0, Math.min(activeScene.durationSeconds, time));
@@ -70,6 +111,7 @@ const draw = (time: number): void => {
   const timeReadout = document.querySelector<HTMLElement>("#time-readout");
   if (scrubber && document.activeElement !== scrubber) scrubber.value = String(currentTime);
   if (timeReadout) timeReadout.textContent = `${currentTime.toFixed(2)} / ${activeScene.durationSeconds.toFixed(2)} s`;
+  if (!playing) syncNarration(false);
 };
 
 const button = (id: string): HTMLButtonElement | null => document.querySelector(`#${id}`);
