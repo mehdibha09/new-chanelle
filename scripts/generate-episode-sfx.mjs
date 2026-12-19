@@ -17,14 +17,14 @@ const random = (() => {
 })();
 const events = [
   { time: 51.2, type: "rustle", duration: 0.9, gain: 0.16 },
-  { time: 91.5, type: "thump", duration: 0.8, gain: 0.26 },
+  { time: 84.2, type: "thump", duration: 0.8, gain: 0.26 },
   { time: 107.5, type: "crumple", duration: 1.2, gain: 0.17 },
-  { time: 153.2, type: "rustle", duration: 1.0, gain: 0.18 },
-  { time: 160.0, type: "rustle", duration: 1.0, gain: 0.15 },
+  { time: 155.0, type: "rustle", duration: 1.0, gain: 0.18 },
+  { time: 161.2, type: "rustle", duration: 1.0, gain: 0.15 },
   { time: 167.8, type: "rustle", duration: 1.0, gain: 0.13 },
   { time: 222.8, type: "rustle", duration: 0.7, gain: 0.1 },
-  { time: 240.6, type: "thump", duration: 0.8, gain: 0.16 },
-  { time: 247.0, type: "crumple", duration: 0.8, gain: 0.08 },
+  { time: 246.2, type: "thump", duration: 0.8, gain: 0.16 },
+  { time: 248.0, type: "crumple", duration: 0.8, gain: 0.08 },
 ];
 const pcm = Buffer.alloc(sampleCount * 2);
 let noiseLow = 0;

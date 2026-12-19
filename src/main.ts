@@ -62,7 +62,11 @@ const narrationClips = [
   { src: "/episodes/EP001-paper-bridge/07_voiceover/EP001_VO_005.mp3", start: 279.576, end: 299.712 },
 ];
 let narrationClipIndex = -1;
-if (effectsAudio) effectsAudio.src = sceneId === "paper-bridge" ? "/audio/EP001-effects.wav" : "/audio/EP000-effects.wav";
+if (effectsAudio) {
+  effectsAudio.preload = "metadata";
+  effectsAudio.src = sceneId === "paper-bridge" ? "/audio/EP001-effects.wav" : "/audio/EP000-effects.wav";
+  effectsAudio.load();
+}
 const pauseEffects = (): void => {
   effectsAudio?.pause();
   narrationAudio?.pause();
@@ -98,7 +102,7 @@ narrationAudio?.addEventListener("ended", () => {
 });
 const playEffectsFromCurrentTime = (): void => {
   if (!effectsAudio || exportMode) return;
-  if (currentTime < effectsAudio.duration) {
+  if (currentTime < activeScene.durationSeconds) {
     effectsAudio.currentTime = currentTime;
     void effectsAudio.play().catch((error: unknown) => console.warn("Sound effects could not start:", error));
   }

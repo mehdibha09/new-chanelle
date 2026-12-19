@@ -56,6 +56,17 @@ Scaffolding and the initial Three.js rendering foundation are implemented. TypeS
 | Audio effects | TESTED | Deterministic truck-roll, load-impact and bridge-strain effects; live preview playback and AAC mux verified |
 | Draft / preview / final MP4 | TESTED | Final H.264: 1920×1080, 30 fps, 180 frames, 6.0 sec + AAC stereo 48 kHz |
 
+## Episode 001 — Paper Bridge Challenge
+
+| Item | Status | Notes |
+|---|---|---|
+| Arabic script / storyboard | IMPLEMENTED | Five-part narration; SRT captions and YouTube metadata prepared |
+| Scene / motion | IN_PROGRESS | Ten-crease paper bridge; revised book lift/drop and failure/retest beats; narration-synced diagrams and Arabic subtitles |
+| Audio | TESTED | Five narration clips total 299.712 s; deterministic cue SFX; audio-only mix tested at approximately −16.8 dBFS RMS / −1.0 dBFS sample peak |
+| Contact sheet / frame QA | TESTED | Sixteen deterministic draft frames captured and visually reviewed; notes in `episodes/EP001-paper-bridge/09_editing/quality_review.md` |
+| Full updated MP4 / final mux | PENDING | Creator explicitly stopped video rendering; old earlier draft is not the revised cut and is not publish-ready |
+| YouTube package | IMPLEMENTED | Title, description, chapters, tags and thumbnail art direction in `episodes/EP001-paper-bridge/11_youtube/metadata.md` |
+
 ## Tooling
 
 | Script | Status |
@@ -69,4 +80,4 @@ Scaffolding and the initial Three.js rendering foundation are implemented. TypeS
 
 ## Verification
 
-TypeScript check + Vite production build passed; nine utility/timeline tests and a browser-level deterministic-seek integration test passed. `npm run doctor` confirms Chromium WebGL2 via ANGLE/SwiftShader plus bundled FFmpeg and FFprobe. Captured six final-quality frames and visually inspected start/end composition and tire/deck contact. Exported `renders/final/EP000-final.mp4`; FFprobe verified H.264, 1920×1080, 30 fps, 180 frames, 6 seconds. Actual NVIDIA GPU acceleration/performance is NOT CHECKED.
+TypeScript check + Vite production build passed; eleven unit/episode-asset tests and a browser-level deterministic-seek integration test passed. `npm run doctor` confirms Chromium WebGL2 via ANGLE/SwiftShader plus bundled FFmpeg and FFprobe. Captured six final-quality frames and visually inspected start/end composition and tire/deck contact. Exported `renders/final/EP000-final.mp4`; FFprobe verified H.264, 1920×1080, 30 fps, 180 frames, 6 seconds. Actual NVIDIA GPU acceleration/performance is NOT CHECKED.
