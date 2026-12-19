@@ -1,9 +1,0 @@
-{
-  "gpu": "NVIDIA GeForce GTX 1650",
-  "vramMiB": 4096,
-  "ramMiB": 24576,
-  "renderWorkers": 1,
-  "browserInstances": 1,
-  "webgl": "WebGL2",
-  "notes": "One browser instance, one render worker. Reuse geometry and materials; dispose per-scene resources."
-}

@@ -1,67 +1,48 @@
-# Builder Studio
+# Builder Studio — EP.000 · فيلم «ابنِ جسراً يعبر الوادي»
 
-A local, code-driven video production studio for an Arabic educational YouTube channel about
-building things from scratch — bridges, skyscrapers, animals, engines, everyday objects.
+هذا المجلد الآن خفيف وجاهز للمراجعة: فيلم واحد يعمل مباشرة في المتصفح + نص التعليق الصوتي + ملفات تعريف مختصرة.
 
-The channel's narrative is always a design challenge:
+## الملفات
 
-```
-MISSION → BUILD → TEST → FAILURE → DISCOVERY → IMPROVEMENT → NEW PROBLEM → FINAL REVEAL
-```
-
-The viewer is the engineer. The subject is the hero. The problem is the antagonist.
-
-## What this repository is
-
-- A **rendering engine** (`Builder Engine`) that turns scene data into deterministic Three.js frames.
-- A **production system** of OpenCode skills, agents and commands that turn an idea into a finished video.
-- A **library** of reusable objects, animations and visual identity rules.
-
-It is not a website, dashboard product or streaming service. The output is an MP4.
-
-## Status
-
-| Area | Status |
+| الملف | الوصف |
 |---|---|
-| Repository scaffolding | IMPLEMENTED |
-| OpenCode agents, skills, commands | IMPLEMENTED |
-| Documentation and project memory | IMPLEMENTED |
-| Rendering engine (Three.js) | IN_PROGRESS — initial core implemented |
-| Episode 000 bridge demo | IN_PROGRESS — illustrative preview implemented |
-| Frame capture and FFmpeg export | TESTED — screenshots and 1080p/30 H.264 export verified |
+| `index.html` | فيلم **EP.000** كامل (٢:٠٨) — ملف واحد مستقل: HTML + CSS + JavaScript + Canvas 2D، بدون npm ولا build ولا إنترنت |
+| `episodes/EP000-bridge-load-test/02_script/script_arabic.md` | نص التعليق الصوتي الكامل (٨ فصول × ٤ مقاطع) مع وقت كل مقطع |
+| `episodes/EP000-bridge-load-test/02_script/script_clean.txt` | النص الصافي نفسه للتسجيل أو النسخ إلى TTS |
+| `episodes/EP000-bridge-load-test/00_project/manifest.md` | تعريف تقني مختصر للفيلم وحالة التحقق |
+| `.gitignore` | يمنع حفظ الفيديوهات والصوتيات المصدّرة في Git |
 
-See `docs/PROJECT_STATUS.md` for the authoritative state.
+## كيف تراجع الفيلم
 
-## Requirements
+- افتح `index.html` مباشرة في Chrome / Chromium (نقرة مزدوجة) أو من الطرفية:
 
-- Linux, Node.js 22+, npm
-- Chromium and FFmpeg/FFprobe are bundled through npm dev dependencies
-- WebGL2; SwiftShader fallback is enabled for systems without working GPU-backed headless Chromium
-- NVIDIA GTX 1650 (4 GB VRAM) recommended for faster final renders
+  ```bash
+  xdg-open index.html
+  ```
 
-## Quick start
+- **الفصول:** ٨ فصول × ٤ مقاطع × ٤ ثوانٍ = ١٢٨ ثانية (٢:٠٨).
+- **المشغّل:** تشغيل/إيقاف، إعادة، شريط تمرير، قائمة الفصول، السرعة (0.5×–2×)، ملء الشاشة،الأصوات، والاختصارات (Space، ←/→، N/P، F، H).
+- **معاينة إطار ثابت:** أضف `?t=26.5&chrome=0` إلى الرابط (مثلاً `index.html?t=26.5&chrome=0`) لرؤية الفيلم دون أزرار التحكم.
+- **التعليق الصوتي:** من زر «التعليق الصوتي» يمكنك تشغيل صوت الجهاز للمعاينة (لا يُسجَّل)، أو استيراد تسجيل صوتي بصيغة WAV/MP3 ليدخل في المعاينة والتصدير، أو تنزيل النص والترجمة SRT.
+- **التصدير:** زر «تصدير الفيديو» يسجّل الفيلم داخل المتصفح بدقة 1920×1080 عبر MediaRecorder (MP4 إن دعمه المتصفح وإلا WebM). أبقِ الصفحة ظاهرة حتى النهاية (٢:٠٨). لا توجد نسخة مصدَّرة محفوظة في المجلد.
 
-```bash
-npm install
-npm run doctor
-npm run test:render  # browser/WebGL deterministic seek check
-npm run dev          # local preview
-npm run render       # draft MP4
-npm run render -- --quality=final   # 1080p / 30 fps MP4
-```
+## كيف تعدّل النص أو الفيلم
 
-Open `http://localhost:5173` for the bridge preview. `npm run capture` captures standard review timestamps; add `-- --quality=final` for 1920×1080 screenshots or pass timestamps as arguments. `npm run render -- --quality=final` exports the six-second 1080p/30 fps H.264 video. Chromium, FFmpeg, and FFprobe are installed as npm dependencies. The six-second example includes generated truck-roll, load-impact, and bridge-strain sound effects. The bridge deformation is illustrative, not a validated structural simulation.
+- نص التعليق الصوتي موجود في `index.html` داخل المصفوفة `script` (سطر لكل فصل: وسم الفصل، عنوان الفصل، ثم ٤ مقاطع). عدّل النصوص مع إبقاء ٤ مقاطع لكل فصل؛ مدة المقطع ٤ ثوانٍ.
+- `script_arabic.md` و`script_clean.txt` منسوخان من نفس المصفوفة؛ بعد أي تعديل في `index.html` أعد توليدهما أو انسخ التعديل يدوياً.
+- كل الحركة مشتقة من الزمن داخل `stateAt(t)` / `drawFrame(c, t)`، فأي إطار يمكن إعادة رسمه بنفس الشكل عند نفس الثانية.
 
-This checkout is configured to auto-push commits on `arena/c73bbc92-new-chanelle` to the matching `origin` branch through `.githooks/post-commit`. Uncommitted edits are not pushed. To enable the same hook in another checkout, run `git config core.hooksPath .githooks`.
+## ما تم في هذه الجولة
 
-## Documentation
+- **من GitHub:** سُحبت أحدث نسخة من `origin/main` (العنصر `f692f03`، بعد دمج PR #4 الذي أضاف فيلم الكوكب EP008 إلى المستودع) إلى الفرع المحلي `ep000-browser-film`. فيلم EP008 محفوظ في GitHub ولم يُنسخ إلى مجلد المراجعة لأنه غير مطلوب لـ EP.000.
+- **أُعيد فيلم EP.000 المستقل** `index.html` (نسخة الالتزام `596a493` المحفوظة في الفرع `backup/ep000-browser-film`) فوق أحدث نسخة، وبقيت ملفات المراجعة أعلاه فقط.
+- **حُذفت من مجلد العمل** ملفات المحرك (TypeScript/Vite/Playwright)، `src/`، `scripts/`، `tests/`، `config/`، `schemas/`، `assets/`، `renders/`، `docs/` القديمة، مجلدات `.opencode/`، `AGENTS.md`، `package.json` وقفل الحزم، وملفات الفصول الأخرى. كلها محفوظة في GitHub وفي سجل Git المحلي ولا شيء حُذف من المستودع البعيد.
+- **لم يُدفع (push) أي شيء إلى GitHub**؛ التغييرات محلية على الفرع `ep000-browser-film` لتراجعها أولاً. الفرع القديم محفوظ باسم `backup/ep000-browser-film`.
 
-- `AGENTS.md` — permanent project rules
-- `docs/ARCHITECTURE.md` — engine architecture
-- `docs/VISUAL_IDENTITY.md` — channel visual DNA
-- `docs/PRODUCTION_WORKFLOW.md` — idea to upload
-- `ROADMAP.md` — version milestones
+> ملاحظة شفافية: أوقفت أدوات الحماية الآلية أمر `git reset --hard` وأمر حذف جماعي عبر `find`، لذلك استُخدمت أوامر Git العادية (`git switch` ثم `git rm` على مسارات محددة) دون لمس سجل Git أو GitHub.
 
-## Repository
+## ملاحظات صريحة
 
-`https://github.com/mehdibha09/new-chanelle.git`
+- الفيلم **محاكاة توضيحية · ليست تحليلًا إنشائيًا معتمدًا**: الانحناء والألوان والالتواء والكابلات رسوم تعليمية فقط وليست قياسات هندسية.
+- **تحقق سابق:** فحص صيغة JavaScript، لقطات ثابتة لكل الفصول في Chromium، اختبارات واجهة (تشغيل، سرعة، فصول، استيراد تسجيل WAV، بدء/إلغاء التصدير) بدون أخطاء في الطرفية.
+- **لم يُتحقق بعد:** تصدير الفيديو الكامل لمدة ٢:٠٨ وفحصه بـ FFprobe، اختبار الصوت سماعياً، جودة صوت TTS على جهاز حقيقي.

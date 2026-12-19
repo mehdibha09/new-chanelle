@@ -1,91 +1,1329 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F4F3EF" />
-    <title>Builder Studio — Bridge Load Test</title>
-    <style>
-      :root {
-        color-scheme: light;
-        --background: #f4f3ef;
-        --ink: #20242a;
-        --muted: #6b7078;
-        --line: #d8d8d3;
-        --accent: #ff8a00;
-        font-family: "IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif;
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ابنِ جسراً يعبر الوادي | Builder Studio · EP.000</title>
+<style>
+:root{--bg:#F4F3EF;--ink:#20242A;--orange:#FF8A00;--red:#EF4444;--teal:#14B8A6;--muted:#707783;--line:#A5A9B0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic","Noto Sans Arabic UI","Noto Sans Arabic",Tajawal,Tahoma,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+header,footer{position:absolute;left:4%;right:4%;z-index:6;direction:ltr}
+header{top:3.4%;display:flex;align-items:center;justify-content:space-between;transition:opacity .3s}
+.brand{display:flex;align-items:center;gap:11px;font:800 20px/1 "Noto Sans Arabic UI",Tahoma,Arial;color:var(--ink)}
+.brand svg{width:38px;height:38px;flex-shrink:0}
+.ep{margin-left:8px;padding:4px 0 4px 15px;border-left:1px solid rgba(32,36,42,.22);color:#69707b;font:600 12px/1.2 ui-monospace,SFMono-Regular,monospace;letter-spacing:1.4px;direction:ltr}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:8px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,button:focus-visible{background:rgba(32,36,42,.07);outline:none}
+button:focus-visible{box-shadow:0 0 0 2px rgba(255,138,0,.55)}
+svg{display:block}
+#save{border:1px solid rgba(32,36,42,.20);background:rgba(255,255,255,.66);padding:9px 16px;border-radius:24px;font-size:14px;font-weight:700;direction:rtl;font-family:inherit;gap:7px;box-shadow:0 6px 24px rgba(32,36,42,.06)}
+#save:hover{background:#fff}
+#save svg{width:17px;height:17px}
+footer{bottom:3%;display:flex;flex-direction:column;gap:10px;transition:opacity .3s}
+.bar{position:relative;display:flex;gap:4px;height:24px;align-items:center;cursor:pointer;touch-action:none}
+.bar i{flex:1;background:rgba(32,36,42,.16);height:4px;border-radius:2px;overflow:hidden;transition:height .15s}
+.bar i b{display:block;height:100%;background:linear-gradient(90deg,var(--orange),#ffb24d);width:0}
+.bar:hover i{height:6px}
+.bar:after{content:'';position:absolute;top:50%;left:var(--pos,0%);width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--orange);transform:translate(-50%,-50%);box-shadow:0 2px 10px rgba(32,36,42,.18)}
+#hint{position:absolute;bottom:28px;left:var(--pos);transform:translateX(-50%);background:#20242A;color:#fff;border-radius:8px;padding:6px 10px;white-space:nowrap;font-size:12px;direction:rtl;pointer-events:none;font-weight:600}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row,.tools{display:flex;align-items:center;gap:8px}
+#play{width:46px;height:46px;border-radius:50%;background:#20242A;color:#fff;box-shadow:0 8px 22px rgba(32,36,42,.22)}
+#play:hover{background:#333a45;transform:translateY(-1px)}
+#play svg{width:20px;height:20px}
+.ctl{width:40px;height:40px;border-radius:50%}
+.ctl svg{width:20px;height:20px}
+.ctl.off{color:#9aa0aa}
+#clock{font:600 14px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.3px;color:var(--ink);padding:0 6px;direction:ltr}
+#clock span{color:var(--muted);margin-left:3px}
+#chapter{font-size:14px;font-weight:700;gap:6px;padding:8px 12px;background:rgba(255,255,255,.5);border:1px solid rgba(32,36,42,.10)}
+#chapter svg{width:17px;height:17px}
+#speed{font:700 13px/1 ui-monospace,monospace;min-width:42px;justify-content:center;background:rgba(255,255,255,.5);border:1px solid rgba(32,36,42,.10)}
+.popup{position:absolute;right:4%;bottom:118px;background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border:1px solid rgba(32,36,42,.12);border-radius:18px;box-shadow:0 18px 60px rgba(32,36,42,.16);padding:10px;max-height:66vh;overflow:auto;width:min(340px,92vw);direction:rtl;z-index:7}
+.popup[hidden]{display:none}
+.popup button{display:flex;width:100%;justify-content:space-between;align-items:center;padding:11px 12px;font-size:14px;text-align:right;border-radius:12px}
+.popup button:hover{background:rgba(32,36,42,.05)}
+.popup button small{font:12px ui-monospace,monospace;color:var(--muted);direction:ltr}
+.popup button.current{color:#b35f00;background:rgba(255,138,0,.10);font-weight:700}
+#speeds{width:120px;right:calc(4% + 70px);direction:ltr}
+#speeds button{justify-content:center}
+#voices{width:min(360px,92vw);right:auto;left:4%;padding:16px;direction:rtl}
+#voices h4{margin:0 0 10px;font-size:15px}
+#voices p{margin:0 0 10px;color:#5d646f;font-size:13px;line-height:1.7}
+#voices select{width:100%;border:1px solid rgba(32,36,42,.18);border-radius:10px;padding:9px;background:#fff;font:inherit;font-size:13px;margin-bottom:8px;color:var(--ink)}
+#voices button{justify-content:flex-start;width:100%;border-radius:10px;font-size:14px;padding:10px 12px}
+#overlay{position:absolute;inset:0;z-index:4;pointer-events:none;direction:rtl}
+#scrim{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(to top,rgba(244,243,239,.97) 30%,rgba(244,243,239,.72) 62%,rgba(244,243,239,0));z-index:0}
+.caption{position:absolute;right:5%;bottom:122px;max-width:min(760px,62vw);opacity:0;will-change:opacity,transform}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#a45600;background:rgba(255,138,0,.12);border:1px solid rgba(255,138,0,.25);padding:5px 12px;border-radius:999px;margin-bottom:12px}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--orange);display:block}
+.caption h1{margin:0 0 8px;font-size:clamp(24px,3.2vw,46px);line-height:1.25;font-weight:800;letter-spacing:-.3px;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.caption p{margin:0;font-size:clamp(15px,1.45vw,21px);line-height:1.75;color:#414852;font-weight:500;text-wrap:balance}
+#disclaimer{position:absolute;top:4.2%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;color:#5f6671;background:rgba(255,255,255,.62);border:1px solid rgba(32,36,42,.10);padding:5px 13px;border-radius:999px;white-space:nowrap;backdrop-filter:blur(8px)}
+#notice{position:absolute;top:12.5%;left:50%;transform:translateX(-50%);background:#20242A;color:#fff;padding:11px 18px;border-radius:14px;font-size:13.5px;line-height:1.65;max-width:88vw;text-align:center;z-index:9;box-shadow:0 12px 40px rgba(32,36,42,.25)}
+#notice[hidden]{display:none}
+.clean header,.clean footer,.chrome-hidden header,.chrome-hidden footer{display:none}
+.clean .caption{bottom:58px;right:5.5%}
+.clean #disclaimer{top:4.4%}
+.playing.idle header,.playing.idle footer{opacity:0;pointer-events:none}
+.recording #save{background:#FDECEC;border-color:rgba(239,68,68,.35);color:#b91c1c}
+.recording .controls{pointer-events:none;opacity:.55}
+@media(max-width:720px){
+  .brand{font-size:15px;gap:7px}.brand svg{width:29px;height:29px}.ep{display:none}
+  #save{font-size:12px;padding:7px 11px}footer{bottom:2.4%}
+  .controls{gap:4px}.tools{gap:3px}.row{gap:2px}button{padding:6px}.ctl{width:34px;height:34px}
+  #play{width:38px;height:38px}#clock{font-size:11px;padding:0 2px}#chapter span{display:none}
+  .caption{bottom:98px;max-width:86vw;right:7%}.caption p{line-height:1.65}
+  .popup{right:-1%;bottom:96px}.clean .caption{bottom:40px}
+  #disclaimer{font-size:10px;top:2.4%;padding:4px 10px}
+  .clean #disclaimer{top:3%}
+}
+</style>
+</head>
+<body>
+<canvas id="film" aria-label="فيلم تعليمي: ابنِ جسراً يعبر الوادي"></canvas>
+
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+      <rect x="4" y="4" width="36" height="36" rx="10" fill="#20242A"/>
+      <path d="M9 27h26" stroke="#F4F3EF" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M14 27v-7M30 27v-7" stroke="#FF8A00" stroke-width="3" stroke-linecap="round"/>
+      <path d="M14 20h16" stroke="#F4F3EF" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="22" cy="16" r="2.6" fill="#FF8A00"/>
+    </svg>
+    Builder Studio<span class="ep">EP. 000</span>
+  </div>
+  <button id="save" data-icon="download" title="تصدير الفيديو من المتصفح"><span>تصدير الفيديو</span></button>
+</header>
+
+<div id="overlay" aria-hidden="true">
+  <div id="scrim"></div>
+  <div id="disclaimer">محاكاة توضيحية · ليست تحليلًا إنشائيًا معتمدًا</div>
+  <div class="caption" id="caption">
+    <span class="tag"><i></i><span id="cap-tag">الفصل ١ / ٨ · المهمة</span></span>
+    <h1 id="cap-title">ابنِ جسراً يعبر الوادي</h1>
+    <p id="cap-sub"></p>
+  </div>
+</div>
+
+<footer>
+  <div class="bar" id="bar" tabindex="0" role="slider" aria-label="وقت الفيديو" aria-valuemin="0">
+    <div id="hint" hidden></div>
+  </div>
+  <div class="controls">
+    <div class="row">
+      <button id="play" aria-label="تشغيل"></button>
+      <button id="restart" class="ctl" title="من البداية" aria-label="من البداية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5"/></svg></button>
+      <button id="sound" class="ctl" title="الصوت" aria-label="الصوت"></button>
+      <button id="narrator" class="ctl" title="التعليق الصوتي" aria-label="التعليق الصوتي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10.5v1.5a7 7 0 0 0 14 0v-1.5M12 19v2.5M9 21.5h6"/></svg></button>
+      <div id="clock"></div>
+    </div>
+    <div class="tools">
+      <button id="chapter" data-icon="list"><span>الفصول</span></button>
+      <button id="speed">1×</button>
+      <button id="full" data-icon="full" class="ctl" title="ملء الشاشة" aria-label="ملء الشاشة"></button>
+    </div>
+  </div>
+</footer>
+
+<div id="chapters" class="popup" hidden></div>
+<div id="speeds" class="popup" hidden></div>
+<div id="voices" class="popup" hidden>
+  <h4>التعليق الصوتي</h4>
+  <p>صوت الجهاز للمعاينة فقط ولا يُدمج مع الفيديو. لدمج التعليق داخل الفيديو، استورد تسجيلاً مطابقاً للتوقيت.</p>
+  <select id="reader" aria-label="اختيار الصوت"></select>
+  <p id="voiceinfo"></p>
+  <input type="file" id="track" accept="audio/*" hidden>
+  <button id="loadVoice">استيراد تسجيل صوتي</button>
+  <button id="srt">تنزيل الترجمة · SRT</button>
+  <button id="script">تنزيل نص الراوي · TXT</button>
+</div>
+<div id="notice" role="status" hidden></div>
+
+<script>
+/* ============================================================
+   Builder Studio · EP.000 — Bridge Load Test (browser film)
+   Single-file, zero dependencies, deterministic renderAt(time).
+   ============================================================ */
+const script = [
+  ['المهمة', 'ابنِ جسراً يعبر الوادي',
+    'عندنا وادي بعرض ١٢ متر، ونريد شاحنة توصل للجهة الثانية.',
+    'أول فكرة: صبّة خرسانة وحدة من طرف لطرف. بسيطة، بس وزنها ضخم.',
+    'خل نبلّش بأخف: صفيحة فولاذية بسيطة فوق ركيزتين.',
+    'هسّه خل نشوف شنو يصير لما الشاحنة تطلع عليه.'],
+  ['الانحناء', 'الوسط يتعب أول',
+    'الشاحنة تدخل. كل ما تقترب من المنتصف، الصفيحة تنحني أكثر.',
+    'أكثر نقطة تتحمّل إجهاد هي المنتصف، لأنها أبعد نقطة عن الركيزتين.',
+    'نلوّن الإجهاد بالأحمر: قوي بالوسط ويخف كل ما نقترب للركيزة.',
+    'الانحناء بهذا الشكل توضيحي فقط، مو حساب إنشائي معتمد.'],
+  ['العمق', 'ابعد الفولاذ عن المحور',
+    'لو نزيد سمك الصفيحة تصير أقوى، بس الوزن يرتفع والكلفة تزيد.',
+    'البديل: نوزّع الفولاذ فوق وتحت، ونبعد أكبر كمية عن المحور المحايد.',
+    'هيك يصير عدنا I-Beam: فلنجة علوية وسفلية، وجسم رفيع بينهم.',
+    'نفس الفولاذ تقريباً، بس مقاومة أعلى بمرات للانحناء.'],
+  ['القص', 'القوة الجانبية عند الدعم',
+    'الانحناء مو كل القصة. عند الركيزة، القوة تحاول تقصّ الجسم.',
+    'لو الجسم رفيع كلش، ممكن يلتوي أو ينهار عند الدعم قبل الوسط.',
+    'نضيف مضلّعات عمودية على طول الجسر لتوزيع القص.',
+    'هسّه الجسر أعمق وأذكى. خل نشوف الوزن الذاتي.'],
+  ['الوزن الذاتي', 'كل ما طوّل يثقل',
+    'جسر أطول يعني وزن أكثر، ولحظة انحناء أكبر بسبب وزنه هو نفسه.',
+    'قسّمناه لثلاث وصلات وربطناها بمفاصل. التجميع صار أسهل.',
+    'بس المفصل لازم يمرّر القوة، وتوزيع الإجهاد عنده لازم يكون نظيف.',
+    'ونلاحظ إن الجسر محتاج سند إضافي. منين نعلّقه؟'],
+  ['الكابلات', 'التعليق بدل الركائز',
+    'بدل ركائز ضخمة بالوسط، نعلّق الجسر من برج مركزي بكابلات.',
+    'الكابلات تنقل وزن الجسر للبرج، والبرج ينزّله للركيزة.',
+    'كل كابل يحمل شد. نوزّعها على شكل مروحة للتوازن.',
+    'بس قوة الشد تجرّ البرج للداخل، فلازم تثبيت قوي بالقاعدة.'],
+  ['الشمولية', 'كلّو يتلاحم',
+    'هسّه نجمع: صفيحة مركّبة عميقة، مضلّعات، مفاصل، كابلات، وبرج.',
+    'الشاحنة تعبر من جديد. راقب الوسط: الانحناء قلّ هواية.',
+    'الإجهاد انتشر من المنتصف إلى الكابلات والبرج بدل ما يتركّز بمكان.',
+    'اللون الأخضر يعني «ضمن الحدود» بهذا العرض التوضيحي، مو رقم قياسي.'],
+  ['الاختبار الأخير', 'جسر واحد، قرارات كثيرة',
+    'كل قرار صغير كان يحل مشكلة ويخلق سؤال جديد: العمق، الوزن، القص، الشد.',
+    'الجسر مو قطعة فولاذ، هو نظام يتوزّع فيه الحمل من الشاحنة إلى الأرض.',
+    'ومن هالمسافة، تشوف الشاحنة تعبر بسهولة، وما تشوف الحسابات الوراها.',
+    'وكل ما تفتح جسراً حقيقياً، تذكّر: أحدهم قضى وقتاً طويلاً يسأل شنو يخرب بعدين.']
+];
+
+const BEAT = 4, CH_SEC = 16, TOTAL = script.length * CH_SEC;
+const FONT = '"Noto Sans Arabic UI","IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial';
+const LOGIC_W = 1920, LOGIC_H = 1080, CX = 960, GROUND = 812, PXM = 58;
+const DECK_TOP = 576, DECK_HALF = 6.0, SHAPE_HALF = 4.6, PLATFORM_X = DECK_HALF * PXM;
+
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeInOut = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+
+function rgb(hex) { return [hex >> 16 & 255, hex >> 8 & 255, hex & 255]; }
+function mix(a, b, t) {
+  t = clamp(t); const A = rgb(a), B = rgb(b);
+  return `rgb(${Math.round(lerp(A[0], B[0], t))},${Math.round(lerp(A[1], B[1], t))},${Math.round(lerp(A[2], B[2], t))})`;
+}
+function rgba(hex, a) { const A = rgb(hex); return `rgba(${A[0]},${A[1]},${A[2]},${clamp(a)})`; }
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  c.beginPath();
+  c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+}
+function poly(c, pts, fill, stroke, lw = 1) {
+  c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+  c.closePath();
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+}
+function line(c, x1, y1, x2, y2, col, lw = 1, cap = 'round') {
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2);
+  c.strokeStyle = col; c.lineWidth = lw; c.lineCap = cap; c.stroke();
+}
+function text(c, str, x, y, size, color, weight = 700, align = 'center', rtl = true, opacity = 1) {
+  c.save(); c.direction = rtl ? 'rtl' : 'ltr'; c.textAlign = align; c.textBaseline = 'middle';
+  c.font = `${weight} ${size}px ${FONT}`; c.globalAlpha = opacity; c.fillStyle = color;
+  c.fillText(str, x, y); c.restore();
+}
+function glow(c, x, y, r, hex, a) {
+  if (a <= 0 || r <= 0) return;
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, rgba(hex, a)); g.addColorStop(.45, rgba(hex, a * .42)); g.addColorStop(1, rgba(hex, 0));
+  c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+/* Surface height of the deck (pixels) at a world x in metres. Pure function. */
+function deckY(x, sag) {
+  const u = clamp(x / SHAPE_HALF, -1, 1);
+  const shape = Math.pow(1 - u * u, 2);
+  return DECK_TOP + sag * shape;
+}
+function surfaceY(x, sag) {
+  if (Math.abs(x) <= DECK_HALF) return deckY(x, sag);
+  return DECK_TOP;
+}
+
+/* ---------------- Chapter state: everything is a function of time ---------------- */
+function stateAt(t) {
+  const index = Math.min(script.length - 1, Math.max(0, Math.floor(t / CH_SEC)));
+  const local = clamp(t - index * CH_SEC, 0, CH_SEC - 1e-6);
+  const s = {
+    index, local, beat: Math.min(3, Math.floor(local / BEAT)),
+    truckX: -9.4, sag: 0, stress: 0, arrow: 0, thickness: 30,
+    stiffeners: 0, tower: 0, cables: 0, cableTension: 0, success: 0,
+    slabAlpha: 0, spanLine: 0, zoom: 1, focusX: CX, focusY: 540,
+    selfWeight: 0, joints: 0, jointGlow: 0, buckle: 0, basePull: 0,
+    loadPath: 0, stressSpread: 0, xsec: null, worldVisible: true, spanFade: 1
+  };
+
+  if (index === 0) {
+    s.spanLine = easeOut(seg(local, 0.4, 2.4));
+    s.spanFade = 1 - smooth(seg(local, 3.7, 4.35));
+    s.slabAlpha = smooth(seg(local, 4.0, 4.7)) * (1 - smooth(seg(local, 7.3, 8.0)));
+    s.thickness = lerp(30, 92, s.slabAlpha);
+    s.sag = s.slabAlpha * 10;
+    s.truckX = local < 10 ? -9.4 : lerp(-9.4, -8.5, easeInOut(seg(local, 10, 15.2)));
+    s.joints = 0;
+  } else if (index === 1) {
+    s.truckX = lerp(-8.5, 0, easeInOut(seg(local, 0.2, 7.4)));
+    s.sag = 46 * smooth(clamp((-s.truckX) / 6.0));
+    s.stress = 0.10 * smooth(seg(local, 4, 7)) + 0.9 * smooth(seg(local, 8.0, 9.8)) * (0.92 + 0.08 * Math.sin((local - 9.8) * 2.6));
+    s.arrow = easeOut(seg(local, 8.6, 10.2));
+  } else if (index === 2) {
+    if (local < 11.1) {
+      s.worldVisible = false;
+      s.xsec = local;
+    } else {
+      s.thickness = 56;
+      s.sag = 26 * smooth(seg(local, 11.1, 14.5));
+      s.stress = 0.22;
+      s.truckX = lerp(-1.8, -0.2, easeInOut(seg(local, 11.1, 15.2)));
+    }
+  } else if (index === 3) {
+    s.thickness = 56; s.truckX = -4.0; s.sag = 30; s.stress = 0.38;
+    s.stiffeners = smooth(seg(local, 8.0, 9.4));
+    s.buckle = smooth(seg(local, 4.2, 5.2)) * (1 - smooth(seg(local, 7.4, 8.1)));
+    const z = smooth(seg(local, 0.2, 1.5)) * (1 - smooth(seg(local, 11.4, 12.8)));
+    s.zoom = 1 + 0.78 * z;
+    s.focusX = lerp(CX, 960 - SHAPE_HALF * PXM, z);
+    s.focusY = lerp(540, 612, z);
+  } else if (index === 4) {
+    s.thickness = 56; s.stiffeners = 1; s.joints = 1;
+    s.truckX = lerp(-0.6, 0.3, easeInOut(seg(local, 0, 10)));
+    s.selfWeight = smooth(seg(local, 0.6, 3.4));
+    s.sag = 34 + 12 * smooth(seg(local, 1, 8));
+    s.stress = 0.55 * smooth(seg(local, 1, 7));
+    s.jointGlow = smooth(seg(local, 4.2, 5.2)) * (1 - smooth(seg(local, 7.6, 8.4)));
+  } else if (index === 5) {
+    s.thickness = 56; s.stiffeners = 1; s.truckX = -4.2;
+    s.tower = easeOut(seg(local, 0.3, 3.0));
+    s.cables = easeOut(seg(local, 3.0, 6.8));
+    s.cableTension = smooth(seg(local, 6.6, 9.6));
+    s.sag = 28; s.stress = 0.2;
+    s.basePull = smooth(seg(local, 11.6, 12.8)) * (1 - smooth(seg(local, 15.2, 16)));
+  } else if (index === 6) {
+    s.thickness = 56; s.stiffeners = 1; s.tower = 1; s.cables = 1;
+    s.joints = 1; s.truckX = lerp(-1.2, 4.6, easeInOut(seg(local, 3.6, 12.4)));
+    s.sag = 16; s.stress = 0.2;
+    s.cableTension = smooth(seg(local, 6.8, 9.6));
+    s.stressSpread = smooth(seg(local, 8.0, 10.4));
+    s.success = smooth(seg(local, 12.2, 13.4));
+  } else {
+    s.thickness = 56; s.stiffeners = 1; s.tower = 1; s.cables = 1; s.joints = 1;
+    s.truckX = lerp(4.6, 11.6, easeInOut(seg(local, 1.6, 9.2)));
+    s.sag = lerp(16, 11, smooth(seg(local, 0, 3)));
+    s.stress = 0.1 * (1 - smooth(seg(local, 0, 4)));
+    s.cableTension = 0.7; s.stressSpread = 1; s.success = 1;
+    s.loadPath = smooth(seg(local, 4.0, 6.0)) * (1 - smooth(seg(local, 11.2, 12.8)));
+  }
+  return s;
+}
+
+/* ---------------- Studio, platforms ---------------- */
+function drawBackground(c, t) {
+  c.fillStyle = '#F4F3EF'; c.fillRect(0, 0, LOGIC_W, LOGIC_H);
+  const g = c.createRadialGradient(CX, 470, 80, CX, 520, 1200);
+  g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(.55, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(232,229,222,.35)');
+  c.fillStyle = g; c.fillRect(0, 0, LOGIC_W, LOGIC_H);
+  // faint engineering dot grid
+  c.save(); c.fillStyle = 'rgba(165,169,176,.30)';
+  for (let y = 78; y < 740; y += 54) for (let x = 84; x < 1860; x += 54) {
+    const fade = 1 - Math.abs(x - CX) / 1250;
+    c.globalAlpha = 0.22 + 0.35 * clamp(fade);
+    c.beginPath(); c.arc(x, y, 1.5, 0, 6.2832); c.fill();
+  }
+  c.restore();
+  // floor
+  const fl = c.createLinearGradient(0, 760, 0, 1080);
+  fl.addColorStop(0, 'rgba(233,230,223,0)'); fl.addColorStop(.34, 'rgba(226,222,214,.62)'); fl.addColorStop(1, 'rgba(214,210,202,.85)');
+  c.fillStyle = fl; c.fillRect(0, 760, LOGIC_W, 320);
+  line(c, 0, GROUND + 2, LOGIC_W, GROUND + 2, 'rgba(165,169,176,.32)', 1.5, 'butt');
+  // soft studio shadows on floor
+  const sh = c.createRadialGradient(CX, GROUND + 36, 40, CX, GROUND + 36, 700);
+  sh.addColorStop(0, 'rgba(32,36,42,.13)'); sh.addColorStop(.6, 'rgba(32,36,42,.05)'); sh.addColorStop(1, 'rgba(32,36,42,0)');
+  c.save(); c.translate(0, 0); c.scale(1, .22); c.fillStyle = sh; c.fillRect(0, (GROUND - 90) / .22, LOGIC_W, 800 / .22); c.restore();
+}
+
+function drawPlatforms(c, t) {
+  const top = DECK_TOP, h = GROUND - top;
+  for (const side of [-1, 1]) {
+    const x = side < 0 ? 0 : CX + PLATFORM_X, right = side < 0 ? CX - PLATFORM_X : LOGIC_W;
+    const w = right - x;
+    // top surface strip (slight depth)
+    const g = c.createLinearGradient(0, top, 0, top + h);
+    g.addColorStop(0, '#E9E6DF'); g.addColorStop(.35, '#DFDBD3'); g.addColorStop(1, '#CFCBC2');
+    c.fillStyle = g; c.fillRect(x, top, w, h);
+    // top bevel
+    c.fillStyle = '#F6F5F1'; c.fillRect(x, top - 10, w, 12);
+    line(c, x, top + 2, right, top + 2, 'rgba(32,36,42,.22)', 2, 'butt');
+    // subtle vertical construction seams
+    c.strokeStyle = 'rgba(32,36,42,.07)'; c.lineWidth = 2;
+    for (let sx = x + 96; sx < right; sx += 128) { c.beginPath(); c.moveTo(sx, top + 14); c.lineTo(sx, GROUND); c.stroke(); }
+    // speckle texture (deterministic positions)
+    for (let i = 0; i < 34; i++) {
+      const px = x + ((i * 197 + (side > 0 ? 71 : 0)) % w);
+      const py = top + 22 + ((i * 83) % (h - 34));
+      c.fillStyle = i % 3 ? 'rgba(32,36,42,.055)' : 'rgba(255,255,255,.4)';
+      c.beginPath(); c.arc(px, py, 1.4 + (i % 4) * .7, 0, 6.2832); c.fill();
+    }
+    // edge highlight toward gap
+    const edgeX = side < 0 ? right : x;
+    line(c, edgeX, top - 10, edgeX, GROUND, 'rgba(32,36,42,.18)', 3, 'butt');
+    line(c, edgeX + side * 5, top - 8, edgeX + side * 5, GROUND, 'rgba(255,255,255,.55)', 2, 'butt');
+  }
+  // gap floor darker wedge for depth
+  const gg = c.createLinearGradient(0, top, 0, GROUND);
+  gg.addColorStop(0, 'rgba(32,36,42,.10)'); gg.addColorStop(1, 'rgba(32,36,42,0)');
+  c.fillStyle = gg; c.fillRect(CX - PLATFORM_X, top - 10, PLATFORM_X * 2, GROUND - top + 10);
+}
+
+function drawPiers(c, thickness) {
+  const top = DECK_TOP + thickness, h = GROUND - top;
+  for (const side of [-1, 1]) {
+    const x = CX + side * SHAPE_HALF * PXM, w = 56;
+    // base pad
+    rr(c, x - w / 2 - 14, GROUND - 16, w + 28, 16, 4); c.fillStyle = '#20242A'; c.fill();
+    // body
+    const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    g.addColorStop(0, '#343B45'); g.addColorStop(.45, '#272C34'); g.addColorStop(1, '#1D2228');
+    rr(c, x - w / 2, top, w, h, 5); c.fillStyle = g; c.fill();
+    // bevel highlight
+    line(c, x - w / 2 + 5, top + 8, x - w / 2 + 5, GROUND - 18, 'rgba(255,255,255,.16)', 2);
+    // bearing pad
+    rr(c, x - w / 2 - 9, top - 7, w + 18, 13, 3); c.fillStyle = '#161A1F'; c.fill();
+    // little bolts
+    for (let k = -1; k <= 1; k++) { c.fillStyle = 'rgba(202,205,210,.42)'; c.beginPath(); c.arc(x + k * 16, top + 13, 2.2, 0, 6.2832); c.fill(); }
+  }
+}
+
+function drawTower(c, p, tension) {
+  if (p <= 0) return;
+  const topY = GROUND - 598, baseY = GROUND;
+  const curTop = lerp(baseY, topY, p);
+  c.save();
+  c.globalAlpha = clamp(p * 1.4);
+  // pylon tapered body
+  const wBase = 40, wTop = 24;
+  const g = c.createLinearGradient(CX - wBase, 0, CX + wBase, 0);
+  g.addColorStop(0, '#3a414c'); g.addColorStop(.4, '#2a3038'); g.addColorStop(1, '#1b1f25');
+  poly(c, [[CX - wBase, baseY], [CX - wTop, curTop], [CX + wTop, curTop], [CX + wBase, baseY]], g);
+  // bevel line
+  line(c, CX - wBase * .72, baseY - 14, CX - wTop * .72, curTop + 14, 'rgba(255,255,255,.16)', 2.5);
+  // cap
+  rr(c, CX - wTop - 10, curTop - 10, wTop * 2 + 20, 16, 5); c.fillStyle = '#20242A'; c.fill();
+  line(c, CX - wTop - 4, curTop - 3, CX + wTop + 4, curTop - 3, rgba(tension > .1 ? 0x14B8A6 : 0x6f7681, .5 + tension * .4), 2.5);
+  // base plinth
+  rr(c, CX - 74, baseY - 22, 148, 24, 6); c.fillStyle = '#20242A'; c.fill();
+  for (let k = -2; k <= 2; k++) { c.fillStyle = 'rgba(202,205,210,.4)'; c.beginPath(); c.arc(CX + k * 26, baseY - 10, 2.6, 0, 6.2832); c.fill(); }
+  c.restore();
+}
+function centerWeight(x) {
+  const u = clamp(x / SHAPE_HALF, -1, 1);
+  return Math.pow(1 - u * u, 2);
+}
+
+function drawCables(c, s) {
+  if (s.cables <= 0) return;
+  const topY = GROUND - 598;
+  const anchors = [-5.25, -4.1, -2.95, -1.7, 1.7, 2.95, 4.1, 5.25];
+  const tension = clamp(s.cableTension + s.stressSpread * 0.5);
+  anchors.forEach((ax, i) => {
+    const p = smooth(clamp((s.cables - i * 0.045) / 0.62));
+    if (p <= 0) return;
+    const x1 = CX + ax * PXM, y1 = deckY(ax, s.sag) + 3;
+    const x2 = CX, y2 = topY + 34 + Math.abs(ax) * 5.2;
+    const ex = lerp(x1, x2, p), ey = lerp(y1, y2, p);
+    // Cables engage in sequence as tension rises: orange (new) -> teal (engaged)
+    const engaged = tension >= 0.22 + 0.55 * (i / (anchors.length - 1));
+    const col = engaged ? '#14B8A6' : '#FF8A00';
+    c.save();
+    if (engaged) { c.shadowColor = rgba(0x14B8A6, 0.6); c.shadowBlur = 16; }
+    line(c, x1, y1, ex, ey, rgba(0x20242A, 0.25), 6.5);
+    line(c, x1, y1, ex, ey, col, 4.2);
+    c.restore();
+    // anchor plate on deck
+    rr(c, x1 - 13, y1 - 8, 26, 13, 3); c.fillStyle = '#20242A'; c.fill();
+    c.fillStyle = col; c.beginPath(); c.arc(x1, y1 - 1.5, 3.2, 0, 6.2832); c.fill();
+  });
+}
+
+function deckGeometry(c, s, thickness, opts = {}) {
+  const step = 0.16;
+  const half = DECK_HALF;
+  // soft underside shadow
+  c.save();
+  c.beginPath();
+  for (let x = -half; x <= half + 1e-6; x += step) {
+    const px = CX + x * PXM, py = deckY(x, s.sag) + thickness + 16;
+    x === -half ? c.moveTo(px, py) : c.lineTo(px, py);
+  }
+  for (let x = half; x >= -half - 1e-6; x -= step) {
+    const px = CX + x * PXM, py = deckY(x, s.sag) + thickness + 2;
+    c.lineTo(px, py);
+  }
+  c.closePath(); c.fillStyle = 'rgba(32,36,42,.10)'; c.fill();
+  c.restore();
+
+  // top faces (3D depth strip)
+  for (let x = -half; x < half - 1e-6; x += step) {
+    const x2 = Math.min(half, x + step + 0.012);
+    const w = Math.pow(centerWeight((x + x2) / 2 / 1), 1.5);
+    const colTop = mix(0xE2E4E7, 0xFF8F8F, s.stress * w * 0.85);
+    poly(c, [
+      [CX + x * PXM, deckY(x, s.sag)], [CX + x2 * PXM, deckY(x2, s.sag)],
+      [CX + x2 * PXM + 20, deckY(x2, s.sag) - 14], [CX + x * PXM + 20, deckY(x, s.sag) - 14]
+    ], colTop);
+  }
+  // front faces with stress colour
+  for (let x = -half; x < half - 1e-6; x += step) {
+    const x2 = Math.min(half, x + step + 0.012);
+    const y1 = deckY(x, s.sag), y2 = deckY(x2, s.sag);
+    const w = Math.pow(centerWeight((x + x2) / 2 / 1), 1.5);
+    const col = mix(0xCACDD2, 0xEF4444, clamp(s.stress * w));
+    poly(c, [[CX + x * PXM, y1], [CX + x2 * PXM, y2], [CX + x2 * PXM, y2 + thickness], [CX + x * PXM, y1 + thickness]], col);
+    poly(c, [[CX + x * PXM, y1 + thickness * .68], [CX + x2 * PXM, y2 + thickness * .68], [CX + x2 * PXM, y2 + thickness], [CX + x * PXM, y1 + thickness]], 'rgba(32,36,42,.13)');
+  }
+  // top highlight edge
+  c.save(); c.beginPath();
+  for (let x = -half; x <= half + 1e-6; x += 0.1) {
+    const px = CX + x * PXM, py = deckY(x, s.sag);
+    x === -half ? c.moveTo(px, py) : c.lineTo(px, py);
+  }
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.stroke();
+  c.restore();
+
+  // overhang joints (orange new connectors)
+  if (s.joints > 0) {
+    for (const jx of [-2.0, 2.0]) {
+      const px = CX + jx * PXM, py = deckY(jx, s.sag);
+      const a = s.joints * (1 + s.jointGlow * .2);
+      c.save(); c.globalAlpha = clamp(a);
+      if (s.jointGlow > 0.02) { c.shadowColor = rgba(0xFF8A00, .8); c.shadowBlur = 18 * s.jointGlow; }
+      rr(c, px - 7, py - 2, 14, thickness + 4, 4); c.fillStyle = '#FF8A00'; c.fill();
+      c.restore();
+      for (let k = 0; k < 3; k++) {
+        c.fillStyle = 'rgba(32,36,42,.55)';
+        c.beginPath(); c.arc(px, py + 8 + k * (thickness - 14) / 2, 2.2, 0, 6.2832); c.fill();
       }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; min-height: 100%; background: var(--background); color: var(--ink); }
-      body { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-      #app { width: min(100%, 1200px); display: grid; gap: 18px; }
-      .heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
-      .eyebrow { color: var(--muted); font-size: 12px; letter-spacing: .08em; margin: 0 0 5px; }
-      h1 { font-size: clamp(20px, 3vw, 28px); line-height: 1.25; margin: 0; font-weight: 700; }
-      .disclaimer { color: var(--muted); font-size: 12px; margin: 7px 0 0; }
-      .heading-controls { display: flex; align-items: center; gap: 10px; }
-      .scene-label { color: var(--muted); font-size: 12px; white-space: nowrap; }
-      .stage { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--background); }
-      canvas { display: block; width: 100%; height: 100%; }
-      .controls { display: grid; grid-template-columns: auto minmax(120px, 1fr) auto auto; align-items: center; gap: 12px; }
-      .buttons { display: flex; gap: 6px; }
-      button, select { height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
-      button:hover, select:hover { border-color: var(--accent); }
-      button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      input[type="range"] { width: 100%; accent-color: var(--accent); }
-      .readout { min-width: 108px; color: var(--muted); font: 12px ui-monospace, monospace; direction: ltr; text-align: center; }
-      .quality-label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
-      .export-mode { width: min(100vw, 177.78vh) !important; }
-      .export-mode .heading { display: none; }
-      .export-mode .stage { width: 100%; border: 0; border-radius: 0; }
-      @media (max-width: 700px) {
-        body { padding: 12px; }
-        .heading { align-items: start; flex-direction: column; gap: 10px; }
-        .heading-controls { width: 100%; }
-        .controls { grid-template-columns: 1fr auto; }
-        .buttons { grid-column: 1 / -1; }
-        .readout { grid-column: 1; grid-row: 2; text-align: right; }
-        .quality-label { grid-column: 2; grid-row: 2; }
-      }
-    </style>
-  </head>
-  <body>
-    <main id="app">
-      <header class="heading">
-        <div>
-          <p class="eyebrow" id="episode-label">BUILDER STUDIO · EP000</p>
-          <h1 id="preview-title">اختبار تحمّل الجسر</h1>
-          <p class="disclaimer">عرض توضيحي حركي — الانحناء ليس محاكاة هندسية مُتحقَّقاً منها.</p>
-        </div>
-        <label class="scene-label" for="scene-selector">المشهد
-          <select id="scene-selector" aria-label="اختيار المشهد">
-            <option value="demo">EP000 — اختبار الجسر</option>
-            <option value="paper-bridge">EP001 — جسر من ورقة</option>
-          </select>
-        </label>
-      </header>
-      <div class="stage" id="stage" aria-label="Bridge load test Three.js preview"></div>
-      <audio id="effects-audio" preload="auto" src="/audio/EP000-effects.wav"></audio>
-      <audio id="narration-audio" preload="auto"></audio>
-      <section class="controls" id="controls" aria-label="Preview controls">
-        <div class="buttons">
-          <button id="restart" type="button" aria-label="إعادة من البداية">إعادة</button>
-          <button id="step-back" type="button" aria-label="إطار سابق">◀</button>
-          <button id="play" type="button" aria-label="تشغيل">تشغيل</button>
-          <button id="pause" type="button" aria-label="إيقاف مؤقت">إيقاف</button>
-          <button id="step-forward" type="button" aria-label="إطار تالي">▶</button>
-        </div>
-        <input id="scrubber" type="range" min="0" max="6" step="0.001" value="0" aria-label="موضع العرض" />
-        <output id="time-readout" class="readout">0.00 / 6.00 s</output>
-        <label class="quality-label" for="quality">الدقة
-          <select id="quality">
-            <option value="draft">مسودة</option>
-            <option value="preview" selected>معاينة</option>
-            <option value="final">نهائي</option>
-          </select>
-        </label>
-      </section>
-    </main>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+    }
+  }
+
+  // vertical stiffeners along the web
+  if (s.stiffeners > 0) {
+    c.save();
+    for (let x = -5.35; x <= 5.36; x += 0.72) {
+      const px = CX + x * PXM, py = deckY(x, s.sag);
+      const h = (thickness - 14) * clamp(s.stiffeners * 1.2);
+      c.globalAlpha = clamp(s.stiffeners);
+      rr(c, px - 3.5, py + 6, 7, h, 3); c.fillStyle = '#FF8A00'; c.fill();
+      line(c, px - 1.5, py + 9, px - 1.5, py + 6 + h - 2, 'rgba(255,255,255,.35)', 1.5);
+    }
+    c.restore();
+  }
+
+  // web buckling (illustrative) near the support
+  if (opts.buckle > 0.02) {
+    const a = opts.buckle;
+    c.save(); c.globalAlpha = a;
+    c.beginPath();
+    const x0 = -5.55, x1 = -3.4;
+    for (let i = 0; i <= 40; i++) {
+      const x = lerp(x0, x1, i / 40);
+      const px = CX + x * PXM;
+      const py = deckY(x, s.sag) + thickness * .52 + Math.sin((i / 40) * Math.PI * 6 + s.local * 4) * 8 * Math.sin((i / 40) * Math.PI);
+      i === 0 ? c.moveTo(px, py) : c.lineTo(px, py);
+    }
+    c.strokeStyle = '#EF4444'; c.lineWidth = 5; c.lineJoin = 'round'; c.stroke();
+    glow(c, CX - 4.4 * PXM, DECK_TOP + thickness * .6, 150, 0xEF4444, .28 * a);
+    c.restore();
+  }
+}
+
+function drawStressGlow(c, s) {
+  const a = clamp(s.stress);
+  if (a < 0.02) return;
+  const y = deckY(0, s.sag) + 4;
+  c.save(); c.globalCompositeOperation = 'source-over';
+  glow(c, CX, y, 380, 0xEF4444, 0.22 * a);
+  // soft red halo band on top of the deck centre
+  const g = c.createLinearGradient(CX - 260, 0, CX + 260, 0);
+  g.addColorStop(0, 'rgba(239,68,68,0)'); g.addColorStop(.5, rgba(0xEF4444, .38 * a)); g.addColorStop(1, 'rgba(239,68,68,0)');
+  c.fillStyle = g; rr(c, CX - 260, y - 16, 520, 46, 22); c.fill();
+  c.restore();
+}
+
+function drawForceArrow(c, p, sag) {
+  if (p <= 0.01) return;
+  const tipY = deckY(0, sag) - 196;
+  const shaftTop = tipY - 54 - 128 * p;
+  c.save();
+  c.shadowColor = 'rgba(239,68,68,.45)'; c.shadowBlur = 22;
+  const g = c.createLinearGradient(CX - 20, 0, CX + 20, 0);
+  g.addColorStop(0, '#FF6B6B'); g.addColorStop(.5, '#EF4444'); g.addColorStop(1, '#C92B2B');
+  rr(c, CX - 8, shaftTop, 16, Math.max(0, tipY - 52 - shaftTop), 8); c.fillStyle = g; c.fill();
+  poly(c, [[CX - 30, tipY - 56], [CX + 30, tipY - 56], [CX, tipY]], g);
+  c.restore();
+  // small tail cap
+  rr(c, CX - 13, shaftTop - 5, 26, 9, 4); c.fillStyle = '#EF4444'; c.fill();
+}
+function drawTruck(c, x, sag) {
+  const wx = CX + x * PXM;
+  const y = surfaceY(x, sag);
+  const onDeck = Math.abs(x) <= DECK_HALF;
+  const slope = onDeck ? Math.atan2(deckY(x + 0.12, sag) - deckY(x - 0.12, sag), 0.24 * PXM) : 0;
+
+  // ground shadow (screen space)
+  c.save(); c.translate(wx + 16, y + 8); c.scale(1, .28);
+  const sh = c.createRadialGradient(0, 0, 20, 0, 0, 170);
+  sh.addColorStop(0, 'rgba(32,36,42,.26)'); sh.addColorStop(.65, 'rgba(32,36,42,.10)'); sh.addColorStop(1, 'rgba(32,36,42,0)');
+  c.fillStyle = sh; c.beginPath(); c.arc(0, 0, 170, 0, 6.2832); c.fill(); c.restore();
+
+  c.save();
+  c.translate(wx, y);
+  c.rotate(slope);
+  c.scale(PXM, PXM);
+  const roll = x / 0.46;
+
+  // wheels (behind body)
+  for (const wcx of [-1.25, 1.15]) {
+    const cy = -0.46;
+    c.save(); c.translate(wcx, cy);
+    c.fillStyle = '#1B1E22'; c.beginPath(); c.arc(0, 0, 0.46, 0, 6.2832); c.fill();
+    // tyre highlight
+    c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 0.05; c.beginPath(); c.arc(0, 0, 0.38, Math.PI * 1.05, Math.PI * 1.6); c.stroke();
+    c.fillStyle = '#C6C9CE'; c.beginPath(); c.arc(0, 0, 0.265, 0, 6.2832); c.fill();
+    c.fillStyle = '#9EA2A9'; c.beginPath(); c.arc(0, 0, 0.21, 0, 6.2832); c.fill();
+    c.fillStyle = '#20242A'; c.beginPath(); c.arc(0, 0, 0.105, 0, 6.2832); c.fill();
+    c.save(); c.rotate(roll);
+    for (let k = 0; k < 5; k++) {
+      const a = k * Math.PI * 2 / 5;
+      c.strokeStyle = 'rgba(32,36,42,.72)'; c.lineWidth = 0.045; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(Math.cos(a) * 0.11, Math.sin(a) * 0.11); c.lineTo(Math.cos(a) * 0.235, Math.sin(a) * 0.235); c.stroke();
+    }
+    c.restore();
+    c.fillStyle = '#FF8A00'; c.beginPath(); c.arc(0, 0, 0.045, 0, 6.2832); c.fill();
+    c.restore();
+  }
+
+  // chassis
+  rr(c, -2.05, -0.68, 4.12, 0.23, 0.06); c.fillStyle = '#20242A'; c.fill();
+  // fuel tank / detail
+  rr(c, -0.72, -0.63, 0.52, 0.17, 0.05); c.fillStyle = '#3A4049'; c.fill();
+
+  // cargo box top face (extrusion)
+  poly(c, [[-2.12, -2.74], [0.5, -2.74], [0.72, -2.92], [-1.9, -2.92]], '#FFB659');
+  // cargo box front face
+  const cg = c.createLinearGradient(0, -2.75, 0, -0.72);
+  cg.addColorStop(0, '#FFA633'); cg.addColorStop(.55, '#FF8A00'); cg.addColorStop(1, '#E97800');
+  rr(c, -2.12, -2.74, 2.64, 2.02, 0.13); c.fillStyle = cg; c.fill();
+  // ribs
+  c.save(); rr(c, -2.12, -2.74, 2.64, 2.02, 0.13); c.clip();
+  for (let rx = -1.82; rx < 0.45; rx += 0.39) line(c, rx, -2.74, rx, -0.72, 'rgba(255,255,255,.13)', 0.025);
+  line(c, -2.12, -2.74, 0.52, -2.74, 'rgba(255,255,255,.35)', 0.035);
+  c.restore();
+  // cargo bottom trim + badge
+  rr(c, -2.12, -0.87, 2.64, 0.15, 0.04); c.fillStyle = 'rgba(32,36,42,.22)'; c.fill();
+  rr(c, -1.55, -2.35, 0.62, 0.34, 0.07); c.fillStyle = '#20242A'; c.fill();
+  rr(c, -1.47, -2.26, 0.2, 0.16, 0.04); c.fillStyle = '#FF8A00'; c.fill();
+  line(c, -1.19, -2.25, -1.02, -2.25, '#F4F3EF', 0.05);
+  line(c, -1.19, -2.11, -1.06, -2.11, 'rgba(244,243,239,.7)', 0.045);
+
+  // cab
+  const cabG = c.createLinearGradient(0, -2.34, 0, -0.72);
+  cabG.addColorStop(0, '#FFA22C'); cabG.addColorStop(.6, '#FF8A00'); cabG.addColorStop(1, '#E47600');
+  c.save();
+  c.beginPath();
+  c.moveTo(0.6, -0.72); c.lineTo(0.6, -2.12); c.quadraticCurveTo(0.6, -2.34, 0.84, -2.34);
+  c.lineTo(1.42, -2.34); c.quadraticCurveTo(1.64, -2.34, 1.66, -2.08);
+  c.lineTo(1.72, -0.9); c.quadraticCurveTo(1.72, -0.72, 1.54, -0.72); c.closePath();
+  c.fillStyle = cabG; c.fill();
+  c.strokeStyle = 'rgba(32,36,42,.18)'; c.lineWidth = 0.025; c.stroke();
+  c.restore();
+  // cab roof highlight
+  line(c, 0.86, -2.31, 1.4, -2.31, 'rgba(255,255,255,.45)', 0.04);
+  // windshield (side glass)
+  const wg = c.createLinearGradient(0.9, -2.2, 1.3, -1.5);
+  wg.addColorStop(0, '#3A4553'); wg.addColorStop(.55, '#20242A'); wg.addColorStop(1, '#11161C');
+  rr(c, 0.9, -2.17, 0.62, 0.56, 0.09); c.fillStyle = wg; c.fill();
+  c.save(); rr(c, 0.9, -2.17, 0.62, 0.56, 0.09); c.clip();
+  poly(c, [[0.96, -1.62], [1.32, -2.17], [1.46, -2.17], [1.08, -1.62]], 'rgba(255,255,255,.20)');
+  c.restore();
+  // door seam + handle
+  line(c, 0.8, -2.1, 0.8, -0.82, 'rgba(32,36,42,.25)', 0.025);
+  rr(c, 0.86, -1.5, 0.16, 0.055, 0.025); c.fillStyle = 'rgba(32,36,42,.55)'; c.fill();
+  // mirror
+  rr(c, 1.66, -2.02, 0.11, 0.24, 0.035); c.fillStyle = '#20242A'; c.fill();
+  line(c, 1.62, -1.94, 1.68, -1.94, '#20242A', 0.035);
+  // headlight, bumper
+  rr(c, 1.5, -1.24, 0.18, 0.13, 0.035); c.fillStyle = '#FFF1CF'; c.fill();
+  rr(c, 1.47, -0.86, 0.25, 0.2, 0.05); c.fillStyle = '#20242A'; c.fill();
+  // wheel arches
+  for (const wcx of [-1.25, 1.15]) {
+    c.strokeStyle = 'rgba(32,36,42,.35)'; c.lineWidth = 0.05; c.beginPath(); c.arc(wcx, -0.46, 0.53, Math.PI, 0); c.stroke();
+  }
+  c.restore();
+}
+
+/* ---------------- Technical annotations ---------------- */
+function drawSpanDimension(c, p, fade = 1) {
+  if (p <= 0.01 || fade <= 0.01) return;
+  const full = PXM * 12, x1 = CX - full * 0.5;
+  const x2 = x1 + full * p, y = 438;
+  c.save(); c.globalAlpha = 0.9 * fade;
+  line(c, x1, y, x2, y, '#20242A', 2.5);
+  line(c, x1, y - 14, x1, y + 14, '#20242A', 2.5);
+  if (p > 0.98) line(c, x2, y - 14, x2, y + 14, '#20242A', 2.5);
+  const a = smooth(seg(p, 0.55, 0.9));
+  if (a > 0) {
+    c.globalAlpha = a * fade;
+    rr(c, CX - 68, y - 58, 136, 42, 12); c.fillStyle = 'rgba(255,255,255,.86)'; c.fill();
+    c.strokeStyle = 'rgba(32,36,42,.12)'; c.lineWidth = 1.5; c.stroke();
+    text(c, '١٢ متر', CX, y - 36, 24, '#20242A', 800, 'center', true, a);
+  }
+  c.restore();
+}
+
+function drawSelfWeight(c, s) {
+  if (s.selfWeight <= 0.01) return;
+  let i = 0;
+  for (let x = -5.4; x <= 5.41; x += 0.9, i++) {
+    const p = smooth(clamp((s.selfWeight - i * 0.035) / 0.8));
+    if (p <= 0) continue;
+    const px = CX + x * PXM, top = deckY(x, s.sag) - 12, bottom = top - 42 * p;
+    c.save(); c.globalAlpha = clamp(p * 0.62);
+    line(c, px, bottom, px, top, '#20242A', 3.5);
+    poly(c, [[px - 7, top - 10], [px + 7, top - 10], [px, top + 2]], '#20242A');
+    c.restore();
+  }
+}
+
+function drawBasePull(c, s) {
+  if (s.basePull <= 0.01) return;
+  const y = GROUND - 42, a = s.basePull;
+  c.save(); c.globalAlpha = a;
+  for (const side of [-1, 1]) {
+    const x1 = CX + side * 118, x2 = CX + side * 66;
+    line(c, x1, y, x2, y, '#EF4444', 6);
+    poly(c, [[x2, y], [x2 + side * 18, y - 11], [x2 + side * 18, y + 11]], '#EF4444');
+  }
+  c.restore();
+}
+
+function drawLoadPath(c, s) {
+  if (s.loadPath <= 0.01) return;
+  const yDeck = deckY(0, s.sag), topY = GROUND - 598 + 34;
+  const pts = [[CX, yDeck], [CX, topY], [CX, GROUND + 14]];
+  c.save(); c.globalAlpha = s.loadPath;
+  c.shadowColor = rgba(0x14B8A6, .7); c.shadowBlur = 18;
+  c.strokeStyle = '#14B8A6'; c.lineWidth = 4; c.setLineDash([10, 12]); c.lineDashOffset = -s.local * 55;
+  c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); c.lineTo(pts[1][0], pts[1][1]); c.lineTo(pts[2][0], pts[2][1]); c.stroke();
+  c.setLineDash([]);
+  // travelling energy dots
+  const total = (yDeck - topY) + (GROUND + 14 - topY);
+  for (let k = 0; k < 4; k++) {
+    let d = ((s.local * 120 + k * total / 4) % total);
+    const x = CX, y = d < (yDeck - topY) ? yDeck - d : topY + (d - (yDeck - topY));
+    c.fillStyle = '#B8FFF4'; c.beginPath(); c.arc(x, y, 7, 0, 6.2832); c.fill();
+  }
+  c.restore();
+}
+
+function drawSuccess(c, s, t) {
+  if (s.success <= 0.01) return;
+  if (s.index === 6) {
+    const p = seg(s.local, 12.4, 15.4);
+    if (p > 0 && p < 1) {
+      c.save(); c.globalAlpha = (1 - p) * .8;
+      c.strokeStyle = '#14B8A6'; c.lineWidth = 5;
+      c.beginPath(); c.ellipse(CX, DECK_TOP + 10, 120 + p * 330, (120 + p * 330) * .42, 0, 0, 6.2832); c.stroke();
+      c.restore();
+    }
+    const g = smooth(seg(s.local, 12.2, 13.4));
+    glow(c, CX, DECK_TOP + 4, 300, 0x14B8A6, .22 * g);
+    // badge check
+    c.save(); c.globalAlpha = g;
+    c.fillStyle = '#14B8A6'; c.beginPath(); c.arc(CX + 285, 420, 25, 0, 6.2832); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 5; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(CX + 274, 420); c.lineTo(CX + 283, 429); c.lineTo(CX + 298, 411); c.stroke();
+    c.restore();
+  }
+}
+
+/* ---------------- Chapter 3 cross-section study ---------------- */
+function drawCrossSection(c, local) {
+  if (local < 4) {
+    // Thin plate getting thicker: stiffness grows, but so does weight
+    const grow = easeInOut(seg(local, 0.6, 3.3));
+    const th = lerp(36, 132, grow);
+    const cy = 462, w = 660;
+    const g = c.createLinearGradient(0, cy - th / 2, 0, cy + th / 2);
+    g.addColorStop(0, '#DFE1E4'); g.addColorStop(.5, '#CACDD2'); g.addColorStop(1, '#AEB2B9');
+    rr(c, CX - w / 2, cy - th / 2, w, th, 14); c.fillStyle = g; c.fill();
+    line(c, CX - w / 2 + 18, cy - th / 2 + 6, CX + w / 2 - 18, cy - th / 2 + 6, 'rgba(255,255,255,.55)', 2.5);
+    // load arrows
+    for (const dx of [-190, 0, 190]) {
+      line(c, CX + dx, cy - th / 2 - 96, CX + dx, cy - th / 2 - 12, '#EF4444', 6);
+      poly(c, [[CX + dx - 13, cy - th / 2 - 24], [CX + dx + 13, cy - th / 2 - 24], [CX + dx, cy - th / 2 - 2]], '#EF4444');
+    }
+    // deflection curve below (exaggerated, illustrative)
+    const sag = lerp(56, 14, grow);
+    c.save(); c.strokeStyle = '#EF4444'; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(CX - 300, 630); c.quadraticCurveTo(CX, 630 + sag * 2, CX + 300, 630); c.stroke();
+    c.strokeStyle = 'rgba(32,36,42,.22)'; c.lineWidth = 2; c.setLineDash([8, 9]);
+    c.beginPath(); c.moveTo(CX - 300, 630); c.lineTo(CX + 300, 630); c.stroke(); c.setLineDash([]);
+    c.restore();
+  } else if (local < 8) {
+    // Morph from a plate into an I-beam
+    const p = smooth(seg(local, 4.1, 6.4));
+    const H = lerp(130, 330, p), flangeW = 480, flangeT = 58, webT = 60, cy = 462;
+    // web
+    rr(c, CX - webT / 2, cy - H / 2 + flangeT - 4, webT, H - 2 * flangeT + 8, 8);
+    const wg = c.createLinearGradient(CX - webT / 2, 0, CX + webT / 2, 0);
+    wg.addColorStop(0, '#D6D9DD'); wg.addColorStop(.5, '#CACDD2'); wg.addColorStop(1, '#B6BAC1');
+    c.fillStyle = wg; c.fill();
+    // flanges (new components = orange)
+    const fg = c.createLinearGradient(0, cy - H / 2, 0, cy + H / 2);
+    fg.addColorStop(0, '#FFA538'); fg.addColorStop(.5, '#FF8A00'); fg.addColorStop(1, '#E97A00');
+    rr(c, CX - flangeW / 2, cy - H / 2, flangeW, flangeT, 14); c.fillStyle = fg; c.fill();
+    rr(c, CX - flangeW / 2, cy + H / 2 - flangeT, flangeW, flangeT, 14); c.fillStyle = fg; c.fill();
+    line(c, CX - flangeW / 2 + 16, cy - H / 2 + 7, CX + flangeW / 2 - 16, cy - H / 2 + 7, 'rgba(255,255,255,.5)', 2.5);
+    // neutral axis
+    c.save(); c.setLineDash([10, 10]); line(c, CX - 330, cy, CX + 330, cy, 'rgba(32,36,42,.4)', 2); c.restore();
+    text(c, 'المحور المحايد', CX + 430, cy - 44, 19, '#5d646f', 600);
+    // height dimension
+    line(c, CX + 300, cy - H / 2, CX + 300, cy + H / 2, 'rgba(32,36,42,.45)', 2);
+    line(c, CX + 288, cy - H / 2, CX + 312, cy - H / 2, 'rgba(32,36,42,.45)', 2);
+    line(c, CX + 288, cy + H / 2, CX + 312, cy + H / 2, 'rgba(32,36,42,.45)', 2);
+    text(c, 'h', CX + 326, cy, 30, '#20242A', 800, 'center', false);
+    // load arrows
+    for (const dx of [-180, 0, 180]) {
+      line(c, CX + dx, cy - H / 2 - 86, CX + dx, cy - H / 2 - 12, '#EF4444', 6);
+      poly(c, [[CX + dx - 13, cy - H / 2 - 24], [CX + dx + 13, cy - H / 2 - 24], [CX + dx, cy - H / 2 - 2]], '#EF4444');
+    }
+    text(c, 'I-Beam', CX, 676, 26, '#20242A', 800, 'center', false);
+  } else {
+    // Qualitative comparison: flat plate vs I-beam
+    const p = smooth(seg(local, 8.0, 8.9));
+    c.save(); c.globalAlpha = p;
+    // left: plate
+    const lx = 560, rx = 1330, cy = 392;
+    let g = c.createLinearGradient(0, cy - 36, 0, cy + 36);
+    g.addColorStop(0, '#DFE1E4'); g.addColorStop(1, '#AEB2B9');
+    rr(c, lx - 200, cy - 38, 400, 76, 12); c.fillStyle = g; c.fill();
+    line(c, lx - 184, cy - 32, lx + 184, cy - 32, 'rgba(255,255,255,.5)', 2);
+    c.strokeStyle = '#EF4444'; c.lineWidth = 5; c.beginPath(); c.moveTo(lx - 190, 584); c.quadraticCurveTo(lx, 584 + 104, lx + 190, 584); c.stroke();
+    c.setLineDash([7, 8]); line(c, lx - 190, 584, lx + 190, 584, 'rgba(32,36,42,.25)', 2); c.setLineDash([]);
+    text(c, 'بلاطة', lx, 670, 28, '#20242A', 800);
+    // right: I-beam
+    const H = 250, fw = 310, ft = 46, wt = 46;
+    rr(c, rx - wt / 2, cy - H / 2 + ft - 4, wt, H - 2 * ft + 8, 7); c.fillStyle = '#CACDD2'; c.fill();
+    const fg = c.createLinearGradient(0, cy - H / 2, 0, cy + H / 2);
+    fg.addColorStop(0, '#FFA538'); fg.addColorStop(1, '#E97A00');
+    rr(c, rx - fw / 2, cy - H / 2, fw, ft, 11); c.fillStyle = fg; c.fill();
+    rr(c, rx - fw / 2, cy + H / 2 - ft, fw, ft, 11); c.fillStyle = fg; c.fill();
+    line(c, rx - fw / 2 + 12, cy - H / 2 + 6, rx + fw / 2 - 12, cy - H / 2 + 6, 'rgba(255,255,255,.5)', 2);
+    c.strokeStyle = '#14B8A6'; c.lineWidth = 5; c.beginPath(); c.moveTo(rx - 190, 584); c.quadraticCurveTo(rx, 584 + 30, rx + 190, 584); c.stroke();
+    c.setLineDash([7, 8]); line(c, rx - 190, 584, rx + 190, 584, 'rgba(32,36,42,.25)', 2); c.setLineDash([]);
+    text(c, 'I-Beam', rx, 670, 28, '#20242A', 800, 'center', false);
+    c.restore();
+  }
+}
+const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+const ar = n => String(n).split('').map(ch => /\d/.test(ch) ? AR_DIGITS[+ch] : ch).join('');
+const fmt = t => {
+  t = Math.max(0, Math.floor(t));
+  return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+};
+const normT = t => clamp(t, 0, TOTAL - 0.001);
+
+function chapterFade(c, s) {
+  const alpha = 0.92 * (1 - smooth(seg(s.local, 0, 0.42))) + 0.92 * smooth(seg(s.local, CH_SEC - 0.36, CH_SEC));
+  if (alpha > 0.004) { c.fillStyle = rgba(0xF4F3EF, alpha); c.fillRect(0, 0, LOGIC_W, LOGIC_H); }
+}
+
+function drawFrame(c, t) {
+  const s = stateAt(t);
+  drawBackground(c, t);
+
+  if (s.xsec !== null) {
+    drawCrossSection(c, s.xsec);
+    chapterFade(c, s);
+    return;
+  }
+
+  c.save();
+  c.translate(CX, 540); c.scale(s.zoom, s.zoom); c.translate(-s.focusX, -s.focusY);
+
+  drawPlatforms(c, t);
+  if (s.tower < 0.25) drawPiers(c, s.thickness);
+  drawTower(c, s.tower, s.cables > 0 ? Math.max(s.cableTension, s.basePull) : 0);
+  deckGeometry(c, s, s.thickness, { buckle: s.buckle });
+  drawStressGlow(c, s);
+
+  // naive heavy concrete slab arrows in chapter 1
+  if (s.slabAlpha > 0.03) {
+    c.save(); c.globalAlpha = s.slabAlpha * 0.76;
+    for (const dx of [-3.0, 0, 3.0]) {
+      const px = CX + dx * PXM, top = deckY(dx, s.sag) - 190, bot = top + 62;
+      line(c, px, top, px, bot, '#20242A', 9);
+      poly(c, [[px - 24, bot - 8], [px + 24, bot - 8], [px, bot + 30]], '#20242A');
+    }
+    c.restore();
+  }
+
+  drawCables(c, s);
+  drawTruck(c, s.truckX, s.sag);
+  drawForceArrow(c, s.arrow, s.sag);
+  drawSpanDimension(c, s.spanLine, s.spanFade);
+  drawSelfWeight(c, s);
+  drawBasePull(c, s);
+  drawLoadPath(c, s);
+  drawSuccess(c, s, t);
+
+  c.restore();
+  chapterFade(c, s);
+}
+
+/* ---------------- Canvas targets ---------------- */
+const cvs = document.getElementById('film');
+const ctx = cvs.getContext('2d');
+
+function renderTo(target, t) {
+  const g = target.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#F4F3EF'; g.fillRect(0, 0, target.width, target.height);
+  const scale = Math.min(target.width / LOGIC_W, target.height / LOGIC_H);
+  const ox = (target.width - LOGIC_W * scale) / 2;
+  const oy = (target.height - LOGIC_H * scale) / 2;
+  g.save(); g.translate(ox, oy); g.scale(scale, scale);
+  drawFrame(g, t);
+  g.restore();
+}
+
+/* ---------------- DOM caption overlay ---------------- */
+const capTag = document.getElementById('cap-tag');
+const capTitle = document.getElementById('cap-title');
+const capSub = document.getElementById('cap-sub');
+const captionEl = document.getElementById('caption');
+
+function updateCaption(t) {
+  const index = Math.min(script.length - 1, Math.max(0, Math.floor(t / CH_SEC)));
+  const local = clamp(t - index * CH_SEC, 0, CH_SEC - 1e-6);
+  const beat = Math.floor(local / BEAT);
+  const inBeat = local - beat * BEAT;
+  const row = script[index];
+  capTag.textContent = `الفصل ${ar(index + 1)} / ${ar(script.length)} · ${row[0]}`;
+  capTitle.textContent = row[1];
+  capSub.textContent = row[2 + beat];
+  const fadeIn = smooth(clamp(inBeat / 0.3));
+  const fadeOut = beat === 3 ? 1 - smooth(clamp((inBeat - BEAT + 0.22) / 0.22)) : 1 - smooth(clamp((inBeat - BEAT + 0.14) / 0.14));
+  const a = clamp(fadeIn * fadeOut);
+  captionEl.style.opacity = a.toFixed(3);
+  captionEl.style.transform = `translateY(${((1 - fadeIn) * 10).toFixed(1)}px)`;
+}
+
+function renderAt(t, extraTarget = null) {
+  renderTo(cvs, t);
+  if (extraTarget) renderTo(extraTarget, t);
+  updateCaption(t);
+}
+/* ---------------- Player UI ---------------- */
+const $ = id => document.getElementById(id);
+const bar = $('bar'), playBtn = $('play'), soundBtn = $('sound'), clockEl = $('clock');
+const chapterBtn = $('chapter'), speedBtn = $('speed'), restartBtn = $('restart');
+const chaptersPop = $('chapters'), speedsPop = $('speeds'), voicesPop = $('voices');
+const reader = $('reader'), noticeEl = $('notice'), saveBtn = $('save');
+
+const icons = {
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  play: 'M8 5v14l11-7z',
+  pause: 'M7 5h4v14H7zM13 5h4v14h-4z',
+  list: 'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+  volume: 'M3 9v6h4l5 4V5L7 9ZM16 8q4 4 0 8M19 5q7 7 0 14',
+  mute: 'M3 9v6h4l5 4V5L7 9ZM16 9l6 6m0-6-6 6',
+  full: 'M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3'
+};
+function svgIcon(name, size = 22) {
+  const filled = name === 'play' || name === 'pause';
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${filled ? 'currentColor' : 'none'}" stroke="${filled ? 'none' : 'currentColor'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
+}
+document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', svgIcon(el.dataset.icon)));
+soundBtn.innerHTML = svgIcon('volume');
+playBtn.innerHTML = svgIcon('play');
+
+const beatsFlat = script.flatMap(row => row.slice(2));
+
+// segmented scrub bar + chapters popup
+const ticks = script.map((row, i) => {
+  const segEl = document.createElement('i'); segEl.innerHTML = '<b></b>'; bar.appendChild(segEl);
+  const b = document.createElement('button');
+  b.innerHTML = `<span>${i + 1}. ${row[0]} — ${row[1]}</span><small>${fmt(i * CH_SEC)}</small>`;
+  b.onclick = () => { seek(i * CH_SEC + 0.5); closePopups(); run(true); };
+  chaptersPop.appendChild(b);
+  return segEl.querySelector('b');
+});
+const chapterButtons = [...chaptersPop.children];
+bar.setAttribute('aria-valuemax', String(TOTAL));
+
+for (const sp of [0.5, 0.75, 1, 1.25, 1.5, 2]) {
+  const b = document.createElement('button'); b.textContent = sp + '×';
+  b.onclick = () => { speed = sp; speedBtn.textContent = sp + '×'; anchor = position; started = performance.now(); closePopups(); syncNarration(); };
+  $('speeds').appendChild(b);
+}
+
+function closePopups() { document.querySelectorAll('.popup').forEach(p => p.hidden = true); }
+for (const [btn, pop] of [[chapterBtn, chaptersPop], [speedBtn, speedsPop], [$('narrator'), voicesPop]]) {
+  btn.onclick = e => {
+    e.stopPropagation();
+    const wasOpen = !pop.hidden; closePopups();
+    pop.hidden = wasOpen;
+    if (!pop.hidden && pop === chaptersPop) chapterButtons[lastChapter]?.scrollIntoView({ block: 'nearest' });
+  };
+}
+document.addEventListener('click', e => { if (!e.target.closest('.popup,#chapter,#speed,#narrator')) closePopups(); });
+
+let noticeTimer;
+function message(text, keep = false) {
+  clearTimeout(noticeTimer); noticeEl.hidden = false; noticeEl.textContent = text;
+  if (!keep) noticeTimer = setTimeout(() => noticeEl.hidden = true, 4600);
+}
+
+/* ---------------- Narration (preview only) ---------------- */
+const synth = window.speechSynthesis;
+let spokenKey = -1, activeSpeech = null, voiceTrack = null, voiceSource = null, hasWarnedVoice = false;
+function updateVoices() {
+  const prev = reader.value || 'auto';
+  reader.innerHTML = '';
+  reader.add(new Option('صوت عربي تلقائي · معاينة', 'auto'));
+  if (synth) synth.getVoices().filter(v => /^ar/i.test(v.lang)).forEach(v => reader.add(new Option(v.name, v.voiceURI)));
+  if (voiceTrack) reader.add(new Option('تسجيل مستورد · ' + fmt(voiceTrack.duration), 'file'));
+  reader.add(new Option('بدون تعليق صوتي', 'off'));
+  reader.value = [...reader.options].some(o => o.value === prev) ? prev : 'auto';
+  $('narrator').classList.toggle('off', reader.value === 'off');
+  updateVoiceInfo();
+}
+function updateVoiceInfo() {
+  const el = $('voiceinfo'); if (!el) return;
+  el.textContent = reader.value === 'file'
+    ? 'سيُدمج التسجيل في الفيديو بدءاً من الثانية صفر.'
+    : 'صوت الجهاز للمعاينة فقط. لدمج التعليق في الفيديو استورد تسجيلاً مطابقاً للتوقيت (٢:٠٨).';
+}
+updateVoices(); synth?.addEventListener('voiceschanged', updateVoices);
+reader.onchange = () => { $('narrator').classList.toggle('off', reader.value === 'off'); updateVoiceInfo(); hasWarnedVoice = false; stopSpeech(); stopVoiceSource(); if (playing) syncNarration(); };
+function stopSpeech() { spokenKey = -1; activeSpeech = null; try { synth?.cancel(); } catch {} }
+function stopVoiceSource() {
+  if (!voiceSource) return;
+  try { voiceSource.onended = null; voiceSource.stop(); } catch {}
+  try { voiceSource.disconnect(); } catch {}
+  voiceSource = null;
+}
+function speakCurrent(t) {
+  if (!playing || muted || recording || reader.value === 'off' || reader.value === 'file' || !synth || typeof SpeechSynthesisUtterance === 'undefined') return;
+  const key = Math.floor(t / BEAT);
+  if (key === spokenKey) return;
+  spokenKey = key;
+  const text = beatsFlat[key]; if (!text) return;
+  try {
+    synth.cancel();
+    const vs = synth.getVoices();
+    const voice = vs.find(v => v.voiceURI === reader.value) || vs.find(v => /^ar[-_]IQ/i.test(v.lang)) || vs.find(v => /^ar/i.test(v.lang));
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang || 'ar-IQ'; u.rate = clamp(0.96 * speed, 0.6, 2);
+    activeSpeech = u;
+    u.onend = () => { if (activeSpeech === u) activeSpeech = null; };
+    u.onerror = () => { if (activeSpeech !== u) return; activeSpeech = null; if (!hasWarnedVoice) { message('تعذّر تشغيل الصوت العربي على هذا الجهاز. جرّب استيراد تسجيل صوتي.'); hasWarnedVoice = true; } };
+    synth.speak(u);
+  } catch { /* narration is optional */ }
+}
+function syncNarration() {
+  stopVoiceSource(); stopSpeech();
+  if (!playing || muted || !ac) return;
+  if (reader.value === 'file' && voiceTrack) {
+    if (position >= voiceTrack.duration - 0.02) return;
+    try {
+      const src = ac.createBufferSource(); src.buffer = voiceTrack; src.playbackRate.value = speed;
+      src.connect(ac.destination); if (dest) src.connect(dest);
+      src.start(0, Math.min(position, Math.max(0, voiceTrack.duration - 0.02)));
+      voiceSource = src;
+    } catch { /* ignore */ }
+  }
+}
+$('loadVoice').onclick = () => $('track').click();
+$('track').onchange = async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  run(false); initAudio();
+  if (!ac) { message('تعذّر تهيئة الصوت في هذا المتصفح.'); e.target.value = ''; return; }
+  try {
+    voiceTrack = await ac.decodeAudioData(await f.arrayBuffer());
+    updateVoices(); reader.value = 'file'; reader.onchange();
+    message(Math.abs(voiceTrack.duration - TOTAL) > 1.5
+      ? 'مدة التسجيل مختلفة عن الفيلم. سيبدأ من الصفر ويُقصّ أو ينتهي قبل النهاية.'
+      : 'التسجيل جاهز للمعاينة والتصدير.');
+  } catch { message('تعذّر قراءة الملف الصوتي. جرّب WAV أو MP3.'); }
+  e.target.value = '';
+};
+function saveText(text, ext) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF', text], { type: 'text/plain;charset=utf-8' }));
+  a.download = 'EP000-ar.' + ext; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$('srt').onclick = () => {
+  const stamp = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = Math.floor(s % 60), ms = Math.round((s - Math.floor(s)) * 1000); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')},${String(ms).padStart(3, '0')}`; };
+  const cues = [];
+  script.forEach((row, i) => { for (let k = 0; k < 4; k++) { const st = i * CH_SEC + k * BEAT; cues.push(`${cues.length + 1}\n${stamp(st)} --> ${stamp(st + BEAT)}\n${row[2 + k]}\n`); } });
+  saveText(cues.join('\n'), 'srt');
+};
+$('script').onclick = () => saveText(script.map((row, i) => `${fmt(i * CH_SEC)} — ${row[0]}\n${row.slice(2).join('\n')}`).join('\n\n'), 'txt');
+
+/* ---------------- Ambient sound bed ---------------- */
+let ac = null, bus = null, dest = null;
+function initAudio() {
+  if (!window.AudioContext) return;
+  if (ac) { ac.resume(); return; }
+  try {
+    ac = new AudioContext();
+    try { ac.resume(); } catch {}
+    bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination);
+    dest = ac.createMediaStreamDestination(); bus.connect(dest);
+    [130.81, 196, 261.63, 329.63].forEach((freq, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), lfo = ac.createOscillator(), d = ac.createGain();
+      o.frequency.value = freq; g.gain.value = 0.018 / (1 + i * 0.35);
+      lfo.frequency.value = 0.05 + i * 0.017; d.gain.value = g.gain.value * 0.85;
+      lfo.connect(d).connect(g.gain); o.connect(g).connect(bus); lfo.start(); o.start();
+    });
+  } catch { ac = null; }
+}
+function sound() {
+  if (bus && ac) bus.gain.setTargetAtTime(playing && !muted ? 0.5 : 0, ac.currentTime, 0.08);
+  soundBtn.innerHTML = svgIcon(muted ? 'mute' : 'volume');
+  soundBtn.classList.toggle('off', muted);
+  if (!playing || muted) { stopVoiceSource(); stopSpeech(); }
+  else syncNarration();
+}
+soundBtn.onclick = () => { muted = !muted; sound(); };
+
+/* ---------------- Playback core ---------------- */
+let position = 0, playing = false, speed = 1, muted = false;
+let anchor = 0, started = 0, raf = 0, lastFrame = 0, lastChapter = -1;
+let recording = false, recorder = null, recordChunks = [], outputCanvas = null, recordingCanceled = false;
+
+function updateChrome(t) {
+  const index = Math.min(script.length - 1, Math.floor(t / CH_SEC));
+  const local = clamp(t - index * CH_SEC, 0, CH_SEC - 1e-6);
+  clockEl.innerHTML = fmt(t) + '<span>/ ' + fmt(TOTAL) + '</span>';
+  bar.style.setProperty('--pos', (t / TOTAL * 100).toFixed(3) + '%');
+  bar.setAttribute('aria-valuenow', String(Math.floor(t)));
+  ticks.forEach((b, i) => { b.style.width = i < index ? '100%' : i === index ? (local / CH_SEC * 100) + '%' : '0%'; });
+  if (index !== lastChapter) {
+    lastChapter = index;
+    chapterButtons.forEach((b, i) => b.classList.toggle('current', i === index));
+  }
+}
+function paint(t, alsoOutput = false) {
+  renderAt(t, alsoOutput ? outputCanvas : null);
+  updateChrome(t);
+  speakCurrent(t);
+}
+function seek(t) {
+  position = normT(t); anchor = position; started = performance.now();
+  stopSpeech();
+  if (playing) syncNarration();
+  paint(position);
+}
+function updatePlayButton() {
+  document.body.classList.toggle('playing', playing);
+  playBtn.innerHTML = svgIcon(playing ? 'pause' : 'play');
+  playBtn.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
+}
+function run(v) {
+  playing = v;
+  cancelAnimationFrame(raf);
+  if (v) {
+    if (position >= TOTAL - 0.02) position = 0;
+    initAudio();
+    anchor = position; started = performance.now(); lastFrame = 0;
+    stopSpeech();
+    raf = requestAnimationFrame(tick);
+  } else {
+    stopSpeech();
+  }
+  updatePlayButton(); sound(); showUI();
+}
+function tick(ts) {
+  if (!playing) return;
+  if (ts - lastFrame >= 28) {
+    lastFrame = ts;
+    position = anchor + Math.max(0, ts - started) * speed / 1000;
+    if (position >= TOTAL - 0.001) {
+      position = TOTAL - 0.001;
+      paint(position, recording);
+      run(false);
+      if (recording) finishRecording(false);
+      return;
+    }
+    if (recording && speed !== 1) { // recording always runs at 1x
+      anchor = position; started = ts;
+    }
+    paint(position, recording);
+  }
+  raf = requestAnimationFrame(tick);
+}
+
+playBtn.onclick = () => run(!playing);
+restartBtn.onclick = () => { seek(0); if (!playing) run(true); };
+cvs.addEventListener('click', () => {
+  if (recording || document.querySelector('.popup:not([hidden])')) return;
+  if (document.body.classList.contains('idle')) showUI(); else run(!playing);
+});
+
+let idleTimer = 0;
+function showUI() {
+  document.body.classList.remove('idle');
+  clearTimeout(idleTimer);
+  if (playing && !recording) idleTimer = setTimeout(() => { if (playing && !document.querySelector('.popup:not([hidden])')) document.body.classList.add('idle'); }, 3200);
+}
+window.addEventListener('pointermove', () => { if (playing && !recording) showUI(); });
+
+/* keyboard */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closePopups(); return; }
+  if (recording) return;
+  if (e.code === 'Space') { e.preventDefault(); run(!playing); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); seek(position + 4); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); seek(position - 4); }
+  if (e.key === 'Home') { e.preventDefault(); seek(0); }
+});
+
+/* scrub bar */
+const fromEvent = e => { const r = bar.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width) * TOTAL; };
+let resumeAfterScrub = false;
+bar.addEventListener('pointerdown', e => {
+  if (recording) return;
+  resumeAfterScrub = playing; run(false);
+  bar.setPointerCapture(e.pointerId); seek(fromEvent(e));
+});
+bar.addEventListener('pointermove', e => {
+  if (recording) return;
+  const t = fromEvent(e);
+  if (bar.hasPointerCapture(e.pointerId)) seek(t);
+  const hint = $('hint');
+  const idx = Math.min(script.length - 1, Math.floor(t / CH_SEC));
+  hint.hidden = false; hint.textContent = fmt(t) + ' · ' + script[idx][0];
+  hint.style.setProperty('--pos', clamp(t / TOTAL, 0.12, 0.88) * 100 + '%');
+});
+bar.addEventListener('pointerleave', () => $('hint').hidden = true);
+bar.addEventListener('lostpointercapture', () => {
+  $('hint').hidden = true;
+  if (resumeAfterScrub && position < TOTAL - 0.05) { anchor = position; run(true); }
+  resumeAfterScrub = false;
+});
+
+/* ---------------- In-browser export (MediaRecorder) ---------------- */
+function chooseMime() {
+  if (!window.MediaRecorder) return null;
+  return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || null;
+}
+function finishRecording(cancel) {
+  recordingCanceled = cancel; recording = false;
+  document.body.classList.remove('recording');
+  $('save').querySelector('span').textContent = 'تصدير الفيديو';
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  run(false);
+  if (cancel) message('تم إلغاء التصدير.');
+}
+function startRecording() {
+  const mime = chooseMime();
+  if (!mime) { message('التصدير من المتصفح غير مدعوم هنا. جرّب Chrome أو Edge على الكمبيوتر.'); return; }
+  closePopups(); run(false); initAudio();
+  outputCanvas = document.createElement('canvas'); outputCanvas.width = 1920; outputCanvas.height = 1080;
+  const stream = outputCanvas.captureStream(30);
+  if (dest && dest.stream.getAudioTracks().length) stream.addTrack(dest.stream.getAudioTracks()[0].clone());
+  recordChunks = []; recordingCanceled = false;
+  try {
+    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 9_000_000 });
+  } catch {
+    try { recorder = new MediaRecorder(stream, { mimeType: mime }); } catch { message('تعذّر بدء التصدير من المتصفح.'); return; }
+  }
+  recorder.ondataavailable = e => { if (e.data && e.data.size) recordChunks.push(e.data); };
+  recorder.onstop = () => {
+    stream.getTracks().forEach(tr => tr.stop());
+    if (recordingCanceled) return;
+    if (!recordChunks.length) { message('لم يُسجَّل أي إطار. جرّب مرة ثانية.'); return; }
+    const blob = new Blob(recordChunks, { type: mime.split(';')[0] });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'EP000-Bridge-Load-Test.' + (mime.includes('mp4') ? 'mp4' : 'webm');
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    message('انتهى التصدير. الفيديو محفوظ في التنزيلات — راجعه قبل النشر.');
+  };
+  recorder.onerror = () => { finishRecording(true); message('صار خطأ أثناء التسجيل. جرّب مرة ثانية.'); };
+  speed = 1; speedBtn.textContent = '1×';
+  recording = true;
+  document.body.classList.add('recording');
+  $('save').querySelector('span').textContent = 'إلغاء التصدير';
+  position = 0; anchor = 0; started = performance.now();
+  paint(0, true);
+  recorder.start(1000);
+  run(true);
+  message('جارٍ تصدير الفيديو بدقّة 1080p داخل المتصفح. أبقِ الصفحة مفتوحة حتى نهاية الفيلم (٢:٠٨).', true);
+}
+saveBtn.addEventListener('click', () => {
+  if (recording) { finishRecording(true); return; }
+  if (reader.value !== 'file') {
+    const ok = confirm('صوت الجهاز للمعاينة فقط ولا يُدمج في الفيديو. لدمج التعليق اختر إلغاء ثم استورد تسجيلاً من زر الميكروفون. هل تريد تصدير الفيديو مع الموسيقى فقط؟');
+    if (!ok) return;
+  }
+  startRecording();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && recording) { finishRecording(true); message('توقّف التصدير لأن الصفحة لم تعد نشطة.'); }
+});
+window.addEventListener('pagehide', () => { stopSpeech(); stopVoiceSource(); if (recording) finishRecording(true); });
+$('full').onclick = async () => {
+  try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+  catch { message('وضع ملء الشاشة غير متاح في هذا المتصفح.'); }
+};
+
+/* ---------------- Resize, init, test hooks ---------------- */
+const params = new URLSearchParams(location.search);
+if (params.get('chrome') === '0') document.body.classList.add('clean');
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const q = Math.min(2, window.devicePixelRatio || 1, 1920 / Math.max(1, w));
+  cvs.width = Math.max(2, Math.round(w * q));
+  cvs.height = Math.max(2, Math.round(h * q));
+  paint(position, false);
+}
+window.addEventListener('resize', resize);
+
+window.__film = {
+  durationSeconds: TOTAL,
+  get time() { return position; },
+  renderAt: t => { seek(t); },
+  frame(t) { seek(t); }
+};
+
+if (params.has('t')) position = normT(parseFloat(params.get('t')) || 0);
+resize();
+paint(position);
+updatePlayButton();
+sound();
+if (!params.has('t') && !document.body.classList.contains('clean')) {
+  // stay paused until the viewer presses play (browser autoplay-friendly)
+  message('اضغط تشغيل أو مسافة للبدء · مدة الفيلم ٢:٠٨', true);
+  setTimeout(() => { if (!playing && !recording) noticeEl.hidden = true; }, 5200);
+}
+</script>
+</body>
 </html>
