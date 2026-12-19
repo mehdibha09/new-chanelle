@@ -14,8 +14,14 @@ Rendered and visually inspected 16 deterministic draft-resolution frames from `r
 - The folded-paper section previously kept the book in shot during the fold and started corrugation late. The book now lifts away, the sheet recovers, the same sheet folds progressively, and the book returns for the repeat test.
 - Fold geometry had twice as many ridges as the diagram. Both now use ten repeated corrugations; orange highlights emphasize creases while the paper remains light neutral.
 - The book looked like a plain grey block. Added warm page faces, page-edge lines, a cover stripe and spine marker.
-- The subtitle bar was clipped at tighter camera framing and overlapped the test supports. Its vertical position now follows the orthographic framing; inspect again at final 1080p export.
+- The burned-in narration subtitle bar crowded the support model. Removed sentence-length captions from the video image; short scene labels, diagrams and the question-mark cue remain. `EP001_ar.srt` is a separate optional accessibility sidecar, not burned into the video.
 - Small diagram artwork overlapped its label. Compressed the diagram into the left portion of the card and moved the card away from the main test object.
+
+## Latest draft still review (2026-12-19)
+
+Removed baked-in narration sentences while retaining the Arabic narration audio, short scene titles, and explanatory diagram labels; the `.srt` remains an optional separate accessibility asset. The 300 stills show the opening question, book lift/lower and contact with the flat sheet, the sag/failure beat, fold sequence, retest/drop, and final question. The book visibly reaches the bridge, but is small in the wide composition; the overall design is clean and diagram-led, with sparse backgrounds and no characters. The impact ring is a short visual accent only. Every-second stills cannot prove the trajectory is smooth between frames or that generated effects are perfectly aligned during playback.
+
+The question marker is currently timed for the opening and closing question beats. The first intermediate question beat at about 22 seconds was also briefly assigned a marker, but still-frame review showed it remained visible during the following explanation; it is not enabled in this draft.
 
 ## Visual timeline under review
 
@@ -33,7 +39,7 @@ The deformation is deliberately illustrative and is not a validated material or 
 
 ## Audio review
 
-Five narration MP3s are concatenated in order; measured input durations are 62.184, 72.816, 73.128, 71.448 and 20.136 seconds (299.712 seconds total). On-screen Arabic captions and the SFX map are keyed to those clip boundaries and the planned action cues. Subtitle timing is currently hand-aligned to the script/beat map, not waveform-forced-aligned; verify and fine-tune it against the complete mux before publishing.
+Five narration MP3s are concatenated in order; measured input durations are 62.184, 72.816, 73.128, 71.448 and 20.136 seconds (299.712 seconds total). Short Arabic scene labels and the SFX map are keyed to clip boundaries and action cues. The optional SRT is hand-timed to the script/beat map, not waveform-forced-aligned; it is not included as burned-in text in the video image.
 
 - SFX timeline (absolute): paper rustle 51.2; flat-test book impact 84.2; failure paper strain 107.5; fold handling 155.0, 161.2 and 167.8; retest setup rustle 222.8; folded-test contact 246.2; brief follow-on paper strain 248.0 seconds.
 - Deterministic mix uses selected narration plus restrained generated effects; no music was added.
@@ -44,5 +50,5 @@ Five narration MP3s are concatenated in order; measured input durations are 62.1
 
 - `npm test`: 11/11 passed, including narration-duration and SRT order/coverage checks.
 - `npm run build`: passed (Vite reports the existing large-chunk advisory).
-- Representative screenshots: captured from the production scene renderer at draft settings; 16 frames inspected.
-- **Full revised MP4 encode / FFprobe:** not run in this pass, per creator's stop-render instruction. Final export, end-to-end listening, final-resolution subtitle check and YouTube upload remain pending.
+- 300 draft-resolution stills captured at one-second intervals from the production scene renderer and assembled into four contact sheets: `renders/screenshots/EP001-second-by-second-1.jpg` through `EP001-second-by-second-4.jpg`. Reviewed the sequence for continuity, caption-free narration, book movement, and the question cue. These are preview-resolution stills, not a rendered video or motion-smoothness/audio-sync sign-off.
+- **Full revised MP4 encode / FFprobe:** not run in this pass, per creator's stop-render instruction. Final export, end-to-end listening, final-resolution graphic safe-area check and YouTube upload remain pending.

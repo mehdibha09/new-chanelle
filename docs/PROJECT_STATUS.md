@@ -61,7 +61,7 @@ Scaffolding and the initial Three.js rendering foundation are implemented. TypeS
 | Item | Status | Notes |
 |---|---|---|
 | Arabic script / storyboard | IMPLEMENTED | Five-part narration; SRT captions and YouTube metadata prepared |
-| Scene / motion | IN_PROGRESS | Ten-crease paper bridge; revised book lift/drop and failure/retest beats; narration-synced diagrams and Arabic subtitles |
+| Scene / motion | IN_PROGRESS | Ten-crease paper bridge; book lift/drop and failure/retest beats; concise scene labels, infographic and animated question cue; narration sentences are not burned into picture |
 | Audio | TESTED | Five narration clips total 299.712 s; deterministic cue SFX; audio-only mix tested at approximately −16.8 dBFS RMS / −1.0 dBFS sample peak |
 | Contact sheet / frame QA | TESTED | Sixteen deterministic draft frames captured and visually reviewed; notes in `episodes/EP001-paper-bridge/09_editing/quality_review.md` |
 | Full updated MP4 / final mux | PENDING | Creator explicitly stopped video rendering; old earlier draft is not the revised cut and is not publish-ready |

@@ -1,6 +1,6 @@
 # EP001 detailed storyboard — The Paper Bridge
 
-| Time | Voiceover beat | Shot / motion | On-screen copy | Audio cue |
+| Time | Voiceover beat | Shot / motion | On-screen graphic label — sentence-length narration is not burned into the picture | Audio cue |
 |---|---|---|---|---|
 | 00:00–00:12 | A sheet, two blocks, a book: can it work? | Clean wide hook; book scales into frame above the empty flat span; clear load target | تگدر ورقة تحمل كتاب؟ / ورقة + دعامتين + كتاب | Quiet studio; light paper movement later in setup |
 | 00:13–00:28 | Start with the simplest arrangement | Label card shifts to flat sheet; book travels toward midspan; load arrow appears | أولاً: نجهّز سطحاً مسطّحاً | Small paper rustle at 00:51 before hands-on reset |

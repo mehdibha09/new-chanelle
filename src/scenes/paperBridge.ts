@@ -8,51 +8,21 @@ import { easeInOutCubic, easeOutCubic } from "../utils/easing";
 
 const TOTAL_DURATION = 300;
 const SECTION_STARTS = [0, 62.184, 135, 208.128, 279.576, 300] as const;
-const SUBTITLE_BEATS = [
-  { time: 0, text: "تخيّل عندك ورقة عادية، كتلتين صغيرتين، وكتاب." },
-  { time: 8, text: "مهمتك تسوي جسراً من الورقة وحدها." },
-  { time: 16, text: "نبدأ بسطح مسطّح بين الدعامتين." },
-  { time: 24, text: "تتوقع يشيل الكتاب؟ خمن قبل لا نجرّب." },
-  { time: 33, text: "هذا اختبار توضيحي، مو قياس هندسي." },
-  { time: 43, text: "النتيجة تعتمد على الورق والمسافة ومكان الحمل." },
-  { time: 53, text: "نراقب وين يبدأ الانحناء." },
-  { time: 62.184, text: "نحط الورقة المسطّحة على دعامتين، والكتاب بالنص." },
-  { time: 74, text: "وسط الورقة يبدأ يهبط تحت الحمل." },
-  { time: 85, text: "الكتاب يميل... وبعدها ينزل بين الكتلتين." },
-  { time: 96, text: "فشل سريع، لكنه يعطينا معلومة." },
-  { time: 108, text: "الورقة والكتاب نفسهم؛ نغيّر شكل الورقة." },
-  { time: 121, text: "السطح الرقيق ينثني بسهولة تحت قوة للأسفل." },
-  { time: 135, text: "نسحب الورقة ونطويها مثل الأكورديون." },
-  { time: 147, text: "ما نضيف مادة؛ نغيّر الشكل فقط." },
-  { time: 159, text: "الطيات تعطي الورقة ارتفاعاً وشكلاً متكرراً." },
-  { time: 173, text: "الشكل يغيّر طريقة استجابة المادة للحمل." },
-  { time: 186, text: "لكن الطيّات مو ضمان، ولازم نعيد الاختبار." },
-  { time: 198, text: "نراقب الوسط والحواف: وين تبدأ المشكلة؟" },
-  { time: 208.128, text: "نرتّب الطيات ونرجّع نفس الكتاب والدعامتين." },
-  { time: 222, text: "ننزل الكتاب ببطء ونراقب استجابة الجسر." },
-  { time: 234, text: "إذا صمد أكثر، فهذا ضمن ظروف تجربتنا." },
-  { time: 246, text: "مو رقماً عاماً، ومو كل ورقة تشيل أي وزن." },
-  { time: 259, text: "نغيّر عاملاً واحداً ونقارن النتيجة." },
-  { time: 271, text: "شنو تختار: طيات أعرض، أنبوب، لو مثلثات؟" },
-  { time: 279.576, text: "النموذج يشرح فكرة، مو أمان جسر حقيقي." },
-  { time: 291, text: "اكتب توقعك: أي شكل تختار للتحدي الجاي؟" },
-] as const;
-
 const VISUAL_BEATS = [
-  { time: 0, caption: "تگدر ورقة تحمل كتاب؟", card: "ورقة + دعامتين + كتاب", diagram: "kit", zoom: 9.8 },
-  { time: 13, caption: "أولاً: نجهّز سطحاً مسطّحاً", card: "التجربة الأولى — ورقة مسطّحة", diagram: "flat", zoom: 9.1 },
-  { time: 29, caption: "نضع الكتاب في المنتصف", card: "الحمل فوق منتصف الورقة", diagram: "load", zoom: 8.5 },
-  { time: 43, caption: "راقب الانحناء عند الوسط", card: "قوة للأسفل ← انحناء أكبر", diagram: "sag", zoom: 8.1 },
-  { time: 62.184, caption: "الاختبار الأول — الورقة المسطّحة", card: "نفس الورقة، بلا طيّات", diagram: "flat", zoom: 9.2 },
-  { time: 82, caption: "الكتاب يهبط بين الدعامتين", card: "النتيجة: السطح ينحني", diagram: "fail", zoom: 8.2 },
-  { time: 104, caption: "الفشل يعطينا معلومة", card: "نغيّر الشكل، لا المادة", diagram: "fail", zoom: 9.2 },
-  { time: 135, caption: "نطوي الورقة مثل الأكورديون", card: "طيّات متكررة ترفع السطح", diagram: "fold", zoom: 8.5 },
-  { time: 161, caption: "كل طيّة تصنع ضلعاً", card: "الشكل يوزّع الانحناء", diagram: "fold", zoom: 8.2 },
-  { time: 188, caption: "نفس الدعامتين — إعادة الاختبار", card: "لا نضيف مادة جديدة", diagram: "fold", zoom: 9.1 },
-  { time: 208.128, caption: "الاختبار الثاني — نفس الكتاب", card: "نقارن الشكلين تحت الحمل", diagram: "foldLoad", zoom: 8.4 },
-  { time: 237, caption: "الطيّات تساعد هنا، مو ضمان عام", card: "النتيجة تعتمد على الورق والمسافة", diagram: "pass", zoom: 9.1 },
-  { time: 260, caption: "الفكرة: هندسة مختلفة", card: "نفس المادة — استجابة مختلفة", diagram: "compare", zoom: 9.5 },
-  { time: 279.576, caption: "تحدّاك: شنو الشكل الأفضل؟", card: "جرّب أنبوباً، طيّات، أو مثلثات", diagram: "challenge", zoom: 9.8 },
+  { time: 0, caption: "تحدّي الورقة", card: "ورقة + دعامتين + كتاب", diagram: "kit", zoom: 9.8 },
+  { time: 13, caption: "سطح مسطّح", card: "التجربة الأولى — ورقة مسطّحة", diagram: "flat", zoom: 9.1 },
+  { time: 29, caption: "الحمل في المنتصف", card: "الحمل فوق منتصف الورقة", diagram: "load", zoom: 8.5 },
+  { time: 43, caption: "الانحناء", card: "قوة للأسفل ← انحناء أكبر", diagram: "sag", zoom: 8.1 },
+  { time: 62.184, caption: "اختبار ١", card: "نفس الورقة، بلا طيّات", diagram: "flat", zoom: 9.2 },
+  { time: 82, caption: "فشل الاختبار", card: "النتيجة: السطح ينحني", diagram: "fail", zoom: 8.2 },
+  { time: 104, caption: "معلومة من الفشل", card: "نغيّر الشكل، لا المادة", diagram: "fail", zoom: 9.2 },
+  { time: 135, caption: "طيّات أكورديون", card: "طيّات متكررة ترفع السطح", diagram: "fold", zoom: 8.5 },
+  { time: 161, caption: "شكل متكرر", card: "الشكل يوزّع الانحناء", diagram: "fold", zoom: 8.2 },
+  { time: 188, caption: "نفس الدعامتين", card: "لا نضيف مادة جديدة", diagram: "fold", zoom: 9.1 },
+  { time: 208.128, caption: "إعادة الاختبار", card: "نقارن الشكلين تحت الحمل", diagram: "foldLoad", zoom: 8.4 },
+  { time: 237, caption: "نتيجة هذا الاختبار", card: "النتيجة تعتمد على الورق والمسافة", diagram: "pass", zoom: 9.1 },
+  { time: 260, caption: "هندسة مختلفة", card: "نفس المادة — استجابة مختلفة", diagram: "compare", zoom: 9.5 },
+  { time: 279.576, caption: "تحدّاك!", card: "أنبوب، طيّات، أو مثلثات؟", diagram: "challenge", zoom: 9.8 },
 ] as const;
 
 /** A five-minute illustrative paper-bridge design challenge. */
@@ -167,37 +137,35 @@ export const paperBridgeScene: SceneModule = {
     caption.renderOrder = 10;
     scene.add(caption);
 
-    const subtitleCanvas = document.createElement("canvas");
-    subtitleCanvas.width = 1500;
-    subtitleCanvas.height = 100;
-    const subtitleContext = subtitleCanvas.getContext("2d");
-    if (!subtitleContext) throw new Error("Canvas 2D context is unavailable for subtitles");
-    const subtitleTexture = new THREE.CanvasTexture(subtitleCanvas);
-    subtitleTexture.colorSpace = THREE.SRGBColorSpace;
-    const subtitleMaterial = new THREE.SpriteMaterial({ map: subtitleTexture, transparent: true, depthTest: false, toneMapped: false });
-    const subtitle = new THREE.Sprite(subtitleMaterial);
-    subtitle.name = "arabicNarrationSubtitle";
-    subtitle.position.set(0, -0.45, 0.6);
-    subtitle.scale.set(11.5, 0.77, 1);
-    subtitle.renderOrder = 11;
-    scene.add(subtitle);
-    let lastSubtitle = "";
-    const setSubtitle = (text: string): void => {
-      if (text === lastSubtitle) return;
-      lastSubtitle = text;
-      subtitleContext.clearRect(0, 0, subtitleCanvas.width, subtitleCanvas.height);
-      subtitleContext.fillStyle = "rgba(32,36,42,0.91)";
-      subtitleContext.beginPath();
-      subtitleContext.roundRect(16, 8, 1468, 84, 18);
-      subtitleContext.fill();
-      subtitleContext.direction = "rtl";
-      subtitleContext.textAlign = "center";
-      subtitleContext.textBaseline = "middle";
-      subtitleContext.font = '700 38px "IBM Plex Sans Arabic", sans-serif';
-      subtitleContext.fillStyle = "#FFFFFF";
-      subtitleContext.fillText(text, 750, 50, 1410);
-      subtitleTexture.needsUpdate = true;
-    };
+    const questionCanvas = document.createElement("canvas");
+    questionCanvas.width = 240;
+    questionCanvas.height = 240;
+    const questionContext = questionCanvas.getContext("2d");
+    if (!questionContext) throw new Error("Canvas 2D context is unavailable for the question marker");
+    questionContext.fillStyle = PALETTE.newComponent;
+    questionContext.beginPath();
+    questionContext.arc(120, 120, 106, 0, Math.PI * 2);
+    questionContext.fill();
+    questionContext.direction = "rtl";
+    questionContext.textAlign = "center";
+    questionContext.textBaseline = "middle";
+    questionContext.font = '700 148px "IBM Plex Sans Arabic", sans-serif';
+    questionContext.fillStyle = "#FFFFFF";
+    questionContext.fillText("؟", 120, 116);
+    const questionTexture = new THREE.CanvasTexture(questionCanvas);
+    questionTexture.colorSpace = THREE.SRGBColorSpace;
+    const questionMarker = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: questionTexture,
+      transparent: true,
+      depthTest: false,
+      toneMapped: false,
+    }));
+    questionMarker.name = "questionMarkCue";
+    questionMarker.position.set(-3.6, 5.0, 0.85);
+    questionMarker.scale.set(0.78, 0.78, 1);
+    questionMarker.renderOrder = 12;
+    questionMarker.visible = false;
+    scene.add(questionMarker);
 
     const arrow = new THREE.ArrowHelper(
       new THREE.Vector3(0, -1, 0),
@@ -210,6 +178,23 @@ export const paperBridgeScene: SceneModule = {
     arrow.name = "loadArrow";
     arrow.visible = false;
     scene.add(arrow);
+
+    const impactMaterial = new THREE.MeshBasicMaterial({
+      color: PALETTE.newComponent,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    const impactRing = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.25, 48), impactMaterial);
+    impactRing.name = "bookImpactCue";
+    impactRing.position.set(0, paperY + 0.04, 0.9);
+    impactRing.scale.setScalar(0.25);
+    impactRing.visible = false;
+    impactRing.renderOrder = 13;
+    scene.add(impactRing);
 
     const positionAttribute = paperGeometry.getAttribute("position") as THREE.BufferAttribute;
     const colorAttribute = paperGeometry.getAttribute("color") as THREE.BufferAttribute;
@@ -353,6 +338,9 @@ export const paperBridgeScene: SceneModule = {
       book.rotation.set(0, 0, 0);
       arrow.visible = false;
       arrow.position.set(0, 4.6, 0.1);
+      questionMarker.visible = false;
+      impactRing.visible = false;
+      impactMaterial.opacity = 0;
       camera.camera.position.copy(sideCameraPosition);
       paper.material = materials.get("deck");
       for (const support of supports) support.material = supportMaterial;
@@ -366,7 +354,7 @@ export const paperBridgeScene: SceneModule = {
       const reveal = 0.45 + 0.55 * easeOutCubic(clamp01(time / 3));
       book.visible = true;
       book.scale.setScalar(Math.max(0.001, reveal));
-      book.position.y = 5.05 + Math.sin(time * 1.2) * 0.035;
+      book.position.y = 5.05;
       arrow.visible = time > 38;
     });
 
@@ -381,7 +369,8 @@ export const paperBridgeScene: SceneModule = {
       updatePaper(0, bend, failure, 0);
       if (local > 44) {
         book.position.y = 1.25;
-        book.rotation.z = Math.sin(local * 5) * 0.045;
+        const settleTime = local - 44;
+        book.rotation.z = Math.sin(settleTime * 8) * 0.045 * Math.exp(-settleTime * 0.65);
       }
     });
 
@@ -444,11 +433,6 @@ export const paperBridgeScene: SceneModule = {
       );
       if (beatIndex < 0) beatIndex = VISUAL_BEATS.length - 1;
       const beat = VISUAL_BEATS[beatIndex];
-      let subtitleIndex = SUBTITLE_BEATS.findIndex((cue, index) =>
-        time >= cue.time && time < (SUBTITLE_BEATS[index + 1]?.time ?? TOTAL_DURATION + 1),
-      );
-      if (subtitleIndex < 0) subtitleIndex = SUBTITLE_BEATS.length - 1;
-      setSubtitle(SUBTITLE_BEATS[subtitleIndex].text);
       const previousBeat = VISUAL_BEATS[Math.max(0, beatIndex - 1)];
       const transition = easeInOutCubic(clamp01((time - beat.time) / 2.5));
       const viewSize = lerp(previousBeat.zoom, beat.zoom, transition);
@@ -456,12 +440,31 @@ export const paperBridgeScene: SceneModule = {
       camera.setViewSize(viewSize);
       camera.setTarget(new THREE.Vector3(0, targetY, 0));
       caption.position.y = targetY + viewSize * 0.37;
-      subtitle.position.y = targetY - viewSize * 0.42;
       setCaption(beat.caption);
       setCard(beat.card, beat.diagram);
       const cardPop = 1 + 0.035 * Math.sin(Math.min(1, (time - beat.time) / 0.55) * Math.PI);
       infoCard.scale.set(6.0 * cardPop, 1.69 * cardPop, 1);
       infoCard.position.set(3.9, 4.4 + 0.08 * Math.sin(Math.min(1, (time - beat.time) / 0.55) * Math.PI), 0.45);
+
+      const questionStart = time < 10 ? 0 : time >= 22 && time < 29 ? 22 : time >= 270 && time < 280 ? 270 : null;
+      questionMarker.visible = questionStart !== null;
+      if (questionStart !== null) {
+        const entrance = Math.min(1, (time - questionStart) / 0.55);
+        const pulse = 1 + 0.12 * Math.sin(entrance * Math.PI);
+        questionMarker.scale.set(0.78 * pulse, 0.78 * pulse, 1);
+        questionMarker.position.y = 5 + 0.12 * Math.sin(entrance * Math.PI);
+      }
+
+      const impactStart = [84.2, 246.2].find((start) => time >= start && time < start + 1.2);
+      impactRing.visible = impactStart !== undefined;
+      if (impactStart !== undefined) {
+        const impactProgress = clamp01((time - impactStart) / 1.2);
+        impactRing.position.y = impactStart < 100 ? paperY + 0.04 : paperY + 0.42;
+        impactRing.scale.setScalar(0.25 + impactProgress * 1.7);
+        impactMaterial.opacity = 0.55 * (1 - impactProgress);
+      } else {
+        impactMaterial.opacity = 0;
+      }
     });
   },
 

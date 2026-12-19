@@ -5,7 +5,7 @@ Ordered backlog. Only the first unchecked task should be `IN_PROGRESS` at any ti
 ## Now — complete EP001 YouTube-quality cut
 
 - [x] Expand animation into narration-matched visual beats; fix book drop state reset; align fold geometry and infographic.
-- [x] Add readable Arabic subtitle safe-area graphics and SRT captions.
+- [x] Remove burned-in narration sentences; retain concise Arabic scene labels/question cue and optional SRT sidecar.
 - [x] Improve book/page model, contact-sheet QA, and synchronized SFX positions.
 - [x] Test narration/effects-only mix levels and metadata.
 - [ ] Recheck all representative frames after final motion revisions and revise if needed.
