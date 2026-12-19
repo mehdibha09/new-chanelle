@@ -50,7 +50,7 @@ export const demoScene: SceneModule = {
 
     // Baseline runs first on every timestamp, making backward/random seeking deterministic.
     timeline.add(0, 6, () => {
-      truck.position.x = -5;
+      truck.position.set(-5, 2.35, 0);
       forceArrow.scale.setScalar(0.001);
       for (let i = 0; i < positions.count; i++) {
         positions.setY(i, restPositions[i * 3 + 1]);
@@ -71,6 +71,8 @@ export const demoScene: SceneModule = {
       const test = easeInOutCubic(clamp01(local / 2.4));
       forceArrow.scale.setScalar(easeOutCubic(clamp01(test * 1.8)));
       const bend = 0.24 * test;
+      // Keep the truck's tires in contact with the illustrative center deflection.
+      truck.position.y = 2.35 - bend;
       for (let i = 0; i < positions.count; i++) {
         const x = restPositions[i * 3];
         const y = restPositions[i * 3 + 1];

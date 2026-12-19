@@ -4,7 +4,7 @@ Ordered backlog. Only the first unchecked task should be `IN_PROGRESS` at any ti
 
 ## Now — v0.1.0 rendering foundation
 
-- [x] Install dependencies: `three`, `typescript`, `vite`, `playwright`, `@types/node`, `@types/three`. `ffmpeg-static` omitted (system FFmpeg preferred; package TLS failure).
+- [x] Install dependencies: `three`, `typescript`, `vite`, `playwright`, `@sparticuz/chromium`, bundled FFmpeg/FFprobe, and type packages.
 - [x] `src/core/Renderer.ts` — WebGL renderer, quality profiles, shadow map, pixel ratio 1.
 - [x] `src/core/CameraManager.ts` — orthographic camera with named presets.
 - [x] `src/core/LightingManager.ts` — hemisphere + directional light, soft shadows.
@@ -15,12 +15,12 @@ Ordered backlog. Only the first unchecked task should be `IN_PROGRESS` at any ti
 - [x] `src/main.ts` — preview UI (play, pause, restart, step, scrub, quality).
 - [x] `scripts/doctor.mjs` — Node, FFmpeg, FFprobe, Chromium WebGL2 checks.
 - [x] `scripts/capture.mjs` — screenshots at default or supplied timestamps.
-- [x] `scripts/render.mjs` — deterministic frame capture → FFmpeg stream (not executed here).
+- [x] `scripts/render.mjs` — deterministic frame capture → FFmpeg stream, quality profiles supported; draft and final exports tested.
 - [ ] `scripts/benchmark.mjs` — measured FPS and encode throughput.
 - [ ] `scripts/validate.mjs` — schema and asset validation.
-- [x] npm scripts for implemented commands.
-- [ ] Render preview/final MP4 (environment tools unavailable in sandbox).
-- [ ] Capture and visually inspect frames at 0.0, 1.5, 3.0, 4.0, 5.0 and the last valid frame.
+- [x] npm scripts for implemented commands, including browser-based render determinism test.
+- [x] Render preview/final MP4 (final verified at 1920×1080, 30 fps, H.264).
+- [x] Capture frames at 0.0, 1.5, 3.0, 4.0, 5.0 and the last valid frame; visually inspect beginning/end and load contact.
 - [x] Update project status and changelog.
 
 ## Next — v0.2.0 JSON scene engine

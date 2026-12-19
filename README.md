@@ -28,27 +28,29 @@ It is not a website, dashboard product or streaming service. The output is an MP
 | Documentation and project memory | IMPLEMENTED |
 | Rendering engine (Three.js) | IN_PROGRESS — initial core implemented |
 | Episode 000 bridge demo | IN_PROGRESS — illustrative preview implemented |
-| Frame capture and FFmpeg export | IN_PROGRESS — scripts implemented, runtime tools not verified here |
+| Frame capture and FFmpeg export | TESTED — screenshots and 1080p/30 H.264 export verified |
 
 See `docs/PROJECT_STATUS.md` for the authoritative state.
 
 ## Requirements
 
 - Linux, Node.js 22+, npm
-- FFmpeg and FFprobe
-- Chromium via Playwright
-- NVIDIA GTX 1650 (4 GB VRAM) or similar, WebGL2
+- Chromium and FFmpeg/FFprobe are bundled through npm dev dependencies
+- WebGL2; SwiftShader fallback is enabled for systems without working GPU-backed headless Chromium
+- NVIDIA GTX 1650 (4 GB VRAM) recommended for faster final renders
 
 ## Quick start
 
 ```bash
 npm install
 npm run doctor
+npm run test:render  # browser/WebGL deterministic seek check
 npm run dev          # local preview
-npm run render       # export MP4
+npm run render       # draft MP4
+npm run render -- --quality=final   # 1080p / 30 fps MP4
 ```
 
-Open `http://localhost:5173` for the bridge preview. `npm run capture` captures default timestamps; pass timestamps as arguments to select frames. `npm run render` exports a six-second draft MP4 (requires Playwright Chromium and system FFmpeg). The bridge deformation is illustrative, not a validated structural simulation.
+Open `http://localhost:5173` for the bridge preview. `npm run capture` captures standard review timestamps; add `-- --quality=final` for 1920×1080 screenshots or pass timestamps as arguments. `npm run render -- --quality=final` exports the six-second 1080p/30 fps H.264 video. Chromium, FFmpeg, and FFprobe are installed as npm dependencies. The bridge deformation is illustrative, not a validated structural simulation.
 
 ## Documentation
 

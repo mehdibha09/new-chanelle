@@ -5,7 +5,9 @@
   "type": "module",
   "description": "Local code-driven educational video production studio (Builder Engine).",
   "license": "UNLICENSED",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
@@ -13,12 +15,16 @@
     "doctor": "node scripts/doctor.mjs",
     "capture": "node scripts/capture.mjs",
     "render": "node scripts/render.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "test:render": "node scripts/verify-render.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "@sparticuz/chromium": "^158.0.1",
     "@types/node": "^26.6.12",
     "@types/three": "^0.187.0",
     "playwright": "^1.66.1",

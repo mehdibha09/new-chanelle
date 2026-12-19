@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { chromium } from "playwright";
+import ffmpeg from "@ffmpeg-installer/ffmpeg";
+import ffprobe from "@ffprobe-installer/ffprobe";
+import { launchBrowser } from "./browser.mjs";
 
 const checks = [];
 const commandVersion = (command, args) => {
@@ -9,19 +11,24 @@ const commandVersion = (command, args) => {
 };
 
 checks.push(["Node.js", process.versions.node, Number(process.versions.node.split(".")[0]) >= 22]);
-checks.push(["FFmpeg", commandVersion("ffmpeg", ["-version"]), Boolean(commandVersion("ffmpeg", ["-version"]))]);
-checks.push(["FFprobe", commandVersion("ffprobe", ["-version"]), Boolean(commandVersion("ffprobe", ["-version"]))]);
-checks.push(["Chromium executable", ["/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync) ?? "Playwright managed", true]);
+checks.push(["Bundled FFmpeg", commandVersion(ffmpeg.path, ["-version"]), existsSync(ffmpeg.path)]);
+checks.push(["Bundled FFprobe", commandVersion(ffprobe.path, ["-version"]), existsSync(ffprobe.path)]);
+checks.push(["Bundled Chromium", "@sparticuz/chromium", true]);
 
 let browser;
 try {
-  browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--enable-webgl"] });
+  browser = await launchBrowser();
   const page = await browser.newPage();
-  const webgl = await page.evaluate(() => {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2"));
+  const graphics = await page.evaluate(() => {
+    const context = document.createElement("canvas").getContext("webgl2");
+    if (!context) return { available: false, renderer: "unavailable" };
+    const extension = context.getExtension("WEBGL_debug_renderer_info");
+    const renderer = extension
+      ? context.getParameter(extension.UNMASKED_RENDERER_WEBGL)
+      : "renderer details unavailable";
+    return { available: true, renderer };
   });
-  checks.push(["Chromium WebGL2", webgl ? "available" : "not available", webgl]);
+  checks.push(["Chromium WebGL2", graphics.renderer, graphics.available]);
 } catch (error) {
   checks.push(["Chromium WebGL2", error instanceof Error ? error.message : String(error), false]);
 } finally {

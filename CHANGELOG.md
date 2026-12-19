@@ -22,9 +22,15 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 - Procedural bridge deck/support, truck/wheels, force arrow, ground and engineering grid factories.
 - Six-second illustrative bridge load-test preview with play/pause, restart, frame stepping, scrubber and quality selection.
 - Browser screenshot and FFmpeg MP4 export scripts, environment doctor, math utilities and tests.
+- Bundled Playwright-compatible Chromium/SwiftShader and static FFmpeg/FFprobe runtimes, removing system-wide browser/encoder requirements.
+- Profile-aware capture and export (`draft`, `preview`, `final`) with final 1080p/30 fps output.
+- Browser-level deterministic-seek check using repeat-frame PNG hashes at arbitrary timestamps.
+- Fixed truck/deck contact during bridge deformation and reset scene baseline on every deterministic seek.
 
 ### Verification
 
-- `npm test` — 4 tests passed.
-- `npm run build` — TypeScript check and Vite build passed.
-- Browser capture / MP4 export not verified in this sandbox: Playwright Chromium and system FFmpeg are absent.
+- `npm test` — 9 tests passed.
+- `npm run build` — TypeScript check and Vite production build passed.
+- `npm run doctor` — bundled Chromium WebGL2, FFmpeg and FFprobe passed; renderer identified as SwiftShader.
+- Captured and visually inspected review frames at 1920×1080.
+- Final MP4 verified: H.264, 1920×1080, 30 fps, 180 frames, 6 seconds.

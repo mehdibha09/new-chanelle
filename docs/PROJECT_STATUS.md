@@ -7,9 +7,9 @@ Last updated: 2026-12-19
 
 ## Milestone
 
-**v0.1.0 — Rendering foundation** — `IN_PROGRESS` (initial engine implemented; rendered outputs remain unverified)
+**v0.1.0 — Rendering foundation** — `IN_PROGRESS` (initial engine implemented; JSON scene engine and audio pipeline remain future work)
 
-Scaffolding and the initial Three.js rendering foundation are implemented. TypeScript/Vite build and nine unit tests pass. Browser capture and MP4 export still need verification on a machine with Playwright Chromium and FFmpeg.
+Scaffolding and the initial Three.js rendering foundation are implemented. TypeScript/Vite build and nine unit tests pass. Six final-quality screenshots were captured and visually checked. A 6-second H.264 MP4 was exported and verified at 1920×1080, 30 fps, 180 frames. WebGL uses SwiftShader software rendering in this sandbox; target GPU acceleration remains unverified.
 
 ## Repository
 
@@ -19,8 +19,8 @@ Scaffolding and the initial Three.js rendering foundation are implemented. TypeS
 | Directory structure | IMPLEMENTED | `src/`, `docs/`, `.opencode/`, `episodes/`, `assets/`, `scripts/`, `tests/`, `renders/` |
 | Root configuration | IMPLEMENTED | `AGENTS.md`, `README.md`, `ROADMAP.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `opencode.json`, `.gitignore`, `.editorconfig` |
 | TypeScript project | IMPLEMENTED | `tsconfig.json` strict, `vite.config.ts`, `index.html` |
-| npm dependencies | IMPLEMENTED | `three`, `vite`, `typescript`, `playwright`, `@types/three`, `@types/node`; `ffmpeg-static` omitted because FFmpeg is a system dependency |
-| npm scripts | IMPLEMENTED | `dev`, `build`, `preview`, `doctor`, `capture`, `render`, `test` |
+| npm dependencies | IMPLEMENTED | `three`, `vite`, `typescript`, `playwright`, `@sparticuz/chromium`, `@ffmpeg-installer/ffmpeg`, `@ffprobe-installer/ffprobe`, type packages |
+| npm scripts | IMPLEMENTED | `dev`, `build`, `preview`, `doctor`, `capture`, `render`, `test`, `test:render` |
 
 ## Production System
 
@@ -49,22 +49,22 @@ Scaffolding and the initial Three.js rendering foundation are implemented. TypeS
 | Item | Status |
 |---|---|
 | Episode metadata | PENDING |
-| Scene definition | PENDING |
-| Procedural geometry | PENDING |
-| Animation timeline | PENDING |
-| Screenshot capture | PENDING |
-| Draft / preview / final MP4 | PENDING |
+| Scene definition | IMPLEMENTED | `src/scenes/demo.ts` (TypeScript module; JSON episode schema is v0.2.0) |
+| Procedural geometry | IMPLEMENTED | Bridge deck, supports, truck, wheels, force arrow, ground, grid |
+| Animation timeline | IMPLEMENTED | Deterministic baseline and active tracks |
+| Screenshot capture | TESTED | Six 1920×1080 frames captured; contact points visually checked |
+| Draft / preview / final MP4 | TESTED | Final H.264: 1920×1080, 30 fps, 180 frames, 6.0 sec; SwiftShader backend |
 
 ## Tooling
 
 | Script | Status |
 |---|---|
 | `scripts/doctor.mjs` | IMPLEMENTED |
-| `scripts/capture.mjs` | IMPLEMENTED (Chromium unavailable in sandbox) |
-| `scripts/render.mjs` | IMPLEMENTED (FFmpeg unavailable in sandbox) |
+| `scripts/capture.mjs` | TESTED (draft and final screenshots captured) |
+| `scripts/render.mjs` | TESTED (draft and 1080p final MP4 exported) |
 | `scripts/benchmark.mjs` | PENDING |
 | `scripts/validate.mjs` | PENDING |
 
 ## Verification
 
-TypeScript check + Vite production build passed. Nine utility/timeline tests passed. Dev server starts on port 5173. Browser screenshot capture and MP4 export are NOT CHECKED: Playwright's managed Chromium is not installed in this sandbox and FFmpeg/FFprobe are absent here. The creator's target machine may have these tools; run `npm run doctor` there.
+TypeScript check + Vite production build passed; nine utility/timeline tests and a browser-level deterministic-seek integration test passed. `npm run doctor` confirms Chromium WebGL2 via ANGLE/SwiftShader plus bundled FFmpeg and FFprobe. Captured six final-quality frames and visually inspected start/end composition and tire/deck contact. Exported `renders/final/EP000-final.mp4`; FFprobe verified H.264, 1920×1080, 30 fps, 180 frames, 6 seconds. Actual NVIDIA GPU acceleration/performance is NOT CHECKED.
