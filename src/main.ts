@@ -14,7 +14,8 @@ if (!stage || !app || !controls) throw new Error("Preview page is missing requir
 
 const query = new URLSearchParams(location.search);
 const exportMode = query.get("export") === "1";
-const activeScene = query.get("scene") === "paper-bridge" ? paperBridgeScene : demoScene;
+const sceneId = query.get("scene") === "paper-bridge" ? "paper-bridge" : "demo";
+const activeScene = sceneId === "paper-bridge" ? paperBridgeScene : demoScene;
 const requestedQuality = new URLSearchParams(location.search).get("quality") as QualityName | null;
 const initialQuality: QualityName = requestedQuality && requestedQuality in profiles ? requestedQuality : "preview";
 const makeProfile = (name: QualityName): QualityProfile => ({ name, ...profiles[name] });
@@ -22,6 +23,19 @@ const scrubberInput = document.querySelector<HTMLInputElement>("#scrubber");
 if (scrubberInput) scrubberInput.max = String(activeScene.durationSeconds);
 const previewTitle = document.querySelector<HTMLElement>("#preview-title");
 if (previewTitle) previewTitle.textContent = activeScene.title;
+const episodeLabel = document.querySelector<HTMLElement>("#episode-label");
+if (episodeLabel) episodeLabel.textContent = `BUILDER STUDIO · ${sceneId === "paper-bridge" ? "EP001" : "EP000"}`;
+const sceneSelector = document.querySelector<HTMLSelectElement>("#scene-selector");
+if (sceneSelector) {
+  sceneSelector.value = sceneId;
+  sceneSelector.addEventListener("change", () => {
+    const nextUrl = new URL(location.href);
+    if (sceneSelector.value === "demo") nextUrl.searchParams.delete("scene");
+    else nextUrl.searchParams.set("scene", sceneSelector.value);
+    nextUrl.searchParams.delete("export");
+    location.assign(nextUrl);
+  });
+}
 
 await document.fonts.load('700 72px "IBM Plex Sans Arabic"', "جسر من ورقة");
 await document.fonts.ready;
