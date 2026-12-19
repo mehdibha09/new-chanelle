@@ -15,7 +15,8 @@ Ordered backlog. Only the first unchecked task should be `IN_PROGRESS` at any ti
 - [x] `src/main.ts` — preview UI (play, pause, restart, step, scrub, quality).
 - [x] `scripts/doctor.mjs` — Node, FFmpeg, FFprobe, Chromium WebGL2 checks.
 - [x] `scripts/capture.mjs` — screenshots at default or supplied timestamps.
-- [x] `scripts/render.mjs` — deterministic frame capture → FFmpeg stream, quality profiles supported; draft and final exports tested.
+- [x] `scripts/render.mjs` — deterministic frame capture → H.264 + AAC mux, profile-aware export and FFprobe validation.
+- [x] `scripts/generate-audio.mjs` — deterministic truck-roll, load-impact and bridge-strain SFX for preview and export.
 - [ ] `scripts/benchmark.mjs` — measured FPS and encode throughput.
 - [ ] `scripts/validate.mjs` — schema and asset validation.
 - [x] npm scripts for implemented commands, including browser-based render determinism test.

@@ -24,7 +24,8 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 - Browser screenshot and FFmpeg MP4 export scripts, environment doctor, math utilities and tests.
 - Bundled Playwright-compatible Chromium/SwiftShader and static FFmpeg/FFprobe runtimes, removing system-wide browser/encoder requirements.
 - Profile-aware capture and export (`draft`, `preview`, `final`) with final 1080p/30 fps output.
-- Browser-level deterministic-seek check using repeat-frame PNG hashes at arbitrary timestamps.
+- Browser-level deterministic-seek check using repeat-frame PNG hashes at arbitrary timestamps, plus preview audio play/pause verification.
+- Deterministic 48 kHz stereo effects: truck rolling, load impact, and bridge strain; final video muxes AAC audio.
 - Fixed truck/deck contact during bridge deformation and reset scene baseline on every deterministic seek.
 
 ### Verification

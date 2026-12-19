@@ -53,7 +53,8 @@ Scaffolding and the initial Three.js rendering foundation are implemented. TypeS
 | Procedural geometry | IMPLEMENTED | Bridge deck, supports, truck, wheels, force arrow, ground, grid |
 | Animation timeline | IMPLEMENTED | Deterministic baseline and active tracks |
 | Screenshot capture | TESTED | Six 1920×1080 frames captured; contact points visually checked |
-| Draft / preview / final MP4 | TESTED | Final H.264: 1920×1080, 30 fps, 180 frames, 6.0 sec; SwiftShader backend |
+| Audio effects | TESTED | Deterministic truck-roll, load-impact and bridge-strain effects; live preview playback and AAC mux verified |
+| Draft / preview / final MP4 | TESTED | Final H.264: 1920×1080, 30 fps, 180 frames, 6.0 sec + AAC stereo 48 kHz |
 
 ## Tooling
 
@@ -61,7 +62,8 @@ Scaffolding and the initial Three.js rendering foundation are implemented. TypeS
 |---|---|
 | `scripts/doctor.mjs` | IMPLEMENTED |
 | `scripts/capture.mjs` | TESTED (draft and final screenshots captured) |
-| `scripts/render.mjs` | TESTED (draft and 1080p final MP4 exported) |
+| `scripts/render.mjs` | TESTED (H.264 video + AAC stereo SFX, FFprobe metadata validation) |
+| `scripts/generate-audio.mjs` | TESTED (deterministic 48 kHz stereo WAV; preview and export) |
 | `scripts/benchmark.mjs` | PENDING |
 | `scripts/validate.mjs` | PENDING |
 

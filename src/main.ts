@@ -26,6 +26,17 @@ demoScene.build({
 let currentTime = 0;
 let playing = !exportMode;
 let lastClock = 0;
+const effectsAudio = document.querySelector<HTMLAudioElement>("#effects-audio");
+const pauseEffects = (): void => {
+  effectsAudio?.pause();
+};
+const playEffectsFromCurrentTime = (): void => {
+  if (!effectsAudio || exportMode) return;
+  effectsAudio.currentTime = currentTime;
+  void effectsAudio.play().catch((error: unknown) => {
+    console.warn("Sound effects could not start:", error);
+  });
+};
 const draw = (time: number): void => {
   currentTime = Math.max(0, Math.min(demoScene.durationSeconds, time));
   engine.renderFrame(currentTime);
@@ -36,13 +47,32 @@ const draw = (time: number): void => {
 };
 
 const button = (id: string): HTMLButtonElement | null => document.querySelector(`#${id}`);
-button("play")?.addEventListener("click", () => { playing = true; });
-button("pause")?.addEventListener("click", () => { playing = false; });
-button("restart")?.addEventListener("click", () => { playing = false; draw(0); });
-button("step-back")?.addEventListener("click", () => { playing = false; draw(currentTime - 1 / engine.quality.fps); });
-button("step-forward")?.addEventListener("click", () => { playing = false; draw(currentTime + 1 / engine.quality.fps); });
+button("play")?.addEventListener("click", () => {
+  playing = true;
+  playEffectsFromCurrentTime();
+});
+button("pause")?.addEventListener("click", () => {
+  playing = false;
+  pauseEffects();
+});
+button("restart")?.addEventListener("click", () => {
+  playing = false;
+  pauseEffects();
+  draw(0);
+});
+button("step-back")?.addEventListener("click", () => {
+  playing = false;
+  pauseEffects();
+  draw(currentTime - 1 / engine.quality.fps);
+});
+button("step-forward")?.addEventListener("click", () => {
+  playing = false;
+  pauseEffects();
+  draw(currentTime + 1 / engine.quality.fps);
+});
 document.querySelector<HTMLInputElement>("#scrubber")?.addEventListener("input", (event) => {
   playing = false;
+  pauseEffects();
   draw(Number((event.currentTarget as HTMLInputElement).value));
 });
 document.querySelector<HTMLSelectElement>("#quality")?.addEventListener("change", (event) => {
@@ -64,6 +94,7 @@ function animate(clock: number): void {
       const nextTime = currentTime + delta;
       if (nextTime >= demoScene.durationSeconds) {
         playing = false;
+        pauseEffects();
         draw(demoScene.durationSeconds);
       } else {
         draw(nextTime);

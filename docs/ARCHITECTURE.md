@@ -75,7 +75,8 @@ Rules:
 
 - The preview page adds development controls (play, pause, restart, frame step, scrub, quality).
 - In export mode (`?export=1`) all UI is hidden and only the canvas is rendered.
-- The exporter seeks frame by frame: `t = frame / fps`, captures, streams to FFmpeg stdin.
+- The exporter seeks frame by frame: `t = frame / fps`, captures, streams to FFmpeg stdin, and muxes generated 48 kHz stereo AAC effects.
+- `scripts/generate-audio.mjs` creates deterministic 16-bit WAV sound cues (truck roll, load impact, bridge strain); playback follows the preview play/pause state. Narration and mix/master controls remain future work.
 
 ## Quality profiles
 

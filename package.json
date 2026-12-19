@@ -9,14 +9,19 @@
     "node": ">=22"
   },
   "scripts": {
+    "predev": "node scripts/generate-audio.mjs public/audio/EP000-effects.wav",
     "dev": "vite --host 0.0.0.0",
+    "prebuild": "node scripts/generate-audio.mjs public/audio/EP000-effects.wav",
     "build": "tsc --noEmit && vite build",
+    "prepreview": "node scripts/generate-audio.mjs public/audio/EP000-effects.wav",
     "preview": "vite preview --host 0.0.0.0",
     "doctor": "node scripts/doctor.mjs",
+    "pretest:render": "node scripts/generate-audio.mjs public/audio/EP000-effects.wav",
+    "test:render": "node scripts/verify-render.mjs",
+    "precapture": "node scripts/generate-audio.mjs public/audio/EP000-effects.wav",
     "capture": "node scripts/capture.mjs",
     "render": "node scripts/render.mjs",
-    "test": "node --test",
-    "test:render": "node scripts/verify-render.mjs"
+    "test": "node --test"
   },
   "dependencies": {
     "three": "^0.187.0"

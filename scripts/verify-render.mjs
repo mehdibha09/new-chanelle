@@ -34,6 +34,19 @@ try {
   if (first !== repeated) throw new Error("Same timestamp rendered different PNG frames after seeking");
   if (errors.length) throw new Error(`Browser errors: ${errors.join("; ")}`);
   console.log(`Deterministic render verified at 4.25s (SHA-256 ${first}) after arbitrary seeks.`);
+
+  const previewPage = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  await previewPage.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: "networkidle" });
+  await previewPage.waitForFunction(() => document.querySelector("#effects-audio")?.readyState >= 2);
+  await previewPage.locator("#restart").click();
+  await previewPage.locator("#play").click();
+  await previewPage.waitForFunction(() => {
+    const audio = document.querySelector("#effects-audio");
+    return audio && !audio.paused;
+  });
+  await previewPage.locator("#pause").click();
+  await previewPage.waitForFunction(() => document.querySelector("#effects-audio")?.paused);
+  console.log("Preview sound playback and pause controls verified.");
 } finally {
   await browser?.close();
   await server.close();
