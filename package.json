@@ -1,0 +1,11 @@
+{
+  "name": "builder-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local code-driven educational video production studio (Builder Engine).",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  }
+}

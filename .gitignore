@@ -1,0 +1,90 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+.vite/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Credentials
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Rendering output
+renders/*
+!renders/.gitkeep
+!renders/screenshots/.gitkeep
+!renders/previews/.gitkeep
+!renders/cache/.gitkeep
+!renders/final/.gitkeep
+
+# Temporary rendering files
+.cache/
+tmp/
+temp/
+frames/
+render-cache/
+playwright-report/
+test-results/
+
+# Generated media
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+
+# Generated audio
+*.wav
+*.flac
+*.mp3
+*.aac
+
+# Large local assets
+assets/downloads/
+assets/models/local/
+assets/textures/local/
+
+# Episode generated assets
+episodes/*/generated/
+episodes/*/audio/generated/
+episodes/*/renders/
+episodes/*/cache/
+episodes/*/private/
+
+# Local AI models
+*.gguf
+*.safetensors
+*.onnx
+
+# Local reports
+benchmark-results/
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# TypeScript
+*.tsbuildinfo
+
+# Python tools
+__pycache__/
+.venv/
+
+# Blender backups
+*.blend1
+*.blend2
