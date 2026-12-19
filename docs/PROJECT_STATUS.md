@@ -7,9 +7,9 @@ Last updated: 2026-12-19
 
 ## Milestone
 
-**v0.1.0 — Rendering foundation** — `IN_PROGRESS`
+**v0.1.0 — Rendering foundation** — `IN_PROGRESS` (initial engine implemented; JSON scene engine and audio pipeline remain future work)
 
-Scaffolding is complete. The rendering engine, demo episode and export pipeline are not written yet.
+Scaffolding and the initial Three.js rendering foundation are implemented. TypeScript/Vite build and nine unit tests pass. Six final-quality screenshots were captured and visually checked. A 6-second H.264 MP4 was exported and verified at 1920×1080, 30 fps, 180 frames. WebGL uses SwiftShader software rendering in this sandbox; target GPU acceleration remains unverified.
 
 ## Repository
 
@@ -19,8 +19,8 @@ Scaffolding is complete. The rendering engine, demo episode and export pipeline 
 | Directory structure | IMPLEMENTED | `src/`, `docs/`, `.opencode/`, `episodes/`, `assets/`, `scripts/`, `tests/`, `renders/` |
 | Root configuration | IMPLEMENTED | `AGENTS.md`, `README.md`, `ROADMAP.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `opencode.json`, `.gitignore`, `.editorconfig` |
 | TypeScript project | IMPLEMENTED | `tsconfig.json` strict, `vite.config.ts`, `index.html` |
-| npm dependencies | PENDING | `three`, `vite`, `typescript`, `playwright`, `ffmpeg-static` not installed yet |
-| npm scripts | PENDING | Added with the engine implementation |
+| npm dependencies | IMPLEMENTED | `three`, `vite`, `typescript`, `playwright`, `@sparticuz/chromium`, `@ffmpeg-installer/ffmpeg`, `@ffprobe-installer/ffprobe`, type packages |
+| npm scripts | IMPLEMENTED | `dev`, `build`, `preview`, `doctor`, `capture`, `render`, `test`, `test:render` |
 
 ## Production System
 
@@ -35,36 +35,38 @@ Scaffolding is complete. The rendering engine, demo episode and export pipeline 
 
 | Module | Status |
 |---|---|
-| `src/core/Renderer.ts` | PENDING |
-| `src/core/CameraManager.ts` | PENDING |
-| `src/core/LightingManager.ts` | PENDING |
-| `src/core/MaterialLibrary.ts` | PENDING |
-| `src/core/TimelineManager.ts` | PENDING |
-| Object factories (bridge, support, truck, wheel, arrow) | PENDING |
-| Deterministic `renderFrame(time)` | PENDING |
-| Preview UI (play, pause, scrub, step, quality) | PENDING |
+| `src/core/Renderer.ts` | IMPLEMENTED |
+| `src/core/CameraManager.ts` | IMPLEMENTED |
+| `src/core/LightingManager.ts` | IMPLEMENTED |
+| `src/core/MaterialLibrary.ts` | IMPLEMENTED |
+| `src/core/TimelineManager.ts` | IMPLEMENTED |
+| Object factories (bridge, support, truck, wheel, arrow, ground, grid) | IMPLEMENTED |
+| Deterministic `renderFrame(time)` | IMPLEMENTED |
+| Preview UI (play, pause, scrub, step, quality) | IMPLEMENTED |
 
 ## Episode 000 — Bridge Load Test
 
 | Item | Status |
 |---|---|
 | Episode metadata | PENDING |
-| Scene definition | PENDING |
-| Procedural geometry | PENDING |
-| Animation timeline | PENDING |
-| Screenshot capture | PENDING |
-| Draft / preview / final MP4 | PENDING |
+| Scene definition | IMPLEMENTED | `src/scenes/demo.ts` (TypeScript module; JSON episode schema is v0.2.0) |
+| Procedural geometry | IMPLEMENTED | Bridge deck, supports, truck, wheels, force arrow, ground, grid |
+| Animation timeline | IMPLEMENTED | Deterministic baseline and active tracks |
+| Screenshot capture | TESTED | Six 1920×1080 frames captured; contact points visually checked |
+| Audio effects | TESTED | Deterministic truck-roll, load-impact and bridge-strain effects; live preview playback and AAC mux verified |
+| Draft / preview / final MP4 | TESTED | Final H.264: 1920×1080, 30 fps, 180 frames, 6.0 sec + AAC stereo 48 kHz |
 
 ## Tooling
 
 | Script | Status |
 |---|---|
-| `scripts/doctor.mjs` | PENDING |
-| `scripts/capture.mjs` | PENDING |
-| `scripts/render.mjs` | PENDING |
+| `scripts/doctor.mjs` | IMPLEMENTED |
+| `scripts/capture.mjs` | TESTED (draft and final screenshots captured) |
+| `scripts/render.mjs` | TESTED (H.264 video + AAC stereo SFX, FFprobe metadata validation) |
+| `scripts/generate-audio.mjs` | TESTED (deterministic 48 kHz stereo WAV; preview and export) |
 | `scripts/benchmark.mjs` | PENDING |
 | `scripts/validate.mjs` | PENDING |
 
 ## Verification
 
-No render, test or export has been executed yet. Nothing in this repository is marked `TESTED`.
+TypeScript check + Vite production build passed; nine utility/timeline tests and a browser-level deterministic-seek integration test passed. `npm run doctor` confirms Chromium WebGL2 via ANGLE/SwiftShader plus bundled FFmpeg and FFprobe. Captured six final-quality frames and visually inspected start/end composition and tire/deck contact. Exported `renders/final/EP000-final.mp4`; FFprobe verified H.264, 1920×1080, 30 fps, 180 frames, 6 seconds. Actual NVIDIA GPU acceleration/performance is NOT CHECKED.

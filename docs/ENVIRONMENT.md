@@ -21,28 +21,29 @@ Detected on the creator's machine on 2026-12-19. Re-run `npm run doctor` once it
 | GPU | NVIDIA GeForce GTX 1650 |
 | VRAM | 4096 MiB |
 | Driver | 550.163.01 |
-| Backend | WebGL2 (to be verified inside Chromium) |
+| Backend | WebGL2 via ANGLE + SwiftShader in this sandbox (software rendering); target-machine GPU path not checked |
 
-Hardware acceleration inside headless Chromium is **not yet verified**. `nvidia-smi` alone does not
-prove that Chromium renders on the GPU.
+This sandbox verifies WebGL2 through SwiftShader software rendering. Hardware acceleration on the
+creator's GTX 1650 remains **not checked**; `nvidia-smi` alone does not prove Chromium uses the GPU.
 
 ## Toolchain
 
-| Tool | Version |
+| Tool | Version / source |
 |---|---|
-| Node.js | v22.22.0 |
-| npm | 10.9.4 |
-| FFmpeg | 8.0.1 (Debian build) |
-| FFprobe | 8.0.1 |
-| Chromium | `/usr/bin/chromium`, `/usr/bin/google-chrome` |
-| Playwright browsers | cached (`chromium-1255`, `chromium_headless_shell-1255`) |
+| Node.js | v22.22.3 |
+| npm | 10.9.8 |
+| Chromium | `@sparticuz/chromium` bundled with npm dependencies |
+| WebGL2 | ANGLE / SwiftShader; verified by `npm run doctor` |
+| FFmpeg | `@ffmpeg-installer/ffmpeg`, static Linux x64; H.264/libx264 export verified |
+| FFprobe | `@ffprobe-installer/ffprobe`, static Linux x64; final metadata verified |
+| Playwright | npm dependency controlling bundled Chromium |
 | GitHub CLI | authenticated as `mehdibha09` (keyring, https) |
 
 ## Not yet verified
 
-- WebGL renderer string inside Chromium (`WEBGL_debug_renderer_info`).
-- `h264_nvenc` availability and a successful 3-second encode test.
-- Frame capture throughput and encoder throughput on this machine.
+- WebGL rendering on the creator's NVIDIA GTX 1650 (this sandbox uses SwiftShader).
+- `h264_nvenc` availability and performance on the target GPU.
 - Peak VRAM usage during a 1080p render.
 
-These are `NOT CHECKED` until the doctor and benchmark scripts exist and are executed.
+The 1080p software-render/export path completed in about 46 seconds in this sandbox; this is not a
+performance estimate for the target GPU.

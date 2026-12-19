@@ -1,0 +1,17 @@
+{
+  "style": "MINIMALIST ENGINEERING SIMULATION",
+  "palette": {
+    "background": "#F4F3EF",
+    "primary": "#CACDD2",
+    "dark": "#20242A",
+    "newComponent": "#FF8A00",
+    "failure": "#EF4444",
+    "success": "#14B8A6",
+    "secondary": "#A5A9B0"
+  },
+  "cameraPresets": {
+    "side": { "position": [0, 1.5, 20], "target": [0, 1.2, 0], "viewSize": 9.5 },
+    "iso": { "position": [14, 10, 14], "target": [0, 1, 0], "viewSize": 12 },
+    "top": { "position": [0, 20, 0.01], "target": [0, 0, 0], "viewSize": 10 }
+  }
+}
