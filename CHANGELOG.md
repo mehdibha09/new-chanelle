@@ -35,3 +35,24 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 - `npm run doctor` — bundled Chromium WebGL2, FFmpeg and FFprobe passed; renderer identified as SwiftShader.
 - Captured and visually inspected review frames at 1920×1080.
 - Final MP4 verified: H.264, 1920×1080, 30 fps, 180 frames, 6 seconds.
+
+### Added
+
+- EP008 single-file Arabic RTL player `episodes/EP008-habitable-planet/player.html`: 12-minute
+  canvas film with 30 chapters, narration beats, chapter/speed/voice popups, SRT and TXT export,
+  imported narration track, and 1080p MediaRecorder video export.
+- EP008 player improvements: chunked procedural generation behind a progress screen (synchronous
+  in `?export=1` mode for harness readiness), baked star-glow sprite, twinkling background stars,
+  chapter title cards, magnetosphere bow shock, polar aurora and impact shockwave overlays,
+  per-chapter ambient chord, keyboard shortcuts with help overlay, volume HUD, end-of-film replay,
+  export progress readout, saved playback preferences, embedded IBM Plex Sans Arabic (no system
+  font dependency), and safe-area/mobile polish.
+- `scripts/check-ep008.mjs` smoke check: boot, canvas render, shortcuts, export-mode readiness
+  and scene screenshots.
+
+### Verification
+
+- `node scripts/check-ep008.mjs` — passed (loader progress, six scene screenshots, N/h/arrow
+  shortcuts, export `renderFrame` non-black at 1920×1080).
+- Interaction pass — chapter jump (360.46 s), speed popup highlight/change, mute, 75 % scrub,
+  Escape close: all passed. Arabic canvas titles verified visually with the embedded font.

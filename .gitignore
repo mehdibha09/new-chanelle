@@ -72,6 +72,9 @@ benchmark-results/
 logs/
 *.log
 
+# Episode player smoke-check screenshots
+.shots/
+
 # OS
 .DS_Store
 Thumbs.db
