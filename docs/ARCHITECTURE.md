@@ -69,7 +69,7 @@ Rules:
 - Object factories return a `THREE.Group` with named children; they do not animate.
 - Animations are functions `(target, t, params) => void` applied by the timeline.
 - Materials and geometries are registered and reused; disposal is explicit.
-- Scene JSON is validated before rendering; invalid events fail loudly.
+- Scene JSON validation is planned for v0.2.0. The initial v0.1.0 bridge demo is assembled in TypeScript; invalid timeline windows fail loudly.
 
 ## Preview vs export
 

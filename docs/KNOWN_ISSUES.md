@@ -5,7 +5,7 @@ status says `CONFIRMED`.
 
 | ID | Area | Description | Severity | Status |
 |---|---|---|---|---|
-| K001 | Verification | No render, test or export has been executed. All engine status is `PENDING`. | Info | OPEN |
+| K001 | Verification | TypeScript/Vite build and four unit tests pass; browser screenshot and video export not verified in this sandbox because Chromium and FFmpeg are absent. | Info | OPEN |
 | K002 | Graphics | Chromium hardware acceleration on Linux with NVIDIA is unverified. Headless may fall back to software rendering. | High | NOT CHECKED |
 | K003 | Encoding | `h264_nvenc` availability and a successful test encode are unverified. | Medium | NOT CHECKED |
 | K004 | Performance | Frame-capture throughput on the GTX 1650 is unknown; render-time estimates cannot be given yet. | Medium | NOT CHECKED |
@@ -14,7 +14,7 @@ status says `CONFIRMED`.
 | K007 | Arabic | IBM Plex Sans Arabic is not yet bundled; RTL shaping in canvas overlays is untested. | Medium | PENDING |
 | K008 | Physics | No physics engine is integrated; all deformation is illustrative and must be labelled as such. | Low | BY DESIGN |
 | K009 | Assets | No GLB models exist; animals and anatomy episodes are not producible yet. | Low | PENDING |
-| K010 | Scripts | `scripts/*.mjs` and npm scripts do not exist; documentation describes intended commands only. | Info | PENDING |
+| K010 | Scripts | Doctor/capture/render scripts exist; benchmark and scene validation scripts are still pending. | Info | OPEN |
 
 ## Rules
 

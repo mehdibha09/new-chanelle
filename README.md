@@ -26,9 +26,9 @@ It is not a website, dashboard product or streaming service. The output is an MP
 | Repository scaffolding | IMPLEMENTED |
 | OpenCode agents, skills, commands | IMPLEMENTED |
 | Documentation and project memory | IMPLEMENTED |
-| Rendering engine (Three.js) | PENDING |
-| Episode 000 bridge demo | PENDING |
-| Frame capture and FFmpeg export | PENDING |
+| Rendering engine (Three.js) | IN_PROGRESS — initial core implemented |
+| Episode 000 bridge demo | IN_PROGRESS — illustrative preview implemented |
+| Frame capture and FFmpeg export | IN_PROGRESS — scripts implemented, runtime tools not verified here |
 
 See `docs/PROJECT_STATUS.md` for the authoritative state.
 
@@ -39,7 +39,7 @@ See `docs/PROJECT_STATUS.md` for the authoritative state.
 - Chromium via Playwright
 - NVIDIA GTX 1650 (4 GB VRAM) or similar, WebGL2
 
-## Quick start (after the engine lands)
+## Quick start
 
 ```bash
 npm install
@@ -48,7 +48,7 @@ npm run dev          # local preview
 npm run render       # export MP4
 ```
 
-Commands are added only when their implementation exists.
+Open `http://localhost:5173` for the bridge preview. `npm run capture` captures default timestamps; pass timestamps as arguments to select frames. `npm run render` exports a six-second draft MP4 (requires Playwright Chromium and system FFmpeg). The bridge deformation is illustrative, not a validated structural simulation.
 
 ## Documentation
 

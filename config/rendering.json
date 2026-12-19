@@ -1,0 +1,8 @@
+{
+  "pixelRatio": 1,
+  "profiles": {
+    "draft": { "width": 960, "height": 540, "fps": 15, "shadowMapSize": 512, "antialias": false },
+    "preview": { "width": 1280, "height": 720, "fps": 30, "shadowMapSize": 1024, "antialias": true },
+    "final": { "width": 1920, "height": 1080, "fps": 30, "shadowMapSize": 2048, "antialias": true }
+  }
+}

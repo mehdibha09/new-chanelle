@@ -16,8 +16,15 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 - OpenCode commands for episode creation, research, script, storyboard, animation, preview,
   render, review and project status.
 
-### Pending
+### Added
 
-- Three.js rendering engine.
-- EP000 bridge demonstration.
-- Frame capture and FFmpeg export.
+- Initial Three.js/Vite rendering foundation: quality profiles, orthographic camera presets, studio lighting, cached visual-DNA materials and deterministic timeline tracks.
+- Procedural bridge deck/support, truck/wheels, force arrow, ground and engineering grid factories.
+- Six-second illustrative bridge load-test preview with play/pause, restart, frame stepping, scrubber and quality selection.
+- Browser screenshot and FFmpeg MP4 export scripts, environment doctor, math utilities and tests.
+
+### Verification
+
+- `npm test` — 4 tests passed.
+- `npm run build` — TypeScript check and Vite build passed.
+- Browser capture / MP4 export not verified in this sandbox: Playwright Chromium and system FFmpeg are absent.

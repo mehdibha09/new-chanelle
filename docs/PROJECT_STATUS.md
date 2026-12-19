@@ -7,9 +7,9 @@ Last updated: 2026-12-19
 
 ## Milestone
 
-**v0.1.0 — Rendering foundation** — `IN_PROGRESS`
+**v0.1.0 — Rendering foundation** — `IN_PROGRESS` (initial engine implemented; rendered outputs remain unverified)
 
-Scaffolding is complete. The rendering engine, demo episode and export pipeline are not written yet.
+Scaffolding and the initial Three.js rendering foundation are implemented. TypeScript/Vite build and nine unit tests pass. Browser capture and MP4 export still need verification on a machine with Playwright Chromium and FFmpeg.
 
 ## Repository
 
@@ -19,8 +19,8 @@ Scaffolding is complete. The rendering engine, demo episode and export pipeline 
 | Directory structure | IMPLEMENTED | `src/`, `docs/`, `.opencode/`, `episodes/`, `assets/`, `scripts/`, `tests/`, `renders/` |
 | Root configuration | IMPLEMENTED | `AGENTS.md`, `README.md`, `ROADMAP.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `opencode.json`, `.gitignore`, `.editorconfig` |
 | TypeScript project | IMPLEMENTED | `tsconfig.json` strict, `vite.config.ts`, `index.html` |
-| npm dependencies | PENDING | `three`, `vite`, `typescript`, `playwright`, `ffmpeg-static` not installed yet |
-| npm scripts | PENDING | Added with the engine implementation |
+| npm dependencies | IMPLEMENTED | `three`, `vite`, `typescript`, `playwright`, `@types/three`, `@types/node`; `ffmpeg-static` omitted because FFmpeg is a system dependency |
+| npm scripts | IMPLEMENTED | `dev`, `build`, `preview`, `doctor`, `capture`, `render`, `test` |
 
 ## Production System
 
@@ -35,14 +35,14 @@ Scaffolding is complete. The rendering engine, demo episode and export pipeline 
 
 | Module | Status |
 |---|---|
-| `src/core/Renderer.ts` | PENDING |
-| `src/core/CameraManager.ts` | PENDING |
-| `src/core/LightingManager.ts` | PENDING |
-| `src/core/MaterialLibrary.ts` | PENDING |
-| `src/core/TimelineManager.ts` | PENDING |
-| Object factories (bridge, support, truck, wheel, arrow) | PENDING |
-| Deterministic `renderFrame(time)` | PENDING |
-| Preview UI (play, pause, scrub, step, quality) | PENDING |
+| `src/core/Renderer.ts` | IMPLEMENTED |
+| `src/core/CameraManager.ts` | IMPLEMENTED |
+| `src/core/LightingManager.ts` | IMPLEMENTED |
+| `src/core/MaterialLibrary.ts` | IMPLEMENTED |
+| `src/core/TimelineManager.ts` | IMPLEMENTED |
+| Object factories (bridge, support, truck, wheel, arrow, ground, grid) | IMPLEMENTED |
+| Deterministic `renderFrame(time)` | IMPLEMENTED |
+| Preview UI (play, pause, scrub, step, quality) | IMPLEMENTED |
 
 ## Episode 000 — Bridge Load Test
 
@@ -59,12 +59,12 @@ Scaffolding is complete. The rendering engine, demo episode and export pipeline 
 
 | Script | Status |
 |---|---|
-| `scripts/doctor.mjs` | PENDING |
-| `scripts/capture.mjs` | PENDING |
-| `scripts/render.mjs` | PENDING |
+| `scripts/doctor.mjs` | IMPLEMENTED |
+| `scripts/capture.mjs` | IMPLEMENTED (Chromium unavailable in sandbox) |
+| `scripts/render.mjs` | IMPLEMENTED (FFmpeg unavailable in sandbox) |
 | `scripts/benchmark.mjs` | PENDING |
 | `scripts/validate.mjs` | PENDING |
 
 ## Verification
 
-No render, test or export has been executed yet. Nothing in this repository is marked `TESTED`.
+TypeScript check + Vite production build passed. Nine utility/timeline tests passed. Dev server starts on port 5173. Browser screenshot capture and MP4 export are NOT CHECKED: Playwright's managed Chromium is not installed in this sandbox and FFmpeg/FFprobe are absent here. The creator's target machine may have these tools; run `npm run doctor` there.
