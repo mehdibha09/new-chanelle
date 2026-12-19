@@ -8,14 +8,21 @@ import { easeInOutCubic, easeOutCubic } from "../utils/easing";
 
 const TOTAL_DURATION = 300;
 const SECTION_STARTS = [0, 62.184, 135, 208.128, 279.576, 300] as const;
-const SECTION_LABELS = [
-  "تگدر ورقة تحمل كتاب؟",
-  "اختبار ١ — الورقة المسطّحة",
-  "فشل... شنو نغيّر؟",
-  "نغيّر الشكل، مو المادة",
-  "نفس الكتاب — اختبار جديد",
-  "هندسة مختلفة، استجابة مختلفة",
-  "تحدّاك: شنو الشكل الأفضل؟",
+const VISUAL_BEATS = [
+  { time: 0, caption: "تگدر ورقة تحمل كتاب؟", card: "ورقة + دعامتين + كتاب", diagram: "kit", zoom: 9.8 },
+  { time: 13, caption: "أولاً: نجهّز سطحاً مسطّحاً", card: "التجربة الأولى — ورقة مسطّحة", diagram: "flat", zoom: 9.1 },
+  { time: 29, caption: "نضع الكتاب في المنتصف", card: "الحمل فوق منتصف الورقة", diagram: "load", zoom: 8.5 },
+  { time: 43, caption: "راقب الانحناء عند الوسط", card: "قوة للأسفل ← انحناء أكبر", diagram: "sag", zoom: 8.1 },
+  { time: 62.184, caption: "الاختبار الأول — الورقة المسطّحة", card: "نفس الورقة، بلا طيّات", diagram: "flat", zoom: 9.2 },
+  { time: 82, caption: "الكتاب يهبط بين الدعامتين", card: "النتيجة: السطح ينحني", diagram: "fail", zoom: 8.2 },
+  { time: 104, caption: "الفشل يعطينا معلومة", card: "نغيّر الشكل، لا المادة", diagram: "fail", zoom: 9.2 },
+  { time: 135, caption: "نطوي الورقة مثل الأكورديون", card: "طيّات متكررة ترفع السطح", diagram: "fold", zoom: 8.5 },
+  { time: 161, caption: "كل طيّة تصنع ضلعاً", card: "الشكل يوزّع الانحناء", diagram: "fold", zoom: 8.2 },
+  { time: 188, caption: "نفس الدعامتين — إعادة الاختبار", card: "لا نضيف مادة جديدة", diagram: "fold", zoom: 9.1 },
+  { time: 208.128, caption: "الاختبار الثاني — نفس الكتاب", card: "نقارن الشكلين تحت الحمل", diagram: "foldLoad", zoom: 8.4 },
+  { time: 237, caption: "الطيّات تساعد هنا، مو ضمان عام", card: "النتيجة تعتمد على الورق والمسافة", diagram: "pass", zoom: 9.1 },
+  { time: 260, caption: "الفكرة: هندسة مختلفة", card: "نفس المادة — استجابة مختلفة", diagram: "compare", zoom: 9.5 },
+  { time: 279.576, caption: "تحدّاك: شنو الشكل الأفضل؟", card: "جرّب أنبوباً، طيّات، أو مثلثات", diagram: "challenge", zoom: 9.8 },
 ] as const;
 
 /** A five-minute illustrative paper-bridge design challenge. */
@@ -154,6 +161,89 @@ export const paperBridgeScene: SceneModule = {
       captionTexture.needsUpdate = true;
     };
 
+    const cardCanvas = document.createElement("canvas");
+    cardCanvas.width = 1280;
+    cardCanvas.height = 360;
+    const cardContext = cardCanvas.getContext("2d");
+    if (!cardContext) throw new Error("Canvas 2D context is unavailable for the storyboard card");
+    const cardTexture = new THREE.CanvasTexture(cardCanvas);
+    cardTexture.colorSpace = THREE.SRGBColorSpace;
+    const cardMaterial = new THREE.SpriteMaterial({ map: cardTexture, transparent: true, depthTest: false, toneMapped: false });
+    const infoCard = new THREE.Sprite(cardMaterial);
+    infoCard.name = "storyBeatCard";
+    infoCard.position.set(0, 4.2, 0.45);
+    infoCard.scale.set(9.5, 2.67, 1);
+    infoCard.renderOrder = 9;
+    scene.add(infoCard);
+    let lastCard = "";
+    const setCard = (label: string, diagram: string): void => {
+      const key = `${label}|${diagram}`;
+      if (key === lastCard) return;
+      lastCard = key;
+      cardContext.clearRect(0, 0, cardCanvas.width, cardCanvas.height);
+      cardContext.fillStyle = "rgba(255,255,255,0.96)";
+      cardContext.beginPath();
+      cardContext.roundRect(20, 18, 1240, 324, 28);
+      cardContext.fill();
+      cardContext.fillStyle = PALETTE.newComponent;
+      cardContext.fillRect(24, 28, 14, 304);
+      cardContext.fillStyle = PALETTE.dark;
+      cardContext.direction = "rtl";
+      cardContext.textAlign = "right";
+      cardContext.textBaseline = "middle";
+      cardContext.font = '700 43px "IBM Plex Sans Arabic", sans-serif';
+      cardContext.fillText(label, 1195, 120, 720);
+      cardContext.fillStyle = "#6B7078";
+      cardContext.font = '500 25px "IBM Plex Sans Arabic", sans-serif';
+      cardContext.fillText("تجربة توضيحية — ليست محاكاة إنشائية", 1195, 206, 720);
+      const baseline = 292;
+      cardContext.fillStyle = PALETTE.primary;
+      cardContext.fillRect(110, baseline - 76, 55, 76);
+      cardContext.fillRect(585, baseline - 76, 55, 76);
+      cardContext.fillStyle = PALETTE.dark;
+      cardContext.fillRect(165, baseline - 82, 420, 10);
+      cardContext.fillRect(165, baseline - 6, 420, 10);
+      cardContext.fillStyle = PALETTE.newComponent;
+      if (["fold", "foldLoad", "pass", "challenge"].includes(diagram)) {
+        cardContext.beginPath();
+        cardContext.moveTo(170, baseline - 82);
+        for (let i = 1; i <= 12; i++) cardContext.lineTo(170 + i * 34, baseline - (i % 2 ? 122 : 82));
+        cardContext.lineTo(578, baseline - 82);
+        cardContext.strokeStyle = PALETTE.newComponent;
+        cardContext.lineWidth = 10;
+        cardContext.stroke();
+      } else {
+        cardContext.fillRect(170, baseline - 82, 410, 10);
+        if (diagram === "sag" || diagram === "fail" || diagram === "load") {
+          cardContext.strokeStyle = diagram === "fail" ? PALETTE.failure : PALETTE.newComponent;
+          cardContext.lineWidth = 10;
+          cardContext.beginPath();
+          cardContext.moveTo(170, baseline - 82);
+          cardContext.quadraticCurveTo(375, baseline - (diagram === "fail" ? 24 : 54), 580, baseline - 82);
+          cardContext.stroke();
+        }
+      }
+      if (["load", "sag", "fail", "foldLoad", "pass"].includes(diagram)) {
+        cardContext.fillStyle = PALETTE.dark;
+        cardContext.fillRect(325, baseline - 166, 100, 55);
+        cardContext.fillStyle = "#F4F3EF";
+        cardContext.fillRect(333, baseline - 157, 84, 38);
+        cardContext.strokeStyle = PALETTE.failure;
+        cardContext.lineWidth = 7;
+        cardContext.beginPath();
+        cardContext.moveTo(375, baseline - 108);
+        cardContext.lineTo(375, baseline - 89);
+        cardContext.stroke();
+        cardContext.fillStyle = PALETTE.failure;
+        cardContext.beginPath();
+        cardContext.moveTo(362, baseline - 96);
+        cardContext.lineTo(375, baseline - 80);
+        cardContext.lineTo(388, baseline - 96);
+        cardContext.fill();
+      }
+      cardTexture.needsUpdate = true;
+    };
+
     const updatePaper = (fold: number, bend: number, stress: number, success: number): void => {
       const foldColor = baseColor.clone().lerp(orange, fold * 0.72);
       const successColor = foldColor.clone().lerp(teal, success);
@@ -194,9 +284,7 @@ export const paperBridgeScene: SceneModule = {
       for (const support of supports) support.material = supportMaterial;
       updatePaper(0, 0, 0, 0);
 
-      let captionIndex = SECTION_STARTS.findIndex((start, index) => time >= start && time < SECTION_STARTS[index + 1]);
-      if (captionIndex < 0) captionIndex = SECTION_LABELS.length - 1;
-      setCaption(SECTION_LABELS[captionIndex]);
+
     });
 
     // Part 1: curiosity shot and the untouched flat sheet; keep the book hovering as a tease.
@@ -254,7 +342,27 @@ export const paperBridgeScene: SceneModule = {
       book.position.y = paperY + 0.72 - 0.18;
       arrow.visible = false;
       updatePaper(1, 0.18, 0, 1);
-      if (local > 8) setCaption(SECTION_LABELS[6]);
+      if (local > 8) setCaption("تحدّاك: شنو الشكل الأفضل؟");
+    });
+
+    // Frequent narration-matched visual beats: labeled diagrams, close framing, and readable cues.
+    timeline.add(0, TOTAL_DURATION, (time) => {
+      let beatIndex = VISUAL_BEATS.findIndex((beat, index) =>
+        time >= beat.time && time < (VISUAL_BEATS[index + 1]?.time ?? TOTAL_DURATION + 1),
+      );
+      if (beatIndex < 0) beatIndex = VISUAL_BEATS.length - 1;
+      const beat = VISUAL_BEATS[beatIndex];
+      const previousBeat = VISUAL_BEATS[Math.max(0, beatIndex - 1)];
+      const transition = easeInOutCubic(clamp01((time - beat.time) / 2.5));
+      const viewSize = lerp(previousBeat.zoom, beat.zoom, transition);
+      camera.setViewSize(viewSize);
+      camera.setTarget(new THREE.Vector3(0, lerp(2.65, 3.0, transition), 0));
+      setCaption(beat.caption);
+      setCard(beat.card, beat.diagram);
+      const cardPop = 1 + 0.035 * Math.sin(Math.min(1, (time - beat.time) / 0.55) * Math.PI);
+      infoCard.scale.set(9.5 * cardPop, 2.67 * cardPop, 1);
+      infoCard.position.y = 4.2 + 0.1 * Math.sin(Math.min(1, (time - beat.time) / 0.55) * Math.PI);
     });
   },
+
 };
