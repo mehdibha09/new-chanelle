@@ -26,26 +26,14 @@ function hexRGB(h) { if (typeof h === 'number') return [h >> 16 & 255, h >> 8 & 
 function rgba(hex, a) { const [r, g, b] = hexRGB(hex); return `rgba(${r},${g},${b},${clamp(a).toFixed(3)})`; }
 function mixHex(a, b, t) { const A = hexRGB(a), B = hexRGB(b); t = clamp(t); return '#' + [0, 1, 2].map(i => Math.round(lerp(A[i], B[i], t)).toString(16).padStart(2, '0')).join(''); }
 
-/* ---------------- Timeline (variable per-beat durations) ---------------- */
-const BEAT_LEAD = 0.35;
-function normChars(s) { return s.replace(/[\s\[\]{}()«»،.:؛؟!?—–\-]+/g, '').length; }
-const scenes = [];
-let _t = 0;
-script.forEach((row, i) => {
-  const s0 = _t, beats = [];
-  let cur = s0 + BEAT_LEAD;
-  row.slice(2).forEach(text => {
-    let d;
-    if (text.startsWith('[')) d = text.length > 30 ? 2.8 : 2.5;
-    else d = clamp(0.75 + normChars(text) / 13, 2.4, 11);
-    d = Math.round(d * 10) / 10;
-    beats.push({ i: beats.length, text, start: cur, end: cur + d, dur: d });
-    cur += d;
-  });
-  scenes.push({ i, tag: row[0], title: row[1], row, start: s0, end: cur, beats });
-  _t = cur;
-});
-const TOTAL = _t, N_SCENES = scenes.length;
+/* ---------------- Timeline (synced to real narration parts) ---------------- */
+const BEAT_LEAD = EP001_NARRATION.lead;
+const scenes = EP001_NARRATION.scenes.map((sn, i) => ({
+  i, tag: sn.tag, title: sn.title, start: sn.start, end: sn.end,
+  cues: sn.cues, parts: sn.parts,
+  beats: sn.beats.map((b, j) => ({ ...b, i: j, dur: b.end - b.start }))
+}));
+const TOTAL = EP001_NARRATION.total, N_SCENES = scenes.length;
 
 function sceneAt(t) {
   t = clamp(t, 0, TOTAL - 0.001);

@@ -13,8 +13,8 @@ function stayed(c,{top=186,span=1,rise=1,sag=0,stress=0,join=true,visible=1}={})
   if(join&&visible>.01){c.save();c.globalAlpha=visible;deckSide(c,288,1632,500,54,sag);c.restore();}
 }
 DRAW[11]=(c,L,S,sc)=>{
-  const {q,at}=cues(sc,L);riverStage(c,L,685);
-  if(L>=q(17)){stayed(c);label(c,'جسر مدعوم بالكوابل',960,226,{s:31});return;}
+  const {q,at,win}=cues(sc,L);riverStage(c,L,685);
+  if(L>=q(17)){stayed(c);label(c,'جسر مدعوم بالكوابل المائلة',960,226,{s:31});return;}
   const lift=at(6,1.4), y=320-lift*140, drop=155*at(2)+42*at(10);
   const cable=x=>y+drop*(1-((x-960)/520)**2);
   for(const x of [440,1480]){
@@ -28,9 +28,47 @@ DRAW[11]=(c,L,S,sc)=>{
     for(let x=470;x<1480;x+=70)line(c,x,cable(x)+10,x,500,C.orange,4);
     deckSide(c,285,1635,500,50,0);
   }
-  if(L>=q(12)){
-    fillRR(c,806,115,308,100,30,'white',C.line,3);
-    const n=L<q(15)?1:9;
-    for(let i=0;i<n;i++)line(c,840,165+(i-(n-1)/2)*8,1080,165+(i-(n-1)/2)*8,C.steel,n===1?55:5);
+
+  /* the main cable must end in a massive anchor */
+  const anchA=at(12,.7), anchTag=smooth(clamp((L-q(12)-.35)/.55))*(1-at(14,.3));
+  if(anchA>.01){
+    c.save(); c.globalAlpha=anchA;
+    for(const [tx,ax] of [[440,154],[1480,1766]]){
+      const dir=tx<960?-1:1;
+      curveQ(c,tx,y,tx+dir*168,420,ax,505,C.ink,9,'round');
+      curveQ(c,tx,y,tx+dir*168,420,ax,505,C.orange,4,'round');
+      fillRR(c,ax-54,480,108,142,10,'#B9AE9A',C.ink,5);
+      for(let yy=508;yy<612;yy+=34)line(c,ax-50,yy,ax+50,yy,rgba('#6B5D4A',.28),3);
+      arrow(c,ax,632,ax,702,C.red,8,22);
+      label(c,'مرساة',ax,742,{s:28,bg:C.red,col:'#fff'});
+    }
+    c.restore();
+    tagPill(c,'المراسي تنقل الشد إلى الأرض',960,274,{s:32,bg:C.red,col:'#fff',a:anchTag});
+  }
+
+  /* cable cross-section card: one solid bar -> thousands of wires */
+  const cardA=at(14,.55)*(1-at(17,.45));
+  if(cardA>.01){
+    c.save(); c.globalAlpha=cardA;
+    card(c,690,64,540,330,{r:32,fill:'#FFFFFF',bd:rgba(C.ink,.08)});
+    txt(c,'مقطع الكابل',960,104,30,C.ink,{w:800});
+    const bundle=at(16,.75);
+    if(bundle<.5){
+      fillRR(c,760,170,400,62,16,'#9AA3AE',C.ink,5);
+      xmark(c,960,201,54,C.red,10);
+      txt(c,'قطعة فولاذ واحدة؟',960,270,26,C.muted,{w:700});
+      txt(c,'التصنيع والنقل صعبان',960,314,25,C.red,{w:700});
+    }else{
+      const cx=960, cy=196, R=10;
+      for(const [dx,dy] of [[0,0],[-18,0],[18,0],[-9,-16],[9,-16],[-9,16],[9,16],[-27,-16],[-27,16],[27,-16],[27,16],[-36,0],[36,0],[-18,-32],[18,-32],[-18,32],[18,32],[0,-32],[0,32]]){
+        c.fillStyle='#AEB6C0';c.beginPath();c.arc(cx+dx,cy+dy,R,0,7);c.fill();
+        c.strokeStyle=C.ink;c.lineWidth=2;c.stroke();
+      }
+      c.strokeStyle=C.orange;c.lineWidth=3;c.setLineDash([8,7]);c.beginPath();c.arc(cx-36,cy,24,0,7);c.stroke();c.setLineDash([]);
+      txt(c,'آلاف الأسلاك الرفيعة',960,286,27,C.ink,{w:800});
+      txt(c,'كل سلك يحمل جزءاً صغيراً من الحمل',960,326,23,C.muted,{w:700});
+    }
+    c.restore();
+    line(c,744,394,818,470,rgba(C.orange,.7),3,[10,8]);
   }
 };

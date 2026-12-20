@@ -27,11 +27,11 @@ DRAW[2] = (c, L, S, sc) => {
     const lo = eIO(seg(L, q(1) + 0.4, q(1) + 1.5));
     bookY = lerp(352, sY - 42, lo); sagP = 9 * lo;
   } else if (collapse) {
-    sagP = 9 + 176 * col; bookY = lerp(sY - 42, 724, col); bookRot = 0.2 * col;
+    sagP = 9 + 176 * col; bookY = sY + sagP - 34; bookRot = 0.2 * col;
   } else {
-    const back = eOut(seg(L, q(3), q(3) + 0.4));
+    const settle = eOut(seg(L, q(3), q(3) + 0.7));
     const lower = eIO(seg(L, q(7) + 0.4, q(7) + 0.92));
-    bookY = lerp(lerp(250, 356, back), 442, lower) + (L > q(7) ? 1.5 * Math.sin(L * 2.4) * at(11, 0.5) : 0);
+    bookY = lerp(lerp(sY + 185 - 34, sY - 34 + 5, settle), 442, lower) + (L > q(7) ? 1.5 * Math.sin(L * 2.4) * at(11, 0.5) : 0);
     bookRot = 0.025 * Math.sin(L * 2.1) * at(11, 0.5 + 0.0);
   }
   // ---- paper ----
@@ -80,14 +80,14 @@ DRAW[2] = (c, L, S, sc) => {
     }
   }
   // ---- book ----
-  if (!(collapse && col > 0.98)) book(c, 960, bookY, 1.0, { rot: bookRot });
+  book(c, 960, bookY, 1.0, { rot: bookRot });
   // ---- labels (base coords, inside camera) ----
   const L1 = (txt, x, y, a, o = {}) => tagPill(c, txt, x, y, Object.assign({ s: 26, a, bg: '#FFFFFF', col: C.ink, bd: rgba(C.ink, .16) }, o));
   if (at(0, 0.4) * off(2, 0.2) > 0.01) L1('كتاب', 1100, 360, at(0, 0.4) * off(2, 0.2));
   const t4 = win(4, 5, 0.3);
-  if (t4 > 0.01) L1('٢ ورقة = ضعف المادة', 960, 300, t4, { bg: C.orange, col: '#fff' });
+  if (t4 > 0.01) L1('٢ ورقة = ضعف المادة', 960, 248, t4, { bg: C.orange, col: '#fff' });
   const t5 = win(5, 6, 0.3);
-  if (t5 > 0.01) L1('بدون إضافة أي مادة', 960, 280, t5, { bg: C.ink, col: '#fff' });
+  if (t5 > 0.01) L1('بدون إضافة أي مادة', 960, 210, t5, { bg: C.ink, col: '#fff' });
   const l8 = at(8, 0.35) * off(11, 0.4), l9 = at(9, 0.35) * off(11, 0.4), l10 = at(10, 0.35) * off(11, 0.4);
   L1('نفس الورقة', 640, 450, l8, { bg: '#FFFDF7' });
   L1('نفس الوزن', 1260, 450, l9, { bg: '#FFFDF7' });

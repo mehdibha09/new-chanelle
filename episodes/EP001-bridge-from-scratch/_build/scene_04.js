@@ -4,7 +4,7 @@ DRAW[3] = (c, L, S, sc) => {
   const sag = lerp(0, 42, eOut(seg(L, q(0) + 0.3, q(0) + 1.5))) * (1 - 0.6 * smooth(seg(L, q(13), q(13) + 0.8)));
   const dep = 130 + 48 * eOut(seg(L, q(15), q(15) + 0.7)) + 44 * eOut(seg(L, q(16), q(16) + 0.7)) + 42 * eOut(seg(L, q(17), q(17) + 0.6));
   const tf = lerp(Math.min(56, dep * .44), Math.min(30, dep * .15), at(13, .8));
-  const webB = at(9, .5);
+  const webB = at('web', .5);
   const curve = x => sag * 4 * ((x - x0) / (x1 - x0)) * (1 - (x - x0) / (x1 - x0));
   const topY = x => axisY - dep / 2 + curve(x), botY = x => axisY + dep / 2 + curve(x);
   // beam body
@@ -38,15 +38,45 @@ DRAW[3] = (c, L, S, sc) => {
     ribbon(c, x0, x1, x => topY(x), x => topY(x) + tf, '#5B6470', C.ink, 4, 40);
     ribbon(c, x0, x1, x => botY(x) - tf, x => botY(x), '#5B6470', C.ink, 4, 40);
   }
-  // chunk relocations
+  // chunk relocations (beats 9–10): move a small piece of web steel to the flanges
   for (const [k, dir] of [[7, -1], [9, 1]]) {
-    const p = seg(L, q(k), q(k) + 0.95), a = at(k, .2) * off(k + 1, .12);
-    if (p <= 0 || p >= 1) continue;
-    const e = eIO(p), w = lerp(900, x1 - x0, e);
-    const cy = dir < 0 ? lerp(axisY, topY(960) + tf / 2, e) : lerp(axisY, botY(960) - tf / 2, e);
-    const col = p < .82 ? C.orange : '#5B6470';
-    fillRR(c, 960 - w / 2, cy - Math.max(tf / 2, 20), w, Math.max(tf, 40), 6, col, C.ink, 4);
-    if (p < .82) { c.save(); c.globalAlpha = .8; c.strokeStyle = '#fff'; c.lineWidth = 3; c.setLineDash([10, 9]); c.strokeRect(960 - w / 2 + 8, cy - Math.max(tf / 2, 20) + 8, w - 16, Math.max(tf, 40) - 16); c.restore(); }
+    const pRaw = seg(L, q(k), q(k) + 0.95);
+    if (pRaw <= 0) continue;
+    const p = clamp(pRaw, 0, 1), e = eIO(p);
+    const a = at(k, .08) * (1 - smooth(seg(L, q(k) + 1.25, q(k) + 1.55)));
+    if (a <= .01) continue;
+    const w = 320, h = 38;
+    const startY = dir < 0 ? axisY - h / 2 : axisY + h / 2;
+    const targetY = dir < 0 ? topY(960) - h / 2 : botY(960) + h / 2;
+    const cy = lerp(startY, targetY, e);
+    const col = pRaw < .82 ? C.orange : '#5B6470';
+    // dotted travel guide
+    c.save(); c.globalAlpha = a * .4;
+    line(c, 960, dir < 0 ? axisY - 18 : axisY + 18, 960, targetY, dir < 0 ? C.orange : C.teal, 3, [10, 9]);
+    c.restore();
+    // motion trail
+    if (pRaw < 1) {
+      const cy2 = lerp(startY, targetY, eIO(Math.max(0, pRaw - .22)));
+      c.save(); c.globalAlpha = a * .22;
+      fillRR(c, 960 - w / 2, cy2 - h / 2, w, h, 8, col, null, 0);
+      c.restore();
+    }
+    c.save(); c.globalAlpha = a;
+    fillRR(c, 960 - w / 2, cy - h / 2, w, h, 8, col, C.ink, 4);
+    if (pRaw < .82) {
+      c.globalAlpha = a * .8; c.strokeStyle = '#fff'; c.lineWidth = 3; c.setLineDash([10, 9]);
+      c.strokeRect(960 - w / 2 + 8, cy - h / 2 + 8, w - 16, h - 16);
+    }
+    c.restore();
+  }
+  // thin remaining web (beat 11)
+  const thinA = at('web', .3) * off(10, .3);
+  if (thinA > .02) {
+    c.save(); c.globalAlpha = thinA;
+    ribbon(c, x0 + 26, x1 - 26, x => axisY + curve(x) - 9, x => axisY + curve(x) + 9, '#F6F7F8', C.ink, 3, 30);
+    c.restore();
+    tagPill(c, 'الجدار الرفيع', 1470, 690, { s: 27, bg: '#FFFFFF', col: C.ink, bd: C.orange, a: thinA });
+    c.save(); c.globalAlpha = thinA; line(c, 1470, 662, 1470, axisY + curve(1470) + 14, C.orange, 3); c.restore();
   }
   // neutral axis
   if (at(3, .5) > 0.01) {
@@ -61,9 +91,9 @@ DRAW[3] = (c, L, S, sc) => {
     c.save(); c.globalAlpha = midA;
     ribbon(c, x0 + 26, x1 - 26, x => axisY + curve(x) - 22, x => axisY + curve(x) + 22, 'rgba(255,138,0,.17)', C.orange, 3, 36);
     c.restore();
-    const iy = topY(470) - 46;
+    const iy = topY(470) - 108;
     tagPill(c, 'فولاذ شبه عاطل', 470, iy, { s: 25, bg: '#FFFFFF', col: C.ink, bd: C.orange, a: midA });
-    c.save(); c.globalAlpha = midA; line(c, 470, iy + 22, 470, axisY + curve(470) - 22, C.orange, 3); c.fillStyle = C.orange; c.beginPath(); c.arc(470, axisY + curve(470) - 22, 6, 0, 7); c.fill(); c.restore();
+    c.save(); c.globalAlpha = midA; line(c, 470, iy + 24, 470, axisY + curve(470) - 22, C.orange, 3); c.fillStyle = C.orange; c.beginPath(); c.arc(470, axisY + curve(470) - 22, 6, 0, 7); c.fill(); c.restore();
   }
   // compression / tension arrows + labels
   const arrA = at(1, .5) * off(7, .4);
@@ -77,8 +107,34 @@ DRAW[3] = (c, L, S, sc) => {
     tagPill(c, 'شد', 960, by + 44, { s: 26, bg: C.teal, col: '#fff' });
     c.restore();
   }
+  // direct compression / tension labels on the beam (beats 1–6)
+  const sideLabA = at(1, .4) * off(7, .4);
+  if (sideLabA > .02) {
+    tagPill(c, 'ينضغط', 320, topY(320) - 38, { s: 23, bg: C.red, col: '#fff', a: sideLabA, h: 46 });
+    tagPill(c, 'يتمدد', 320, botY(320) + 38, { s: 23, bg: C.teal, col: '#fff', a: sideLabA, h: 46 });
+  }
+  // stress distribution explainer (beats 1–6)
+  const stressA = at(1, .4) * off(7, .35);
+  if (stressA > .02) {
+    c.save(); c.globalAlpha = stressA;
+    card(c, 1450, 128, 390, 252, { r: 24, fill: 'rgba(255,255,255,.95)' });
+    txt(c, 'كيف يتوزع الإجهاد؟', 1812, 164, 23, C.ink, { align: 'right', w: 800 });
+    const sx = 1490, sy = 198, sw = 112, sh = 132;
+    const sg = c.createLinearGradient(0, sy, 0, sy + sh);
+    sg.addColorStop(0, 'rgba(239,68,68,.92)');
+    sg.addColorStop(.48, 'rgba(244,243,239,.18)');
+    sg.addColorStop(1, 'rgba(20,184,166,.92)');
+    fillRR(c, sx, sy, sw, sh, 9, sg, C.ink, 3.5);
+    line(c, sx - 12, sy + sh / 2, sx + sw + 8, sy + sh / 2, C.orange, 3, [9, 7]);
+    txt(c, 'ضغط', 1616, sy + 25, 25, C.red, { align: 'left', w: 800 });
+    txt(c, 'محور محايد', 1616, sy + sh / 2 + 17, 20, '#B35F00', { align: 'left', w: 800 });
+    txt(c, 'شد', 1616, sy + sh - 23, 25, C.teal, { align: 'left', w: 800 });
+    arrow(c, sx - 24, sy + 12, sx - 24, sy + 50, C.red, 4, 12);
+    arrow(c, sx - 24, sy + sh - 12, sx - 24, sy + sh - 50, C.teal, 4, 12);
+    c.restore();
+  }
   // success pop
-  const mub = win(10, 11, .3);
+  const mub = smooth(seg(L, q(10), q(10) + .45)) * (1 - smooth(seg(L, q(11) + 4.1, q(11) + 4.5)));
   if (mub > 0.02) {
     c.save(); c.globalAlpha = mub;
     for (let i = 0; i < 14; i++) { const a = i * .449 + L; const r1 = 150 + 30 * Math.sin(L * 5 + i), r2 = r1 + 36; line(c, 960 + Math.cos(a) * r1, 200 + Math.sin(a) * r1 * .6, 960 + Math.cos(a) * r2, 200 + Math.sin(a) * r2 * .6, i % 2 ? C.orange : C.teal, 5); }
@@ -86,7 +142,7 @@ DRAW[3] = (c, L, S, sc) => {
     tagPill(c, 'مبروك!', 960, 200, { s: 52, bg: C.orange, col: '#fff', a: mub, h: 92, w: 260 });
   }
   // I-Beam title
-  const ibA = at(11, .4) * off(15, .35);
+  const ibA = smooth(seg(L, q(11) + 4.7, q(11) + 5.2)) * off(14, .35);
   if (ibA > 0.02) {
     c.save(); c.globalAlpha = ibA;
     txt(c, 'I-Beam', 960, 196, 104, C.ink, { w: 800, dir: 'ltr' });
@@ -131,7 +187,7 @@ DRAW[3] = (c, L, S, sc) => {
       c.stroke();
     }
     c.restore();
-    tagPill(c, 'أوه... الجدار ينبعج!', 960, 236, { s: 38, bg: C.red, col: '#fff', a: bkA, h: 70, w: 420 });
+    tagPill(c, 'الجدار ينبعج!', 960, 236, { s: 38, bg: C.red, col: '#fff', a: bkA, h: 70, w: 420 });
   }
   // truck
   let tx = 960;

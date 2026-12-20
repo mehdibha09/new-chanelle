@@ -52,6 +52,14 @@ test-results/
 !episodes/EP001-paper-bridge/07_voiceover/*.mp3
 *.aac
 
+# EP001 QA scratch and render intermediates
+episodes/EP001-bridge-from-scratch/_qa/chromium-profile/
+episodes/EP001-bridge-from-scratch/_qa/shots/
+episodes/EP001-bridge-from-scratch/_qa/crops/
+episodes/EP001-bridge-from-scratch/_qa/_prev.html
+episodes/EP001-bridge-from-scratch/export/*.jpg
+episodes/EP001-bridge-from-scratch/export/*.log
+
 # Large local assets
 assets/downloads/
 assets/models/local/

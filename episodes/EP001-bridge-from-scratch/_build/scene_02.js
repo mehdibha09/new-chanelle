@@ -2,8 +2,6 @@
 DRAW[1] = (c, L, S, sc) => {
   const { q, at, off, win } = cues(sc, L);
   const e1 = eOut(seg(L, q(0), q(0) + 0.5));
-  // chip
-  tagPill(c, 'Builder Studio · EP. 001', 960, 170, { bg: '#FFFFFF', col: C.ink, bd: rgba(C.ink, .14), s: 26, a: e1 });
   // main title: مهدي -> من الصفر
   const t0 = e1 * off(2, 0.25);
   const t2 = eOut(seg(L, q(2), q(2) + 0.45));

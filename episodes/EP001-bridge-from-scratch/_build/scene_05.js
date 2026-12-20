@@ -1,9 +1,14 @@
 DRAW[4] = (c, L, S, sc) => {
   const { q, at, off, win } = cues(sc, L);
   const bx0 = 96, bx1 = 1010, bTop = 360, bBot = 728, tf = 44;
-  // ---------- left: beam close-up ----------
+  // ---------- left: 3/4 view of the plate girder ----------
   const leftA = 1 - at(15, .9); // (no beat 15; stays 1)
   const wv = at(0, .5) * (1 - at(6, .8));
+  // axonometric depth so the beam reads as a deep plate, not a flat strip
+  const ddx = 58, ddy = -38;
+  poly(c, [[bx0, bTop], [bx0 + ddx, bTop + ddy], [bx1 + ddx, bTop + ddy], [bx1, bTop]], '#4A5360', C.ink, 4);
+  poly(c, [[bx1, bTop], [bx1 + ddx, bTop + ddy], [bx1 + ddx, bBot + ddy], [bx1, bBot]], '#303842', C.ink, 4);
+  line(c, bx0 + 12, bTop + ddy + 9, bx1 + ddx - 12, bTop + ddy + 9, 'rgba(255,255,255,.18)', 3);
   ribbon(c, bx0, bx1, () => bTop, () => bBot, '#AEB6BF', C.ink, 4.5);
   ribbon(c, bx0, bx1, () => bTop, () => bTop + tf, '#5B6470', C.ink, 4);
   ribbon(c, bx0, bx1, () => bBot - tf, () => bBot, '#5B6470', C.ink, 4);
@@ -24,7 +29,7 @@ DRAW[4] = (c, L, S, sc) => {
       arrow(c, xx + 22, bTop + tf + 20 + 26 * (1 - fl), xx + 22, bBot - tf - 20, C.red, 5, 16);
     }
     c.restore();
-    tagPill(c, 'قوى القص', 905, 248, { s: 28, bg: C.orange, col: '#fff', a: shA });
+    tagPill(c, 'قوى القص', 1480, 250, { s: 28, bg: C.orange, col: '#fff', a: shA });
   }
   // web buckling wave (beat 2, calms as stiffeners arrive)
   const bk = at(2, .45) * (1 - at(6, 1.1));
@@ -40,10 +45,53 @@ DRAW[4] = (c, L, S, sc) => {
     }
     c.restore();
     c.save(); c.globalAlpha = bk; curveQ(c, 690, 548, 640, 520, 610, 440, C.red, 4, [9, 8]); c.restore();
-    tagPill(c, 'انبعاج!', 780, 166, { s: 40, bg: C.red, col: '#fff', a: bk, h: 72, w: 190 });
+    c.save(); c.globalAlpha = bk; line(c, 700, 760, 690, 690, C.red, 3.5, [9, 8]); arrow(c, 700, 768, 690, 700, C.red, 4, 12); c.restore();
+    tagPill(c, 'انبعاج!', 700, 790, { s: 40, bg: C.red, col: '#fff', a: bk, h: 72, w: 190 });
   }
   // truck small on top (left panel)
   truck(c, 315, bTop, 0.5, { spin: L * 0.4 });
+
+  // ---------- top view: the thin web bows sideways (beats 0–3) ----------
+  const tvA = at(0, .45) * (1 - at(3, .45));
+  if (tvA > .02) {
+    c.save(); c.globalAlpha = tvA;
+    card(c, 740, 16, 610, 300, { r: 28, fill: 'rgba(255,255,255,.95)' });
+    txt(c, 'منظر من فوق', 1316, 56, 23, C.ink, { align: 'right', w: 800 });
+    txt(c, 'الغطاء العلوي شفاف', 1316, 82, 18, C.muted, { align: 'right', w: 700 });
+    // deck outline (transparent top flange)
+    fillRR(c, 770, 108, 536, 150, 12, 'rgba(198,194,183,.22)', null);
+    c.save(); c.strokeStyle = 'rgba(32,36,42,.35)'; c.lineWidth = 3; c.setLineDash([12, 9]);
+    rr(c, 770, 108, 536, 150, 12); c.stroke(); c.restore();
+    // supports
+    fillRR(c, 762, 118, 22, 130, 5, '#20242A');
+    fillRR(c, 1292, 118, 22, 130, 5, '#20242A');
+    // straight ghost + bowed web
+    const wx0 = 788, wx1 = 1288, wy = 183;
+    line(c, wx0, wy, wx1, wy, 'rgba(32,36,42,.25)', 3, [10, 8]);
+    const bow = 52 * eIO(seg(L, q(2), q(2) + .9)) * (0.85 + 0.15 * Math.sin(L * 5));
+    const webPath = () => {
+      c.beginPath();
+      for (let i = 0; i <= 30; i++) {
+        const u = i / 30, x = lerp(wx0, wx1, u), y = wy + bow * Math.sin(Math.PI * u);
+        i ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
+    };
+    webPath(); c.strokeStyle = C.ink; c.lineWidth = 15; c.lineCap = 'round'; c.stroke();
+    webPath(); c.strokeStyle = '#AEB6BF'; c.lineWidth = 8; c.lineCap = 'round'; c.stroke();
+    // truck marker on the deck
+    fillRR(c, 820, 130, 74, 28, 7, C.orange, C.ink, 3.5);
+    fillRR(c, 826, 122, 28, 14, 4, '#FFF3C4', C.ink, 2.5);
+    c.fillStyle = C.ink; c.beginPath(); c.arc(838, 160, 6, 0, 7); c.arc(876, 160, 6, 0, 7); c.fill();
+    // labels
+    const bowA = at(2, .45);
+    if (bowA > .02) {
+      arrow(c, 1038, wy + bow + 34, 1038, wy + bow + 2, C.orange, 5, 14);
+      tagPill(c, 'الجدار يخرج عن مستواه', 1038, 288, { s: 24, bg: C.red, col: '#fff', a: bowA, h: 48 });
+    } else {
+      tagPill(c, 'الجدار بين الجناحين', 1038, 288, { s: 24, bg: '#FFFFFF', col: C.ink, bd: rgba(C.ink, .18), h: 48 });
+    }
+    c.restore();
+  }
 
   // ---------- right panel: soda can (beats 3–8) ----------
   const canA = at(3, .45) * off(9, .5);
@@ -108,7 +156,7 @@ DRAW[4] = (c, L, S, sc) => {
     c.save(); c.globalAlpha = stLbl; line(c, 872, 270, 892, 420, C.teal, 3); c.fillStyle = C.teal; c.beginPath(); c.arc(892, 420, 7, 0, 7); c.fill(); c.restore();
   }
   const okL = win(8, 9, .3);
-  if (okL > .02) { badge(c, 660, 196, 34, true, okL); tagPill(c, 'جدار مستقر', 790, 196, { s: 30, bg: C.teal, col: '#fff', a: okL }); }
+  if (okL > .02) { badge(c, 430, 158, 34, true, okL); tagPill(c, 'جدار مستقر', 560, 158, { s: 30, bg: C.teal, col: '#fff', a: okL }); }
 
   // ---------- right panel: front cross-section of the road (beats 10–13) ----------
   const fa = at(10, .55);
@@ -155,10 +203,13 @@ DRAW[4] = (c, L, S, sc) => {
     if (mA > .02) {
       const wx = cx + dx + 80 * s;
       c.save(); c.globalAlpha = mA * fa;
-      c.fillStyle = 'rgba(239,68,68,.12)'; c.fillRect(wx - 28, SY + 34, 56, 118);
-      c.strokeStyle = C.red; c.lineWidth = 4; c.setLineDash([10, 8]); c.strokeRect(wx - 28, SY + 34, 56, 118); c.setLineDash([]);
+      c.fillStyle = 'rgba(239,68,68,.10)'; c.fillRect(wx - 28, SY + 34, 56, 118);
+      c.strokeStyle = 'rgba(239,68,68,.55)'; c.lineWidth = 3; c.setLineDash([10, 8]); c.strokeRect(wx - 28, SY + 34, 56, 118); c.setLineDash([]);
       c.restore();
-      tagPill(c, '؟', wx, SY + 96, { s: 56, bg: C.red, col: '#fff', a: mA * fa, h: 76, w: 76, r: 22 });
+      c.save(); c.globalAlpha = mA * fa;
+      fillRR(c, wx - 46, SY + 50, 92, 92, 24, C.red, C.ink, 4);
+      txt(c, '؟', wx, SY + 96, 62, '#fff', { w: 900, dir: 'rtl' });
+      c.restore();
       tagPill(c, 'ماكو شي تحتها!', cx, 206, { s: 34, bg: C.red, col: '#fff', a: mA * fa, h: 62, w: 320 });
     }
     c.restore();

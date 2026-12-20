@@ -3,6 +3,7 @@ import {
   Captions,
   Film,
   Minus,
+  Music,
   Plus,
   SkipBack,
   SkipForward,
@@ -12,6 +13,23 @@ import {
   Rows3,
 } from "lucide-react";
 import { clock, type Timeline as Track } from "./film";
+import {
+  moveClip,
+  trimClipLeft,
+  trimClipRight,
+  type AudioClip,
+} from "./audioModel";
+
+type DragMode = "move" | "left" | "right";
+type AudioDrag = {
+  id: string;
+  mode: DragMode;
+  pointerId: number;
+  startX: number;
+  width: number;
+  origin: AudioClip;
+  preview: AudioClip;
+};
 
 const Frames = memo(function Frames({
   ready,
@@ -65,6 +83,10 @@ export default function Timeline({
   seek,
   toggle,
   ready,
+  clips,
+  selectedClip,
+  onSelectClip,
+  onUpdateClip,
 }: {
   track: Track;
   time: number;
@@ -72,9 +94,85 @@ export default function Timeline({
   seek: (n: number) => void;
   toggle: () => void;
   ready: boolean;
+  clips: AudioClip[];
+  selectedClip: string;
+  onSelectClip: (id: string) => void;
+  onUpdateClip: (id: string, patch: Partial<AudioClip>) => void;
 }) {
   const [zoom, setZoom] = useState(1),
-    area = useRef<HTMLDivElement>(null);
+    area = useRef<HTMLDivElement>(null),
+    dragRef = useRef<AudioDrag | null>(null),
+    [dragClip, setDragClip] = useState<AudioClip | null>(null);
+
+  function beginDrag(
+    e: React.PointerEvent<HTMLElement>,
+    clip: AudioClip,
+    mode: DragMode,
+  ) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const block = (e.currentTarget as HTMLElement).closest(
+      ".audioBlock",
+    ) as HTMLElement | null;
+    const strip = block?.parentElement;
+    if (!block || !strip) return;
+    const rect = strip.getBoundingClientRect();
+    block.setPointerCapture(e.pointerId);
+    dragRef.current = {
+      id: clip.id,
+      mode,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      width: Math.max(1, rect.width),
+      origin: clip,
+      preview: clip,
+    };
+    setDragClip(clip);
+    onSelectClip(clip.id);
+  }
+
+  function moveDrag(e: React.PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    e.stopPropagation();
+    const dx = ((e.clientX - drag.startX) / drag.width) * track.total;
+    let next: AudioClip;
+    if (drag.mode === "move")
+      next = moveClip(drag.origin, drag.origin.start + dx, track.total);
+    else if (drag.mode === "left")
+      next = trimClipLeft(drag.origin, dx, track.total);
+    else next = trimClipRight(drag.origin, dx, track.total);
+    drag.preview = next;
+    setDragClip(next);
+  }
+
+  function endDrag(e: React.PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    e.stopPropagation();
+    dragRef.current = null;
+    setDragClip(null);
+    const next = drag.preview;
+    if (
+      next.start !== drag.origin.start ||
+      next.sourceStart !== drag.origin.sourceStart ||
+      next.duration !== drag.origin.duration
+    ) {
+      onUpdateClip(drag.id, {
+        start: next.start,
+        sourceStart: next.sourceStart,
+        duration: next.duration,
+      });
+    }
+  }
+
+  function cancelDrag(e: React.PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+    setDragClip(null);
+  }
   const step =
     track.total / zoom > 840
       ? 120
@@ -169,6 +267,10 @@ export default function Timeline({
             <Captions />
             Captions
           </span>
+          <span>
+            <Music />
+            Audio
+          </span>
         </div>
         <div ref={area} className="scroll">
           <div
@@ -217,6 +319,53 @@ export default function Timeline({
                     {c.text}
                   </span>
                 ))}
+            </div>
+            <div className="audioTrack">
+              {!clips.length && (
+                <span className="audioTrackHint">
+                  Add sound to place music, SFX or voiceover here
+                </span>
+              )}
+              {clips.map((clip) => {
+                const shown =
+                  dragClip && dragClip.id === clip.id ? dragClip : clip;
+                return (
+                  <div
+                    key={clip.id}
+                    className={
+                      "audioBlock " +
+                      shown.kind +
+                      (selectedClip === clip.id ? " selected" : "") +
+                      (dragClip?.id === clip.id ? " dragging" : "")
+                    }
+                    style={{
+                      left: `${(shown.start / track.total) * 100}%`,
+                      width: `${Math.max(0.4, (shown.duration / track.total) * 100)}%`,
+                    }}
+                    title={`${clip.name || "Audio"} · ${clock(shown.start)} – ${clock(shown.start + shown.duration)} · drag to move, edges to trim`}
+                    onPointerDown={(e) => beginDrag(e, clip, "move")}
+                    onPointerMove={moveDrag}
+                    onPointerUp={endDrag}
+                    onPointerCancel={cancelDrag}
+                  >
+                    <span className="audioName">
+                      {shown.name || "Audio"}
+                    </span>
+                    <button
+                      type="button"
+                      className="trimHandle leftHandle"
+                      aria-label={`Trim start of ${clip.name || "audio"}`}
+                      onPointerDown={(e) => beginDrag(e, clip, "left")}
+                    />
+                    <button
+                      type="button"
+                      className="trimHandle rightHandle"
+                      aria-label={`Trim end of ${clip.name || "audio"}`}
+                      onPointerDown={(e) => beginDrag(e, clip, "right")}
+                    />
+                  </div>
+                );
+              })}
             </div>
             <div
               className="needle"

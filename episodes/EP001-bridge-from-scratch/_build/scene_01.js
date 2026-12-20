@@ -1,6 +1,7 @@
 /* Scene 1 — التحدي / عندك مشكلة */
 DRAW[0] = (c, L, S, sc) => {
   const { q, at, off, win } = cues(sc, L);
+  const brkAt = q('break');
   const rim = 566, xL = 700, xR = 1180, mid = (xL + xR) / 2;
   const ease = (a, b) => eIO(clamp((L - a) / (b - a)));
   valley(c, xL, xR, { rim });
@@ -18,19 +19,21 @@ DRAW[0] = (c, L, S, sc) => {
   // ---- bridge state ----
   const steel = at(6, 0.45);
   const wood = at(4, 0.5) * (1 - at(6, 0.3));
-  const th = lerp(lerp(16, 30, at(9, 0.6)), 46, at(11, 0.6));
+  const th3 = eIO(seg(L, q(11) + 1.84, q(11) + 2.44));
+  const th = lerp(lerp(lerp(16, 30, at(9, 0.6)), 38, at(11, 0.6)), 46, th3);
   let sag = 0;
   if (L >= q(8)) {
     sag = 46 * eIO(seg(L, q(8), q(8) + 1.7));
     sag = lerp(sag, 26, eIO(seg(L, q(9), q(9) + 0.8)));
-    sag = lerp(sag, 13, eIO(seg(L, q(11), q(11) + 0.8)));
+    sag = lerp(sag, 17, eIO(seg(L, q(11), q(11) + 0.8)));
+    sag = lerp(sag, 13, th3);
     sag = lerp(sag, 34, eIO(seg(L, q(12), q(12) + 1.6)));
     sag = lerp(sag, 42, eIO(seg(L, q(13), q(13) + 1.0)));
   }
   const yc = x => { const u = clamp((x - xL) / (xR - xL), 0, 1); return rim + sag * 4 * u * (1 - u); };
 
   // ---- wood plank (beat 4–5) ----
-  const brk = eIO(seg(L, q(5) + 0.8, q(5) + 1.3));
+  const brk = eIO(seg(L, brkAt, brkAt + 0.5));
   if (wood > 0.01) {
     c.save(); c.globalAlpha = wood;
     const drawHalf = (px, dir, len) => {
@@ -52,7 +55,7 @@ DRAW[0] = (c, L, S, sc) => {
     c.restore();
   }
   // break pill
-  const brkL = win(5, 6, 0.25) * eOut(seg(L, q(5) + 0.75, q(5) + 1.05));
+  const brkL = win('break', 6, 0.25) * eOut(seg(L, brkAt + 0.05, brkAt + 0.35));
   if (brkL > 0.01) tagPill(c, 'انكسر الخشب!', 960, 328, { bg: C.red, s: 34, a: brkL });
 
   // ---- steel plate (beat 6+) ----
@@ -110,7 +113,7 @@ DRAW[0] = (c, L, S, sc) => {
   else if (L < q(4)) { const p = eIO(seg(L, q(3) + 0.05, q(3) + 0.55)); tX = lerp(670, 590, p); rot = 0.24 * (1 - p); tY = rim + 12 * (1 - p) * (1 - p); }
   else if (L < q(5)) tX = 590;
   else if (L < q(6)) {
-    const p = eIO(seg(L, q(5), q(5) + 0.9)); tX = lerp(590, 772, p);
+    const p = eIO(seg(L, q(5), Math.max(q(5) + 0.05, brkAt))); tX = lerp(590, 772, p);
     const dip = eIO(seg(L, q(5), q(5) + 0.8));
     if (brk <= 0) { tY = rim + 8 * dip * 4 * ((tX - xL) / (xR - xL)) * (1 - (tX - xL) / (xR - xL)); rot = 0.05 * dip; }
     else { tY = rim + (tX - xL) * Math.tan(0.55 * brk) + 4; rot = 0.55 * brk; }

@@ -62,35 +62,54 @@ DRAW[5] = (c, L, S, sc) => {
   const tX = tx, tS = 0.74;
   const tyy = DTop + defl(tX) + (tX > xL && tX < xR ? 0 : 0);
   truck(c, tX, tyy, tS, { spin: (tX - 330) * 0.045 });
-  // ---------- top-view inset ----------
-  const insA = at(3, .4) * off(8, .35);
+  // ---------- top-view inset: four parallel girders ----------
+  const insA = at(0, .45) * off(8, .35);
   if (insA > .02) {
-    card(c, 76, 120, 486, 200, { r: 22, fill: 'rgba(255,255,255,.9)' });
+    card(c, 76, 112, 540, 276, { r: 24, fill: 'rgba(255,255,255,.94)' });
     c.save(); c.globalAlpha = insA;
-    txt(c, 'منظر من فوق', 538, 148, 22, C.muted, { align: 'right', w: 800 });
+    txt(c, 'منظر من فوق', 588, 146, 23, C.ink, { align: 'right', w: 800 });
+    txt(c, slabA > .02 ? 'بلاطة خرسانية فوق ٤ عوارض' : '٤ عوارض متوازية', 588, 176, 20, C.muted, { align: 'right', w: 700 });
+    const gy = [214, 254, 294, 334];
     for (let j = 0; j < 4; j++) {
-      const yy = 272 - j * 32, hi = j === 0 ? at(4, .5) : 0;
-      line(c, 116, yy, 532, yy, hi > .02 ? mixHex('#20242A', C.orange, hi) : '#20242A', hi > .02 ? 9 : 6);
-      if (!j) { c.save(); c.globalAlpha = insA * (1 - at(4, .5) * .6); txt(c, 'الأكثر تحميلاً', 532, 294, 19, C.orange, { align: 'right', w: 800 }); c.restore(); }
+      const yy = gy[j], hi = j === 0 ? at(4, .5) : 0;
+      line(c, 142, yy, 566, yy, hi > .02 ? mixHex('#20242A', C.orange, hi) : '#20242A', hi > .02 ? 10 : 7);
+      line(c, 142, yy - 10, 142, yy + 10, '#5B6470', 4);
+      line(c, 566, yy - 10, 566, yy + 10, '#5B6470', 4);
+      txt(c, ['١', '٢', '٣', '٤'][j], 120, yy + 1, 20, j === 0 ? C.orange : C.muted, { align: 'right', w: 800 });
     }
     // cross braces
     const brA = at(6, .7);
     if (brA > .02) {
       c.save(); c.globalAlpha = brA; c.strokeStyle = C.teal; c.lineWidth = 4; c.lineCap = 'round';
-      for (const bx of [170, 330, 460]) for (let j = 0; j < 3; j++) { const y0 = 272 - j * 32, y1 = y0 - 32; c.beginPath(); c.moveTo(bx - 26, y1); c.lineTo(bx + 26, y0); c.moveTo(bx - 26, y0); c.lineTo(bx + 26, y1); c.stroke(); }
+      for (const bx of [196, 334, 470]) for (let j = 0; j < 3; j++) { const y0 = gy[j], y1 = gy[j + 1]; c.beginPath(); c.moveTo(bx - 26, y1); c.lineTo(bx + 26, y0); c.moveTo(bx - 26, y0); c.lineTo(bx + 26, y1); c.stroke(); }
       c.restore();
     }
-    // truck marker
+    if (slabA > .02) {
+      c.save(); c.globalAlpha = slabA * .9;
+      fillRR(c, 132, 198, 444, 154, 10, 'rgba(198,194,183,.62)', C.ink, 3.5);
+      fillRR(c, 132, 198, 444, 16, 4, '#A9A496', C.ink, 2.5);
+      fillRR(c, 132, 336, 444, 16, 4, '#A9A496', C.ink, 2.5);
+      c.save(); c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 4; c.setLineDash([18, 14]); line(c, 150, 275, 558, 275, 'rgba(255,255,255,.92)', 4, [18, 14]); c.restore();
+      c.restore();
+    }
+    // truck marker (on the slab once it exists)
     const ma = at(4, .5);
     if (ma > .02) {
-      const mx = 170 + clamp((tX - 330) / 800, 0, 1) * 130;
-      fillRR(c, mx - 30, 259, 60, 20, 6, C.orange, C.ink, 3.5);
-      c.fillStyle = C.ink; c.beginPath(); c.arc(mx - 16, 281, 5, 0, 7); c.arc(mx + 16, 281, 5, 0, 7); c.fill();
+      const mx = 180 + clamp((tX - 330) / 800, 0, 1) * 260;
+      const my = slabA > .02 ? 275 : gy[0];
+      if (slabA > .02) {
+        c.save(); c.globalAlpha = insA * slabA * .85;
+        for (const dx of [-18, 18]) arrow(c, mx + dx, my + 12, mx + dx, my + 46, C.orange, 4, 11);
+        c.restore();
+      }
+      fillRR(c, mx - 30, my - 25, 60, 20, 6, C.orange, C.ink, 3.5);
+      c.fillStyle = C.ink; c.beginPath(); c.arc(mx - 16, my - 3, 5, 0, 7); c.arc(mx + 16, my - 3, 5, 0, 7); c.fill();
     }
+    if (at(4, .5) < .6) txt(c, 'الأكثر تحميلاً', 566, 370, 18, C.orange, { align: 'right', w: 800 });
     c.restore();
   }
   // ---------- sky labels ----------
-  tagPill(c, '٤ عوارض متوازية', 940, 430, { s: 32, bg: C.ink, col: '#fff', a: win(3, 4, .35), h: 64, w: 320 });
+  tagPill(c, '٤ عوارض متوازية', 940, 430, { s: 32, bg: C.ink, col: '#fff', a: win(2, 4, .35), h: 64, w: 320 });
   tagPill(c, 'العارضة الأقرب للشاحنة تتحمّل أكثر', 900, 430, { s: 27, bg: C.orange, col: '#fff', a: win(4, 6, .4), h: 58, w: 500 });
   // torsion icon
   if (win(5, 7, .35) > .02) {
@@ -111,9 +130,9 @@ DRAW[5] = (c, L, S, sc) => {
     arrow(c, 800 + slip, yA, 880 + slip, yA, C.red, 6, 18); arrow(c, 880, yA + 16, 800, yA + 16, C.teal, 6, 18);
     arrow(c, 1040 + slip, yA, 1120 + slip, yA, C.red, 6, 18); arrow(c, 1120, yA + 16, 1040, yA + 16, C.teal, 6, 18);
     c.restore();
-    tagPill(c, 'انزلاق بين الخرسانة والفولاذ!', 1000, 380, { s: 32, bg: C.red, col: '#fff', a: slA, h: 64, w: 500 });
+    tagPill(c, 'انزلاق بين الخرسانة والفولاذ!', 1350, 380, { s: 32, bg: C.red, col: '#fff', a: slA, h: 64, w: 500 });
   }
-  tagPill(c, 'مسامير القص تنقل القص بينهما', 1020, 380, { s: 29, bg: C.teal, col: '#fff', a: win(16, 18, .35), h: 60, w: 480 });
+    tagPill(c, 'مسامير القص تنقل القص بينهما', 1350, 380, { s: 29, bg: C.teal, col: '#fff', a: win(16, 18, .35), h: 60, w: 480 });
   // ---------- top-left info cards ----------
   const hx = 92, hy = 126;
   const wa = win(8, 10, .35);
@@ -139,6 +158,49 @@ DRAW[5] = (c, L, S, sc) => {
     txt(c, 'الخرسانة تتحمّل الضغط', cx0, hy + 196, 26, C.ink, { w: 800 });
     c.restore();
   }
+  // ---------- composite interface inset (beats 15–18) ----------
+  const compA = at(15, .45) * (1 - at(18, .55));
+  if (compA > .02) {
+    c.save(); c.globalAlpha = compA;
+    card(c, 76, 96, 800, 450, { r: 28, fill: 'rgba(255,255,255,.96)' });
+    txt(c, 'مقطع مركّب', 842, 140, 30, C.ink, { align: 'right', w: 800 });
+    txt(c, 'الخرسانة فوق · الفولاذ تحت', 842, 176, 21, C.muted, { align: 'right', w: 700 });
+    const insSlip = 34 * (at(15, .5) - at(16, .5));
+    // concrete slab
+    c.save(); c.translate(insSlip, 0);
+    fillRR(c, 126, 208, 700, 98, 10, C.concrete, C.ink, 5);
+    c.fillStyle = 'rgba(32,36,42,.22)';
+    for (let i = 0; i < 18; i++) { c.beginPath(); c.arc(154 + (i * 83) % 640, 226 + (i * 47) % 62, 3.2, 0, 7); c.fill(); }
+    c.restore();
+    // steel girder top flange + web
+    fillRR(c, 164, 320, 624, 36, 6, '#5B6470', C.ink, 5);
+    fillRR(c, 448, 356, 56, 68, 4, '#AEB6BF', C.ink, 4.5);
+    fillRR(c, 164, 424, 624, 28, 6, '#5B6470', C.ink, 5);
+    // shear studs
+    const stA = at(16, .55);
+    if (stA > .02) {
+      c.save(); c.globalAlpha = stA;
+      for (let i = 0; i < 8; i++) {
+        const x = 194 + i * 82;
+        line(c, x, 320, x, 290, C.ink, 13); line(c, x, 320, x, 290, '#C6CCD4', 6.5);
+        c.fillStyle = C.ink; c.beginPath(); c.arc(x, 286, 10, 0, 7); c.fill();
+      }
+      c.restore();
+    }
+    // slip arrows at the interface
+    const slipA = at(15, .5) * (1 - at(16, .55));
+    if (slipA > .02 && stA < .05) {
+      c.save(); c.globalAlpha = slipA;
+      arrow(c, 290 + insSlip, 310, 400 + insSlip, 310, C.red, 7, 18);
+      arrow(c, 690 + insSlip, 315, 580 + insSlip, 315, C.teal, 7, 18);
+      c.restore();
+      tagPill(c, 'انزلاق بين المادتين', 476, 498, { s: 26, bg: C.red, col: '#fff', a: slipA, h: 48, w: 330 });
+    } else if (stA > .02) {
+      tagPill(c, 'المسامير تمنع الانزلاق', 476, 498, { s: 26, bg: C.teal, col: '#fff', a: stA, h: 48, w: 330 });
+    }
+    c.restore();
+  }
+
   // ---------- stress arrows (beats 12–14) ----------
   const stA = win(12, 15, .35);
   if (stA > .02) {

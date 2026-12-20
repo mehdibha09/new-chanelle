@@ -86,18 +86,39 @@ function truck(c, x, y, s = 1, o = {}){
   c.restore();
 }
 function drawTruckWings(c, w, prop){
-  const e = eOut(w);
+  const e = eOut(w), span = 128 * e;
   c.save();
-  c.fillStyle = '#F7F4EC'; c.strokeStyle = C.ink; c.lineWidth = 4; c.lineJoin = 'round';
-  c.beginPath(); c.moveTo(-108, -84); c.lineTo(-108 - 120 * e, -84 - 26 * e); c.lineTo(-100, -64); c.lineTo(18, -64); c.lineTo(116 * e - 0 + 12, -84 - 26 * e); c.lineTo(18, -84); c.closePath();
-  c.fill(); c.stroke();
-  c.fillStyle = C.orange; c.fillRect(-96, -84, 100, 8);
-  for (const px of [-64, 58]){
-    c.save(); c.translate(px, -58); c.fillStyle = '#3A4350'; rr(c, -10, -5, 20, 16, 4); c.fill();
-    c.translate(0, 12); c.rotate(prop); c.fillStyle = 'rgba(32,36,42,.22)';
-    c.beginPath(); c.ellipse(0, 0, 44 * e, 7, 0, 0, 7); c.fill();
-    c.fillStyle = C.ink; c.fillRect(-42 * e, -3.5, 84 * e, 7);
-    c.fillStyle = C.orange; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); c.restore();
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  /* tail fin + stabilizer */
+  c.fillStyle = '#B7C2CC'; c.strokeStyle = C.ink; c.lineWidth = 4;
+  poly(c, [[-104, -112], [-92, -154 * e - 112 * (1 - e)], [-70, -112]], '#B7C2CC', C.ink, 4);
+  fillRR(c, -124, -118, 58, 9, 4, '#B7C2CC', C.ink, 3);
+  /* one clean high wing */
+  c.beginPath();
+  c.moveTo(-span, -114);
+  c.quadraticCurveTo(-span * .55, -130, 0, -128);
+  c.quadraticCurveTo(span * .55, -130, span, -114);
+  c.quadraticCurveTo(span * .72, -102, 0, -104);
+  c.quadraticCurveTo(-span * .72, -102, -span, -114);
+  c.closePath();
+  c.fillStyle = '#C7D0D7'; c.fill(); c.strokeStyle = C.ink; c.lineWidth = 5; c.stroke();
+  /* orange leading-edge stripe */
+  c.save(); c.globalAlpha = .9;
+  c.beginPath(); c.moveTo(-span * .92, -116); c.quadraticCurveTo(0, -134, span * .92, -116);
+  c.strokeStyle = C.orange; c.lineWidth = 7; c.stroke(); c.restore();
+  for (const tx of [-span, span]) { c.fillStyle = C.orange; c.beginPath(); c.arc(tx, -114, 8, 0, 7); c.fill(); c.strokeStyle = C.ink; c.lineWidth = 3; c.stroke(); }
+  /* engine nacelles and props */
+  for (const px of [-span * .5, span * .5]) {
+    c.save(); c.translate(px, -118);
+    fillRR(c, -16, -14, 32, 30, 9, '#3A4350', C.ink, 4);
+    fillRR(c, -11, -9, 22, 10, 4, '#C9D1DA', null, 0);
+    c.translate(0, 22); c.rotate(prop);
+    c.fillStyle = 'rgba(32,36,42,.16)';
+    c.beginPath(); c.ellipse(0, 0, 36 * e, 8, 0, 0, 7); c.fill();
+    c.strokeStyle = C.ink; c.lineWidth = 5; c.lineCap = 'round';
+    for (let k = 0; k < 2; k++) { const aa = k * Math.PI / 2; c.beginPath(); c.moveTo(Math.cos(aa) * 22, Math.sin(aa) * 22); c.lineTo(-Math.cos(aa) * 22, -Math.sin(aa) * 22); c.stroke(); }
+    c.fillStyle = C.orange; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill();
+    c.restore();
   }
   c.restore();
 }

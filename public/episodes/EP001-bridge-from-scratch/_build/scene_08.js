@@ -56,7 +56,7 @@ DRAW[7] = (c, L, S, sc) => {
     const OX = 480, OY = 626, X2 = 1260, TOP = 300, BASE = 626;
     const X = v => OX + (v - 1) * (X2 - OX), Y = val => OY - (val / 16) * (OY - TOP);
     c.save(); c.globalAlpha = ga;
-    card(c, 400, 210, 1010, 520, { r: 30, fill: 'rgba(255,255,255,.88)' });
+    card(c, 340, 210, 1070, 520, { r: 30, fill: 'rgba(255,255,255,.88)' });
     // axes
     arrow(c, OX, OY, 1390, OY, rgba(C.ink, .65), 3.5, 16);
     arrow(c, OX, OY, OX, 262, rgba(C.ink, .65), 3.5, 16);
@@ -97,7 +97,7 @@ DRAW[7] = (c, L, S, sc) => {
   }
 
   /* ================= Phase C: feedback loop (beats 7–11) ================= */
-  const la = at(7, .4) * (1 - at(11, .4));
+  const la = at(7, .4) * (1 - smooth(seg(L, q(14) - .4, q(14) - .05)));
   if (la > .01) {
     c.save(); c.globalAlpha = la;
     const cx = 520, cy = 404, rx = 246, ry = 172;
@@ -164,7 +164,7 @@ DRAW[7] = (c, L, S, sc) => {
   }
 
   /* ================= Phase D: cut the web steel (beats 11–12) ================= */
-  const da = at(11, .45);
+  const da = at(14, .45);
   if (da > .01) {
     c.save(); c.globalAlpha = da;
     const x0 = 372, x1 = 1548, yT = 336, dep = 196;
@@ -173,7 +173,7 @@ DRAW[7] = (c, L, S, sc) => {
     // cutouts in web
     const cuts = 6, cw = 128, chh = 70;
     for (let i = 0; i < cuts; i++) {
-      const p = eOut(clamp((L - q(12) - .2 - i * 0.12) / 0.32));
+      const p = eOut(clamp((L - q(14) - .2 - i * 0.12) / 0.32));
       if (p <= 0) continue;
       const gx = lerp(500, 1420, i / (cuts - 1)), gy = yT + dep / 2;
       const w = cw * p, h = chh * p;
@@ -190,8 +190,8 @@ DRAW[7] = (c, L, S, sc) => {
       c.restore();
     }
     // titles
-    tagPill(c, 'شي مختلف...', 960, 196, { s: 40, bg: C.ink, col: '#fff', a: at(11, .35) * (1 - at(12, .3)), h: 78, w: 330 });
-    const q12 = at(12, .35);
+    tagPill(c, 'شي مختلف...', 960, 196, { s: 40, bg: C.ink, col: '#fff', a: at(14, .35) * (1 - at(15, .3)), h: 78, w: 330 });
+    const q12 = smooth(seg(L, q(14) + .4, q(14) + .9));
     if (q12 > .01) {
       c.save(); c.globalAlpha = q12;
       tagPill(c, 'ليش ما نحذف جزءاً كبيراً من الفولاذ؟', 960, 186, { s: 38, bg: C.orange, col: '#fff', h: 82, w: 760 });

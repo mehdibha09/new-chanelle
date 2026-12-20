@@ -607,8 +607,6 @@ DRAW[0] = (c, L, S, sc) => {
 DRAW[1] = (c, L, S, sc) => {
   const { q, at, off, win } = cues(sc, L);
   const e1 = eOut(seg(L, q(0), q(0) + 0.5));
-  // chip
-  tagPill(c, 'Builder Studio · EP. 001', 960, 170, { bg: '#FFFFFF', col: C.ink, bd: rgba(C.ink, .14), s: 26, a: e1 });
   // main title: مهدي -> من الصفر
   const t0 = e1 * off(2, 0.25);
   const t2 = eOut(seg(L, q(2), q(2) + 0.45));
@@ -1997,7 +1995,6 @@ DRAW[18]=(c,L,S,sc)=>{
     const end=at(14);
     txt(c,L<q(10)?'شكراً للمشاهدة':L<q(12)?'الركيزة':L<q(15)?'مهدي':'من الصفر',960,300,124,C.ink,{w:900});
     fillRR(c,748,422,424,12,6,C.orange);
-    txt(c,'Builder Studio',960,190,35,C.dark,{dir:'ltr'});
     sheet(c,960,566,350,178,-.08*end,{});
   }
 };

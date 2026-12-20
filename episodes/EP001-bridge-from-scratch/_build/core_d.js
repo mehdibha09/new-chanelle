@@ -73,7 +73,12 @@ function tagPill(c, text, x, y, o = {}) {
 }
 /* returns per-scene helpers bound to beat list + L */
 function cues(sc, L) {
-  const q = k => sc.beats[Math.max(0, Math.min(sc.beats.length - 1, k))].start - sc.start;
+  const has = k => sc.cues && Object.prototype.hasOwnProperty.call(sc.cues, String(k));
+  const q = k => {
+    if (has(k)) return sc.cues[String(k)] - sc.start;
+    if (sc.cues && Object.prototype.hasOwnProperty.call(sc.cues, 'end')) return sc.cues.end - sc.start;
+    return sc.beats[Math.max(0, Math.min(sc.beats.length - 1, k))].start - sc.start;
+  };
   const at = (k, d = 0.5) => smooth(seg(L, q(k), q(k) + d));
   const off = (k, d = 0.35) => 1 - smooth(seg(L, q(k) - d, q(k)));
   const win = (k0, k1, d = 0.4) => at(k0, d) * off(k1, d);

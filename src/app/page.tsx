@@ -18,6 +18,26 @@ import {
   X,
 } from "lucide-react";
 import Timeline from "./Timeline";
+import {
+  AddSoundDialog,
+  AUDIO_KIND_LABELS,
+  AudioPanel,
+} from "./AudioPanel";
+import {
+  cacheAudioBuffer,
+  createRecordingDestination,
+  decodeAudio,
+  deleteAudioClip,
+  ensureAudioBuffer,
+  forgetAudioBuffer,
+  loadAudioClips,
+  saveAudioClip,
+  startAudio,
+  stopAudio,
+  type AudioClip,
+  type AudioKind,
+} from "./audio";
+import { clampClip } from "./audioModel";
 import { clock, draw, timeline, save, srt } from "./film";
 
 export default function Studio() {
@@ -33,10 +53,16 @@ export default function Studio() {
     [rate, setRate] = useState(1);
   const [error, setError] = useState(""),
     [record, setRecord] = useState(false);
+  const [clips, setClips] = useState<AudioClip[]>([]),
+    [selectedClip, setSelectedClip] = useState(""),
+    [tab, setTab] = useState<"captions" | "audio">("captions"),
+    [audioNotice, setAudioNotice] = useState(""),
+    [storageWarning, setStorageWarning] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null),
     screen = useRef<HTMLDivElement>(null),
     position = useRef(0),
     recorder = useRef<MediaRecorder | null>(null),
+    recordDest = useRef<MediaStreamAudioDestinationNode | null>(null),
     discard = useRef(false);
   const track = useMemo(() => timeline(pace), [pace]);
   function pause() {
@@ -65,6 +91,120 @@ export default function Studio() {
     position.current = 0;
     setTime(0);
   }
+  function storageText(err: unknown) {
+    return err instanceof Error
+      ? `Could not save audio locally: ${err.message} Session editing still works.`
+      : "Could not save audio locally. Session editing still works.";
+  }
+  function persistClip(clip: AudioClip) {
+    return saveAudioClip(clip).catch((err: unknown) => {
+      setStorageWarning(storageText(err));
+    });
+  }
+  function updateClip(id: string, patch: Partial<AudioClip>) {
+    setClips((prev) => {
+      const current = prev.find((clip) => clip.id === id);
+      if (!current) return prev;
+      const next = clampClip({ ...current, ...patch }, track.total);
+      void persistClip(next);
+      return prev.map((clip) => (clip.id === id ? next : clip));
+    });
+  }
+  function deleteClip(id: string) {
+    setClips((prev) => prev.filter((clip) => clip.id !== id));
+    forgetAudioBuffer(id);
+    setSelectedClip((prev) => (prev === id ? "" : prev));
+    setAudioNotice("");
+    void deleteAudioClip(id).catch((err: unknown) => {
+      setStorageWarning(storageText(err));
+    });
+  }
+  async function addClip(blob: Blob, rawName: string, kind: AudioKind) {
+    const buffer = await decodeAudio(blob);
+    const total = track.total;
+    const sourceDuration = buffer.duration;
+    const duration = Math.min(sourceDuration, total);
+    if (!(duration > 0)) throw new Error("This audio file has no playable length.");
+    const start = Math.max(0, Math.min(position.current, total - duration));
+    const id =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `audio-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const clip: AudioClip = {
+      id,
+      name: rawName.trim() || "Audio",
+      kind,
+      start,
+      sourceStart: 0,
+      duration,
+      sourceDuration,
+      volume: 0.8,
+      blob,
+    };
+    cacheAudioBuffer(id, buffer);
+    setClips((prev) => [...prev, clip]);
+    try {
+      await saveAudioClip(clip);
+    } catch (err) {
+      setStorageWarning(storageText(err));
+    }
+    setSelectedClip(id);
+    setTab("audio");
+    setAudioNotice(
+      `Added: ${clip.name} · ${AUDIO_KIND_LABELS[kind]} · ${clock(clip.start)} – ${clock(clip.start + clip.duration)}`,
+    );
+    setDialog("");
+  }
+  function changePace(nextPace: number) {
+    const nextTotal = timeline(nextPace).total;
+    const next = clips.map((clip) => clampClip(clip, nextTotal));
+    const changed = next.some(
+      (clip, i) =>
+        clip.start !== clips[i].start ||
+        clip.duration !== clips[i].duration ||
+        clip.sourceStart !== clips[i].sourceStart ||
+        clip.volume !== clips[i].volume,
+    );
+    if (changed) {
+      next.forEach((clip, i) => {
+        if (
+          clip.start !== clips[i].start ||
+          clip.duration !== clips[i].duration ||
+          clip.sourceStart !== clips[i].sourceStart ||
+          clip.volume !== clips[i].volume
+        )
+          void persistClip(clip);
+      });
+      setClips(next);
+    }
+    reset();
+    setPace(nextPace);
+  }
+  useEffect(() => {
+    let cancelled = false;
+    loadAudioClips()
+      .then((list) => {
+        if (cancelled) return;
+        const fitted = list.map((clip) => clampClip(clip, track.total));
+        setClips(fitted);
+        fitted.forEach((clip) => {
+          void ensureAudioBuffer(clip);
+        });
+        if (fitted.length) setTab("audio");
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setStorageWarning(
+          (err instanceof Error ? err.message : "Audio storage is unavailable.") +
+            " Sounds added now only last for this session.",
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Load once on mount; track.total is the initial pace.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     const url = new URLSearchParams(location.search);
     if (url.get("episode") === "EP000") {
@@ -122,6 +262,7 @@ export default function Studio() {
       else {
         pause();
         if (record) {
+          stopAudio();
           recorder.current?.stop();
           setRecord(false);
         }
@@ -130,26 +271,51 @@ export default function Studio() {
     frame();
     return () => cancelAnimationFrame(id);
   }, [playing, ready, track, cc, size, record, rate]);
+  useEffect(() => {
+    if (!playing || !ready) return;
+    const scale = record ? 1 : rate;
+    void startAudio(
+      clips,
+      position.current,
+      scale,
+      track.total,
+      record ? recordDest.current : null,
+    );
+    return () => stopAudio();
+  }, [playing, ready, track, rate, record, clips]);
   async function exportVideo() {
     try {
       discard.current = false;
       reset();
       setDialog("");
+      const hasAudio = clips.length > 0;
       const stream = canvas.current!.captureStream(30);
+      if (hasAudio) {
+        const dest = createRecordingDestination();
+        recordDest.current = dest;
+        dest.stream
+          .getAudioTracks()
+          .forEach((audioTrack) => stream.addTrack(audioTrack));
+      } else {
+        recordDest.current = null;
+      }
       const mime = [
         "video/webm;codecs=vp9,opus",
         "video/webm",
         "video/mp4",
       ].find((x) => MediaRecorder.isTypeSupported(x));
-      const r = new MediaRecorder(stream, {
+      const options: MediaRecorderOptions = {
         mimeType: mime,
         videoBitsPerSecond: 7000000,
-      });
+      };
+      if (hasAudio) options.audioBitsPerSecond = 128000;
+      const r = new MediaRecorder(stream, options);
       recorder.current = r;
       const chunks: Blob[] = [];
       r.ondataavailable = (e) => chunks.push(e.data);
       r.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
+        recordDest.current = null;
         if (!discard.current)
           save(
             new Blob(chunks, { type: r.mimeType }),
@@ -161,6 +327,7 @@ export default function Studio() {
       setRecord(true);
       setPlaying(true);
     } catch {
+      recordDest.current = null;
       setError("Video recording is unavailable. Try Chrome or Edge.");
       setDialog("error");
     }
@@ -296,6 +463,27 @@ export default function Studio() {
             </div>
           </div>
           <aside className="card">
+            <div className="tabs" role="tablist" aria-label="Studio panels">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "captions"}
+                className={tab === "captions" ? "active" : ""}
+                onClick={() => setTab("captions")}
+              >
+                Captions
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "audio"}
+                className={tab === "audio" ? "active" : ""}
+                onClick={() => setTab("audio")}
+              >
+                Audio{clips.length ? ` · ${clips.length}` : ""}
+              </button>
+            </div>
+            {tab === "captions" ? (
             <div className="settings captions">
               <div className="sectionTitle">
                 <strong>Arabic captions</strong>
@@ -314,8 +502,7 @@ export default function Studio() {
                 <select
                   value={pace}
                   onChange={(e) => {
-                    reset();
-                    setPace(+e.target.value);
+                    changePace(+e.target.value);
                   }}
                 >
                   <option value={1}>Relaxed</option>
@@ -355,6 +542,23 @@ export default function Studio() {
                 Download captions
               </button>
             </div>
+            ) : (
+              <AudioPanel
+                clips={clips}
+                total={track.total}
+                selected={selectedClip}
+                notice={audioNotice}
+                warning={storageWarning}
+                onSelect={setSelectedClip}
+                onUpdate={updateClip}
+                onDelete={deleteClip}
+                onAddClick={() => {
+                  pause();
+                  setAudioNotice("");
+                  setDialog("add");
+                }}
+              />
+            )}
           </aside>
         </div>
         <Timeline
@@ -364,6 +568,10 @@ export default function Studio() {
           seek={seek}
           toggle={toggle}
           ready={ready}
+          clips={clips}
+          selectedClip={selectedClip}
+          onSelectClip={setSelectedClip}
+          onUpdateClip={updateClip}
         />
       </main>
       {(dialog || record) && (
@@ -391,6 +599,8 @@ export default function Studio() {
                   className="secondary"
                   onClick={() => {
                     discard.current = true;
+                    stopAudio();
+                    recordDest.current = null;
                     recorder.current?.stop();
                     setRecord(false);
                     pause();
@@ -403,7 +613,11 @@ export default function Studio() {
               <>
                 <h2>Export project</h2>
                 <p>
-                  1080p · {clock(track.total)} · Captions {cc ? "on" : "off"}
+                  1080p · {clock(track.total)} · Captions {cc ? "on" : "off"} ·
+                  Audio{" "}
+                  {clips.length
+                    ? `${clips.length} ${clips.length === 1 ? "clip" : "clips"}`
+                    : "off"}
                 </p>
                 <button className="option" onClick={exportVideo}>
                   <Film />
@@ -414,6 +628,11 @@ export default function Studio() {
                   Arabic captions <small>SRT</small>
                 </button>
               </>
+            ) : dialog === "add" ? (
+              <AddSoundDialog
+                defaultVoiceName={`Voiceover ${clips.length + 1}`}
+                onAdd={addClip}
+              />
             ) : dialog === "notes" ? (
               <>
                 <h2>Project notes</h2>

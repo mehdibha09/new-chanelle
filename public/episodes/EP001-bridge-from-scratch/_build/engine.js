@@ -40,7 +40,7 @@ function updateCaption(t) {
   const info = activeBeat(t), sc = info.sc, b = info.beat;
   capTag.textContent = sc.tag;
   capTitle.textContent = sc.title;
-  const silent = b.text.startsWith('[');
+  const silent = b.silent || b.text.startsWith('[');
   capSub.textContent = silent ? '' : b.text;
   let a = 0;
   if (!info.pre && !silent) {
