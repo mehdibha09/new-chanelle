@@ -469,31 +469,69 @@ export function drawFrame(
     }
   } else if (i === 0) intro();
   else if (i === 1) {
-    const z = thumb ? 0.012 : 1 - seg(b, 5, 6) * 0.97;
-    group(
-      480,
-      thumb ? 630 : lerp(645, 298, seg(b, 5, 6)),
-      thumb ? 2.3 : lerp(2.6, 1, seg(b, 5, 6)),
-      0,
-      globe,
-    );
-    if (thumb || b >= 4)
-      {
-        const dy = thumb ? 200 : lerp(193, 130, seg(b, 5, 6)),
-          dz = thumb ? 1.8 : z * 1.45;
-        if (!thumb && b >= 4) dust(480, dy + 62 * dz, 1.2, 52 * dz);
-        drill(480, dy, dz);
+    const depth = b < 4 ? 18 + 18 * seg(b, 1, 4) : 46 + 300 * seg(b, 4, 8);
+    const zoom = thumb ? 0.78 : lerp(1, 0.64, seg(b, 6, 8));
+    group(480, 286, zoom, 0, () => {
+      path("M-540 -320H540V-60H-540Z", "#eaf5fc", null);
+      const bands = [
+        [-60, 70, "#8a6248"],
+        [10, 66, "#75513d"],
+        [76, 72, "#654436"],
+        [148, 74, "#52383a"],
+        [222, 88, "#402e3a"],
+        [310, 52, "#302532"],
+        [362, 82, "#281f2e"],
+        [444, 92, "#211a27"],
+        [536, 104, "#1a151f"],
+        [640, 124, "#140f18"],
+      ] as const;
+      for (const [y, h, col] of bands)
+        path(`M-540 ${y}H540V${y + h}H-540Z`, col, null);
+      glow(0, 700, 210, "255,120,40", 0.22);
+      for (let k = 0; k < 11; k++) {
+        const y = -18 + k * 36;
+        line(-520, y, 520, y + Math.sin(k * 1.7) * 5, "rgba(255,255,255,.09)", 1.5);
       }
-    else
-      group(480, 168, 1, 0.38, () => {
-        line(0, -107, 0, 64, "#99592e", 13);
-        path("M-30 -138H30Q30 -102 0 -102T-30 -138Z", null, ink, 9);
-        path("M-43 32H43V65Q40 94 0 108Q-40 94 -43 65Z", "#b5c2cb", ink, 5);
-      });
+      path(`M-27 -64V${depth}H27V-64Z`, "#281e1b", null);
+      path(`M-31 -64V${depth}`, null, "#17110f", 3);
+      path(`M31 -64V${depth}`, null, "#17110f", 3);
+      line(-540, -61, 540, -61, ink, 4);
+      for (let x = -530; x < 540; x += 26)
+        line(x, -62, x + 9, -74, "#6f924f", 2);
+      if (b >= 4) {
+        const drop = seg(b, 4, 7);
+        const drillY = lerp(-96, depth - 46, drop);
+        const drillScale = lerp(0.92, 0.5, drop);
+        group(0, drillY, drillScale, 0, () => drill(0, 0, 1));
+        dust(0, drillY + 34, 1.1, 48 * drillScale);
+      } else {
+        group(-152, -58, 1.05, 0.5, () => {
+          line(0, -107, 0, 64, "#99592e", 13);
+          path("M-30 -138H30Q30 -102 0 -102T-30 -138Z", null, ink, 9);
+          path("M-43 32H43V65Q40 94 0 108Q-40 94 -43 65Z", "#b5c2cb", ink, 5);
+        });
+      }
+      person(-238, -58, 0.92, -0.16);
+      const rx = 178;
+      line(rx, -70, rx, depth, orange, 2.5);
+      for (let k = 0; k <= 5; k++) {
+        const y = lerp(-60, depth, k / 5);
+        line(rx - 8, y, rx + 8, y, orange, 2.5);
+      }
+      arrow(rx, -84, rx, -62, orange, 3);
+      line(-28, -42, 28, -42, orange, 3);
+      line(-28, -48, -28, -36, orange, 2.5);
+      line(28, -48, 28, -36, orange, 2.5);
+    });
     if (!thumb) {
-      person(335, 245, 1.25, -0.32);
-      cloud(723, 165, 1);
       text(b >= 3 ? "12,742 km" : "", 734, 295, 33);
+      text(
+        b < 4 ? "حفرة صغيرة" : b < 7 ? "آلة الحفر" : "أين اختفت؟",
+        236,
+        150,
+        22,
+        "#5b6068",
+      );
     }
   } else if (i === 2) {
     group(480, thumb ? 285 : 306, thumb ? 1.38 : 1, 0, () => {
