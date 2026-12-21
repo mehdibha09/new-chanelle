@@ -90,8 +90,7 @@ export interface EpisodeMeta {
   };
 }
 
-// Replaced with typeof import("./canvas") once the canvas kit exists (Task 2).
-export type SceneKit = Record<string, never>;
+export type SceneKit = typeof import("./canvas/index.ts");
 
 export type SceneDraw = (
   ctx: CanvasRenderingContext2D,
