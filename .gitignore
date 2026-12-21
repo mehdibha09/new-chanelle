@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Connector downloads (Google Drive etc.)
+google_drive/
+
 # Build output
 dist/
 build/
@@ -71,6 +74,7 @@ episodes/*/audio/generated/
 episodes/*/renders/
 episodes/*/cache/
 episodes/*/private/
+episodes/*/_qa/
 
 # Local AI models
 *.gguf

@@ -1,3 +1,36 @@
+# Builder Studio
+
+Next.js 16 + React 19 + Tailwind 4 استوديو الحلقات، مع فيلم كل حلقة كملف HTML واحد مستقل.
+
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # نسخة الإنتاج
+```
+
+| المسار | الحلقة |
+|---|---|
+| `/` | EP.001 — كيف تبني جسراً من الصفر (استوديو + تصدير) |
+| `/ep002` | EP.002 — ماذا لو حفرت نفقًا عبر الأرض وقفزت فيه؟ (إطار حول الفيلم) |
+| `/episodes/EP002-tunnel-through-earth/index.html` | فيلم EP.002 منفردًا |
+| `/episodes/EP001-bridge-from-scratch/index.html` | فيلم EP.001 منفردًا |
+
+## الحلقة الثانية (EP.002 · نفق عبر الأرض)
+
+- المصدر الكامل للتطبيق المستقل: `episodes/EP002-tunnel-through-earth/studio/` (Vite + React + Tailwind، يُبنى إلى ملف واحد).
+- الملف المبني المخدوم من الموقع: `public/episodes/EP002-tunnel-through-earth/index.html`، وبجانبه `Builder-Studio-EP002.zip` الذي يستخدمه زر تنزيل المشروع داخل الاستوديو.
+- النص والتوقيت والترجمة: `episodes/EP002-tunnel-through-earth/02_script/` — و`00_project/manifest.md` للتعريف التقني والمراجع.
+
+```bash
+cd episodes/EP002-tunnel-through-earth/studio
+npm ci
+npm run dev      # معاينة الاستوديو
+npm run build    # dist/index.html بملف واحد
+cp dist/index.html ../../../public/episodes/EP002-tunnel-through-earth/index.html
+```
+
+---
+
 # Builder Studio — EP.000 · فيلم «ابنِ جسراً يعبر الوادي»
 
 هذا المجلد الآن خفيف وجاهز للمراجعة: فيلم واحد يعمل مباشرة في المتصفح + نص التعليق الصوتي + ملفات تعريف مختصرة.

@@ -655,6 +655,10 @@ export default function Studio() {
                   <RotateCcw />
                   Open original pilot
                 </a>
+                <a className="option" href="/ep002">
+                  <Film />
+                  EP.002 tunnel film <small>New</small>
+                </a>
               </>
             ) : dialog === "rename" ? (
               <form
