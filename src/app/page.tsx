@@ -18,11 +18,6 @@ import {
 } from "lucide-react";
 import Timeline from "./Timeline";
 import {
-  AddSoundDialog,
-  AUDIO_KIND_LABELS,
-  AudioPanel,
-} from "./AudioPanel";
-import {
   cacheAudioBuffer,
   createRecordingDestination,
   decodeAudio,
@@ -35,8 +30,10 @@ import {
   stopAudio,
   type AudioClip,
   type AudioKind,
-} from "./audio";
-import { clampClip } from "./audioModel";
+} from "@/studio/audio/audio";
+import { AddSoundDialog } from "@/studio/audio/AddSoundDialog";
+import { AUDIO_KIND_LABELS, AudioPanel } from "@/studio/audio/AudioPanel";
+import { clampClip } from "@/studio/audio/audioModel";
 import { defaultEpisode } from "@/episodes/registry";
 import { buildSrtBlob } from "@/engine/captions";
 import { createRenderer } from "@/engine/renderer";

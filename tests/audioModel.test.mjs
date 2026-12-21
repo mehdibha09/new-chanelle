@@ -6,7 +6,7 @@ import {
   moveClip,
   trimClipLeft,
   trimClipRight,
-} from "../src/app/audioModel.ts";
+} from "../src/studio/audio/audioModel.ts";
 
 const clip = (overrides = {}) => ({
   id: "a",

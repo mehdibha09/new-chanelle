@@ -20,7 +20,7 @@ import {
   trimClipLeft,
   trimClipRight,
   type AudioClip,
-} from "./audioModel";
+} from "@/studio/audio/audioModel";
 
 type DragMode = "move" | "left" | "right";
 type AudioDrag = {
