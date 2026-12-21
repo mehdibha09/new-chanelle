@@ -29,9 +29,6 @@ No presenter face.
 Primary recurring object:
 Orange cargo truck.
 
-Previous episode connection:
-Bridge → Airplane
-
 ## Episode history
 
 ### EP001 — Bridge
@@ -92,26 +89,6 @@ Not available.
 
 Lessons learned:
 No verified audience performance yet.
-
-
-### EP002 — Airplane
-
-Topic:
-Building an airplane from scratch.
-
-Status:
-Planned.
-
-Possible continuity:
-The orange truck from Episode 01 receives wings
-and engines.
-
-Complete script:
-Not provided yet.
-
-Actual packaging:
-Not selected.
-
 
 ## Verified audience preferences
 
