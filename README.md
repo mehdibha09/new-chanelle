@@ -13,6 +13,7 @@ npm run dev
 
 - Studio: `http://localhost:3000/`
 - Standalone EP001: `http://localhost:3000/episodes/EP001-bridge-from-scratch/index.html`
+- EP002 preview: `http://localhost:3000/ep002` (self-contained legacy studio build)
 - Legacy pilot: `http://localhost:3000/?episode=EP000`
 
 ## Commands
@@ -40,6 +41,7 @@ The standalone artifact is deterministic: the same sources produce the same byte
 | `scripts/build-films.mjs` | Deterministic esbuild-based standalone film builder. |
 | `public/audio/EP001-native/parts/` | Local narration WAV parts (not tracked). |
 | `episodes/EP001-bridge-from-scratch/` | Scripts, QA tools, exports and archived EP001 records (closed). |
+| `episodes/EP002-tunnel-through-earth/` | EP002 script, timings, manifest and its standalone Vite studio source (legacy pipeline, not yet migrated to the engine). |
 
 ## Editing in Studio
 

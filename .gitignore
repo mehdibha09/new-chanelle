@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Connector downloads (Google Drive etc.)
+google_drive/
+
 # Build output
 dist/
 build/
