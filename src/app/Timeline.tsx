@@ -12,7 +12,9 @@ import {
   ZoomIn,
   Rows3,
 } from "lucide-react";
-import { clock, type Timeline as Track } from "./film";
+import type { FilmRenderer } from "@/engine/renderer";
+import type { Timeline as Track } from "@/engine/types";
+import { clock } from "@/studio/utils";
 import {
   moveClip,
   trimClipLeft,
@@ -35,10 +37,14 @@ const Frames = memo(function Frames({
   ready,
   track,
   zoom,
+  renderer,
+  poster,
 }: {
   ready: boolean;
   track: Track;
   zoom: number;
+  renderer: FilmRenderer;
+  poster: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [count, setCount] = useState(14);
@@ -51,24 +57,23 @@ const Frames = memo(function Frames({
   }, []);
   useEffect(() => {
     if (!ready) return;
-    const film = window.bridgeFilm,
-      frame = document.createElement("canvas");
+    const frame = document.createElement("canvas");
     frame.width = 768;
     frame.height = 432;
     ref.current?.querySelectorAll("canvas").forEach((canvas, i) => {
       const second = (track.total * (i + 1.5)) / (count * zoom);
-      const cue = track.cues.find((c) => c.end > second)!;
-      const beat = film.scenes[cue.scene].beats[cue.i];
-      film.renderTo(frame, (beat.start + beat.end) / 2);
+      const cue = track.cues.find((c) => c.end > second);
+      if (!cue) return;
+      renderer.renderTo(frame, (cue.sourceStart + cue.sourceEnd) / 2);
       canvas
         .getContext("2d")!
         .drawImage(frame, 96, 36, 576, 324, 0, 0, 240, 135);
     });
-  }, [ready, track, zoom, count]);
+  }, [ready, track, zoom, count, renderer]);
   return (
     <div className="frames" ref={ref}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/cover.jpg" alt="" />
+      <img src={poster} alt="" />
       {Array.from({ length: count * zoom - 1 }, (_, i) => (
         <canvas key={i} width={240} height={135} />
       ))}
@@ -87,6 +92,8 @@ export default function Timeline({
   selectedClip,
   onSelectClip,
   onUpdateClip,
+  renderer,
+  poster,
 }: {
   track: Track;
   time: number;
@@ -98,6 +105,8 @@ export default function Timeline({
   selectedClip: string;
   onSelectClip: (id: string) => void;
   onUpdateClip: (id: string, patch: Partial<AudioClip>) => void;
+  renderer: FilmRenderer;
+  poster: string;
 }) {
   const [zoom, setZoom] = useState(1),
     area = useRef<HTMLDivElement>(null),
@@ -298,7 +307,13 @@ export default function Timeline({
                 </span>
               ))}
             </div>
-            <Frames ready={ready} track={track} zoom={zoom} />
+            <Frames
+              ready={ready}
+              track={track}
+              zoom={zoom}
+              renderer={renderer}
+              poster={poster}
+            />
             <div className="words">
               {track.cues
                 .filter((c) => !c.i)

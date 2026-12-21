@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Script from "next/script";
 import {
   Captions,
   Download,
@@ -38,13 +37,18 @@ import {
   type AudioKind,
 } from "./audio";
 import { clampClip } from "./audioModel";
-import { clock, draw, timeline, save, srt } from "./film";
+import { defaultEpisode } from "@/episodes/registry";
+import { buildSrtBlob } from "@/engine/captions";
+import { createRenderer } from "@/engine/renderer";
+import { createTimeline } from "@/engine/timeline";
+import { drawPreview } from "@/studio/preview";
+import { assetSrc, clock, save } from "@/studio/utils";
 
 export default function Studio() {
-  const [ready, setReady] = useState(false),
+  const [ready] = useState(true),
     [pilot, setPilot] = useState(""),
     [dialog, setDialog] = useState(""),
-    [name, setName] = useState("Bridge from Scratch");
+    [name, setName] = useState(defaultEpisode.studio.projectName);
   const [time, setTime] = useState(0),
     [playing, setPlaying] = useState(false),
     [cc, setCC] = useState(true),
@@ -64,7 +68,11 @@ export default function Studio() {
     recorder = useRef<MediaRecorder | null>(null),
     recordDest = useRef<MediaStreamAudioDestinationNode | null>(null),
     discard = useRef(false);
-  const track = useMemo(() => timeline(pace), [pace]);
+  const renderer = useMemo(() => createRenderer(defaultEpisode), []);
+  const track = useMemo(
+    () => createTimeline(defaultEpisode.narration, pace),
+    [pace],
+  );
   function pause() {
     setPlaying(false);
   }
@@ -156,7 +164,10 @@ export default function Studio() {
     setDialog("");
   }
   function changePace(nextPace: number) {
-    const nextTotal = timeline(nextPace).total;
+    const nextTotal = createTimeline(
+      defaultEpisode.narration,
+      nextPace,
+    ).total;
     const next = clips.map((clip) => clampClip(clip, nextTotal));
     const changed = next.some(
       (clip, i) =>
@@ -214,7 +225,10 @@ export default function Studio() {
       );
       return;
     }
-    setName(localStorage.getItem("bridgeTitle") || "Bridge from Scratch");
+    setName(
+      localStorage.getItem("bridgeTitle") ||
+        defaultEpisode.studio.projectName,
+    );
   }, []);
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
@@ -240,8 +254,8 @@ export default function Studio() {
   });
   useEffect(() => {
     if (ready && canvas.current && !playing)
-      draw(canvas.current, track, time, cc, size);
-  }, [ready, playing, time, cc, size, track]);
+      drawPreview(canvas.current, renderer, defaultEpisode.narration, track, time, cc, size);
+  }, [ready, playing, time, cc, size, track, renderer]);
   useEffect(() => {
     if (!playing || !ready) return;
     const initial = position.current;
@@ -254,7 +268,7 @@ export default function Studio() {
       const t = Math.min(track.total, initial + elapsed * scale);
       position.current = t;
       if (elapsed - last >= 1 / 35) {
-        draw(canvas.current!, track, t, cc, size);
+        drawPreview(canvas.current!, renderer, defaultEpisode.narration, track, t, cc, size);
         last = elapsed;
       }
       setTime(t);
@@ -270,7 +284,7 @@ export default function Studio() {
     };
     frame();
     return () => cancelAnimationFrame(id);
-  }, [playing, ready, track, cc, size, record, rate]);
+  }, [playing, ready, track, cc, size, record, rate, renderer]);
   useEffect(() => {
     if (!playing || !ready) return;
     const scale = record ? 1 : rate;
@@ -322,7 +336,7 @@ export default function Studio() {
             name + (r.mimeType.includes("mp4") ? ".mp4" : ".webm"),
           );
       };
-      draw(canvas.current!, track, 0, cc, size);
+      drawPreview(canvas.current!, renderer, defaultEpisode.narration, track, 0, cc, size);
       r.start(1000);
       setRecord(true);
       setPlaying(true);
@@ -344,7 +358,6 @@ export default function Studio() {
     );
   return (
     <>
-      <Script src="/film.js" onReady={() => setReady(true)} />
       <header>
         <div className="wrap navbar">
           <div className="brand">
@@ -385,7 +398,13 @@ export default function Studio() {
           <div className={"screen" + (playing ? " running" : "")} ref={screen}>
             <canvas width={1920} height={1080} ref={canvas} onClick={toggle} />
             {!time && !playing && (
-              <div className="poster" onClick={toggle}>
+              <div
+                className="poster"
+                onClick={toggle}
+                style={{
+                  backgroundImage: `url(${assetSrc(defaultEpisode.assets.poster)})`,
+                }}
+              >
                 <div className="kicker">تحدّي الهندسة</div>
                 <h1 dir="rtl">
                   كيف تبني <em>جسراً</em> من الصفر؟
@@ -523,7 +542,7 @@ export default function Studio() {
               </label>
               <div className="lines">
                 {track.cues
-                  .filter((c) => c.text)
+                  .filter((c) => c.text && !c.silent)
                   .map((c) => (
                     <button
                       key={c.start}
@@ -537,7 +556,7 @@ export default function Studio() {
                     </button>
                   ))}
               </div>
-              <button className="primary generate" onClick={() => srt(track)}>
+              <button className="primary generate" onClick={() => save(buildSrtBlob(track), defaultEpisode.studio.srtName)}>
                 <Download />
                 Download captions
               </button>
@@ -572,6 +591,8 @@ export default function Studio() {
           selectedClip={selectedClip}
           onSelectClip={setSelectedClip}
           onUpdateClip={updateClip}
+          renderer={renderer}
+          poster={assetSrc(defaultEpisode.assets.poster)}
         />
       </main>
       {(dialog || record) && (
@@ -623,7 +644,7 @@ export default function Studio() {
                   <Film />
                   Record video <small>Real time</small>
                 </button>
-                <button className="option" onClick={() => srt(track)}>
+                <button className="option" onClick={() => save(buildSrtBlob(track), defaultEpisode.studio.srtName)}>
                   <Subtitles />
                   Arabic captions <small>SRT</small>
                 </button>
@@ -636,12 +657,8 @@ export default function Studio() {
             ) : dialog === "notes" ? (
               <>
                 <h2>Project notes</h2>
-                <p>Bridge from Scratch · Arabic edition</p>
-                <p>
-                  The original canyon artwork was sharpened without generating
-                  new imagery. Captions have more reading time, and the scene
-                  counter is hidden.
-                </p>
+                <p>{defaultEpisode.studio.notesSubtitle}</p>
+                <p>{defaultEpisode.studio.notesBody}</p>
                 <a
                   className="option"
                   href="/episodes/EP001-bridge-from-scratch/index.html"
@@ -649,7 +666,7 @@ export default function Studio() {
                   rel="noreferrer"
                 >
                   <Film />
-                  Open standalone film
+                  {defaultEpisode.studio.standaloneLabel}
                 </a>
                 <a className="option" href="?episode=EP000">
                   <RotateCcw />
