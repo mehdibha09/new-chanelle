@@ -536,6 +536,11 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
                     ),
                   )
                 }
+                onResetScene={() => {
+                  const scenes = { ...layoutHistory.layout.scenes };
+                  delete scenes[String(sceneIndex)];
+                  layoutHistory.setLayout({ ...layoutHistory.layout, scenes });
+                }}
                 onUndo={layoutHistory.undo}
                 onRedo={layoutHistory.redo}
                 onSave={saveEdits}

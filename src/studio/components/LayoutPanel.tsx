@@ -35,6 +35,7 @@ interface LayoutPanelProps {
   onResetComponent: (id: string) => void;
   onCamera: (target: "global" | "scene", patch: ComponentTransform) => void;
   onResetCamera: (target: "global" | "scene") => void;
+  onResetScene: () => void;
   onUndo: () => void;
   onRedo: () => void;
   onSave: () => void;
@@ -87,6 +88,7 @@ export function LayoutPanel({
   onResetComponent,
   onCamera,
   onResetCamera,
+  onResetScene,
   onUndo,
   onRedo,
   onSave,
@@ -236,7 +238,12 @@ export function LayoutPanel({
       </div>
 
       <div className={styles.camera}>
-        <strong>Camera</strong>
+        <div className={styles.cameraTitle}>
+          <strong>Camera</strong>
+          <button className={styles.small} onClick={onResetScene}>
+            <RotateCcw /> Reset scene
+          </button>
+        </div>
         <div className={styles.cameraRow}>
           <span>Whole film</span>
           <NumberField

@@ -128,12 +128,24 @@
   padding-top: 10px;
 }
 .editor > strong,
-.camera > strong {
+.camera > strong,
+.cameraTitle strong {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: #9c9ea8;
+}
+.cameraTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cameraTitle .small {
+  flex: 0 0 auto;
+  padding: 0 8px;
+  min-height: 27px;
 }
 .editor code {
   font-size: 10px;

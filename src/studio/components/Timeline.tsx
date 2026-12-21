@@ -309,26 +309,38 @@ export default function Timeline({
             <div className={styles.words}>
               {track.cues
                 .filter((c) => !c.i)
-                .map((c) => (
-                  <button
-                    type="button"
-                    key={c.start}
-                    dir="rtl"
-                    title={c.text}
-                    onClick={() => seek(c.start + 0.02)}
-                    style={{
-                      width:
-                        (track.cues
-                          .filter((b) => b.scene === c.scene)
-                          .reduce((s, x) => s + x.end - x.start, 0) /
-                          track.total) *
-                          100 +
-                        "%",
-                    }}
-                  >
-                    {c.text}
-                  </button>
-                ))}
+                .map((c) => {
+                  const sceneEnd = Math.max(
+                    ...track.cues
+                      .filter((b) => b.scene === c.scene)
+                      .map((b) => b.end),
+                  );
+                  return (
+                    <button
+                      type="button"
+                      key={c.start}
+                      dir="rtl"
+                      title={c.text}
+                      className={
+                        time >= c.start && time < sceneEnd
+                          ? styles.wordLive
+                          : ""
+                      }
+                      onClick={() => seek(c.start + 0.02)}
+                      style={{
+                        width:
+                          (track.cues
+                            .filter((b) => b.scene === c.scene)
+                            .reduce((s, x) => s + x.end - x.start, 0) /
+                            track.total) *
+                            100 +
+                          "%",
+                      }}
+                    >
+                      {c.text}
+                    </button>
+                  );
+                })}
             </div>
             <div className={styles.audioTrack}>
               {!clips.length && (
