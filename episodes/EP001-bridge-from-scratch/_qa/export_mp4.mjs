@@ -4,13 +4,14 @@ import path from 'node:path';
 
 const root = path.resolve('episodes/EP001-bridge-from-scratch');
 const qa = path.join(root, '_qa');
-const profile = path.join(qa, 'chromium-profile');
+const port = Number(process.env.PORT || 9333);
+const profile = path.join(qa, `chromium-profile-${port}`);
 const outDir = path.join(root, 'export');
 await mkdir(outDir, { recursive: true });
 await mkdir(profile, { recursive: true });
 
 const fps = Number(process.env.FPS || 24);
-const outFile = path.join(outDir, 'EP001-bridge-from-scratch.mp4');
+const outFile = path.join(outDir, process.env.OUT || 'EP001-bridge-from-scratch.mp4');
 const publicDir = path.resolve('public');
 
 // ---- narration parts (absolute starts) ----
@@ -19,7 +20,6 @@ const json = src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1);
 const narration = JSON.parse(json);
 const parts = narration.scenes.flatMap(s => s.parts).filter(p => p.kind === 'speech');
 
-const port = 9333;
 const chrome = spawn('/usr/bin/chromium', [
   '--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars',
   `--remote-debugging-port=${port}`, '--remote-allow-origins=*',
@@ -69,31 +69,44 @@ try {
     if (r.result.value) { duration = r.result.value; break; }
   }
   if (!duration) throw new Error('film did not become ready');
-  const durationLimit = Number(process.env.DUR || 0);
-  if (durationLimit > 0) duration = Math.min(duration, durationLimit);
-  console.log('duration', duration, 'fps', fps, 'parts', parts.length);
+  await send('Runtime.evaluate', { expression: `(() => {
+    document.body.classList.add('clean');
+    const st = document.createElement('style');
+    st.textContent = 'header,footer,#cover,#start,#disclaimer,#notice,.popup,#save,.controls,.tools{display:none!important} body{background:#F4F3EF!important}';
+    document.head.appendChild(st);
+    return true;
+  })()`, returnByValue: true });
+  const fullFrames = Math.ceil(duration * fps);
+  const startFrame = Number(process.env.START_FRAME || 0);
+  const endFrame = Number(process.env.END_FRAME || fullFrames);
+  const total = Math.max(0, endFrame - startFrame);
+  const segmentDur = total / fps;
+  console.log('duration', duration, 'segmentFrames', total, 'startFrame', startFrame, 'fps', fps, 'parts', parts.length);
 
-  // ffmpeg: JPEG frames on stdin, 125 delayed narration inputs mixed to one track
+  const withAudio = process.env.AUDIO !== '0';
   const audioArgs = [];
   const filters = [];
-  parts.forEach((p, i) => {
-    audioArgs.push('-i', path.join(publicDir, p.file));
-    const ms = Math.max(0, Math.round(p.start * 1000));
-    filters.push(`[${i + 1}:a]aresample=48000,adelay=${ms}|${ms}[a${i}]`);
-  });
-  const mixIn = parts.map((_, i) => `[a${i}]`).join('');
-  filters.push(`${mixIn}amix=inputs=${parts.length}:normalize=0:duration=longest[aout]`);
+  if (withAudio) {
+    parts.forEach((p, i) => {
+      audioArgs.push('-i', path.join(publicDir, p.file));
+      const ms = Math.max(0, Math.round(p.start * 1000));
+      filters.push(`[${i + 1}:a]aresample=48000,adelay=${ms}|${ms}[a${i}]`);
+    });
+    const mixIn = parts.map((_, i) => `[a${i}]`).join('');
+    filters.push(`${mixIn}amix=inputs=${parts.length}:normalize=0:duration=longest[aout]`);
+  }
 
   const args = [
     '-y', '-hide_banner', '-loglevel', 'warning',
     '-f', 'image2pipe', '-framerate', String(fps), '-i', 'pipe:0',
     ...audioArgs,
-    '-filter_complex', filters.join(';'),
-    '-map', '0:v:0', '-map', '[aout]',
-    '-t', String(duration),
-    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
+    ...(withAudio ? ['-filter_complex', filters.join(';'), '-map', '0:v:0', '-map', '[aout]'] : ['-map', '0:v:0']),
+    '-t', String(segmentDur),
+    ...(process.env.GPU === '1'
+      ? ['-c:v', 'h264_nvenc', '-preset', 'p4', '-tune', 'hq', '-rc', 'vbr', '-cq', '19', '-b:v', '0']
+      : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18']),
     '-pix_fmt', 'yuv420p', '-r', String(fps),
-    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+    ...(withAudio ? ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000'] : []),
     '-movflags', '+faststart',
     outFile,
   ];
@@ -101,14 +114,13 @@ try {
   const ffDone = new Promise((res, rej) => ff.on('close', c => c === 0 ? res() : rej(new Error('ffmpeg exit ' + c))));
 
   const shotMode = process.env.SHOT !== '0';
-  const total = Math.ceil(duration * fps);
   const frame = t => `new Promise(res=>{window.__film.renderAt(${t});requestAnimationFrame(()=>requestAnimationFrame(()=>{const cv=document.querySelector('canvas');res(cv?cv.toDataURL('image/jpeg',0.92):'');}));})`;
   const started = Date.now();
   for (let i = 0; i < total; i++) {
     let buf;
     if (shotMode) {
-      await send('Runtime.evaluate', { expression: `window.__film.renderAt(${i / fps}); true`, returnByValue: true });
-      await sleep(45);
+      await send('Runtime.evaluate', { expression: `window.__film.renderAt(${(startFrame + i) / fps}); true`, returnByValue: true });
+      await sleep(15);
       const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 92, captureBeyondViewport: false });
       buf = Buffer.from(shot.data, 'base64');
     } else {

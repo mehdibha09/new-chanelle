@@ -2735,15 +2735,29 @@ DRAW[15]=(c,L,S,sc)=>{
     c.save(); c.globalAlpha=a;
     drawAeroFix(c,L,q,at,win,.6,true);
     /* aircraft-like design */
-    const px=1450, py=300;
-    c.save(); c.translate(px,py); c.rotate(-.12);
-    poly(c,[[-150,0],[90,0],[150,-18],[176,0],[150,16],[90,10],[-150,12]],'#DCE3E8',C.ink,5);
-    poly(c,[[-20,-6],[-5,-86],[45,-86],[55,-6]],'#C7D0D7',C.ink,4);
-    poly(c,[[-20,6],[-5,86],[45,86],[55,6]],'#C7D0D7',C.ink,4);
+    const px=1400, py=300;
+    c.save(); c.translate(px,py); c.rotate(-.08);
+    /* clean side-view light aircraft */
+    poly(c,[[-170,-8],[-150,-30],[80,-30],[150,-16],[172,0],[150,16],[80,30],[-150,30],[-170,8]],'#DCE3E8',C.ink,4.5);
+    poly(c,[[70,-24],[110,-24],[128,-8],[70,-8]],'#A8E6EA',C.ink,3);
+    /* swept main wing seen behind the fuselage */
+    poly(c,[[30,0],[-40,-62],[-78,-62],[-18,0]],'#C7D0D7',C.ink,4);
+    /* tail fin + stabilizer */
+    poly(c,[[-138,-10],[-150,-66],[-172,-66],[-164,-10]],'#C7D0D7',C.ink,4);
+    poly(c,[[-160,0],[-190,18],[-160,8]],'#C7D0D7',C.ink,3.5);
+    /* engine nacelle under the wing */
+    fillRR(c,-8,18,62,18,9,'#B7C2CC',C.ink,3.5);
+    line(c,30,-2,105,-2,C.orange,4);
     c.restore();
     label(c,'تصميم هوائي مدروس',960,150,{s:34});
     c.restore();
-    clockFace(c,1580,302,112,L,at(11));
+    if (a > .01) {
+      c.save(); c.globalAlpha = a;
+      card(c, 1662, 54, 208, 300, { r: 30, fill: 'rgba(255,255,255,.97)', bd: rgba(C.ink, .08) });
+      clockFace(c, 1766, 172, 72, L, 1);
+      txt(c, 'الوقت', 1766, 302, 26, C.ink, { w: 800 });
+      c.restore();
+    }
   }
   if(L>=q(12)){
     const a=at(12,.7);
