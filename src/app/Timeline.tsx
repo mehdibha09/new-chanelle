@@ -51,14 +51,19 @@ const Frames = memo(function Frames({
   }, []);
   useEffect(() => {
     if (!ready) return;
-    const film = window.bridgeFilm,
-      frame = document.createElement("canvas");
+    const film = window.bridgeFilm;
+    // The engine is a separate classic script; never assume it arrived.
+    if (!film?.scenes?.length) return;
+    const frame = document.createElement("canvas");
     frame.width = 768;
     frame.height = 432;
     ref.current?.querySelectorAll("canvas").forEach((canvas, i) => {
       const second = (track.total * (i + 1.5)) / (count * zoom);
-      const cue = track.cues.find((c) => c.end > second)!;
-      const beat = film.scenes[cue.scene].beats[cue.i];
+      const cue = track.cues.find((c) => c.end > second);
+      if (!cue) return;
+      const scene = film.scenes[cue.scene],
+        beat = scene?.beats[cue.i];
+      if (!beat) return;
       film.renderTo(frame, (beat.start + beat.end) / 2);
       canvas
         .getContext("2d")!

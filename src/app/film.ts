@@ -38,10 +38,11 @@ export function draw(
   size: number,
 ) {
   const film = window.bridgeFilm;
-  if (!film) return;
+  if (!film?.scenes?.length) return;
   const cue = t.cues.find((c) => c.end > now) || t.cues[t.cues.length - 1];
-  const s = film.scenes[cue.scene],
-    b = s.beats[cue.i];
+  const s = cue && film.scenes[cue.scene],
+    b = s && s.beats[cue.i];
+  if (!s || !b) return;
   const start = cue.i ? b.start : s.start;
   film.renderTo(
     canvas,

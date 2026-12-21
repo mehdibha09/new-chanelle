@@ -344,7 +344,25 @@ export default function Studio() {
     );
   return (
     <>
-      <Script src="/film.js" onReady={() => setReady(true)} />
+      {/* Ready means the engine registered itself, not just that the tag fired:
+          a stale cached /film.js can throw before window.bridgeFilm exists. */}
+      <Script
+        src="/film.js"
+        onReady={() => {
+          if (window.bridgeFilm) {
+            setReady(true);
+            return;
+          }
+          setError(
+            "The film engine started but did not register its scenes. Reload the page to fetch the current /film.js.",
+          );
+          setDialog("error");
+        }}
+        onError={() => {
+          setError("Could not download /film.js. Check the dev server and reload.");
+          setDialog("error");
+        }}
+      />
       <header>
         <div className="wrap navbar">
           <div className="brand">
@@ -688,6 +706,12 @@ export default function Studio() {
               <>
                 <CircleHelp />
                 <p>{error}</p>
+                <button
+                  className="primary"
+                  onClick={() => location.reload()}
+                >
+                  Reload page
+                </button>
               </>
             )}
           </section>
