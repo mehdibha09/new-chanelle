@@ -1,0 +1,108 @@
+export type AssetRef = string | { src: string };
+
+export interface Beat {
+  text: string;
+  start: number;
+  end: number;
+  partId: string;
+  silent?: boolean;
+  i?: number;
+  dur?: number;
+}
+
+export interface NarrationPart {
+  id: string;
+  kind: "speech" | "silence";
+  start: number;
+  end: number;
+  dur: number;
+  pauseAfter: number;
+  file?: string;
+  silent?: boolean;
+}
+
+export interface Scene {
+  i: number;
+  tag: string;
+  title: string;
+  start: number;
+  end: number;
+  parts: NarrationPart[];
+  cues: Record<string, number>;
+  beats: Beat[];
+}
+
+export interface NarrationManifest {
+  version: 1;
+  lead: number;
+  total: number;
+  speechParts: number;
+  silenceParts: number;
+  scenes: Scene[];
+}
+
+export interface Cue {
+  scene: number;
+  i: number;
+  start: number;
+  end: number;
+  sourceStart: number;
+  sourceEnd: number;
+  text: string;
+  silent: boolean;
+  partId: string;
+}
+
+export interface Timeline {
+  pace: number;
+  total: number;
+  cues: Cue[];
+}
+
+export interface EpisodeMeta {
+  id: string;
+  slug: string;
+  title: string;
+  lang: string;
+  dir: "rtl" | "ltr";
+  audio: { dir: string };
+  cover: { kicker: string; titleHtml: string; ariaLabel: string };
+  standalone: {
+    documentTitle: string;
+    filmAriaLabel: string;
+    brand: string;
+    epLabel: string;
+    initialTag: string;
+    initialTitle: string;
+    voicesCopy: string;
+    disclaimer?: string;
+    exportName: string;
+  };
+  studio: {
+    documentTitle: string;
+    documentDescription: string;
+    projectName: string;
+    notesSubtitle: string;
+    notesBody: string;
+    standaloneLabel: string;
+    exportName: string;
+    srtName: string;
+  };
+}
+
+// Replaced with typeof import("./canvas") once the canvas kit exists (Task 2).
+export type SceneKit = Record<string, never>;
+
+export type SceneDraw = (
+  ctx: CanvasRenderingContext2D,
+  L: number,
+  S: number,
+  sc: Scene,
+  kit: SceneKit,
+) => void;
+
+export interface EpisodeDefinition extends EpisodeMeta {
+  narration: NarrationManifest;
+  scenes: SceneDraw[];
+  assets: { font: AssetRef; coverArt: AssetRef; poster: AssetRef };
+}
