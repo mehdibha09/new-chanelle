@@ -73,6 +73,9 @@ export function StudioApp({
   const [inspection, setInspection] = useState<
     ReturnType<ReturnType<typeof createRenderer>["inspect"]> | null
   >(null);
+  const [frameInspection, setFrameInspection] = useState<
+    ReturnType<ReturnType<typeof createRenderer>["inspect"]> | null
+  >(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -248,11 +251,14 @@ export function StudioApp({
         scene.end - 0.001,
       ];
       const frames = times.map((time) => renderer.inspect(time));
+      const current = renderer.inspect(source);
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setInspection(mergeInspections(frames));
+      setFrameInspection(current);
+      setInspection(mergeInspections([...frames, current]));
     } catch (err) {
       console.error("Studio inspection failed", err);
       setInspection(null);
+      setFrameInspection(null);
     }
   }, [
     tab,
@@ -331,6 +337,7 @@ export function StudioApp({
   function commitTransform() {
     dragStarted.current = false;
     setInspection(null);
+    setFrameInspection(null);
   }
 
   async function saveEdits() {
@@ -381,8 +388,8 @@ export function StudioApp({
 
   const active = track.cues.find((c) => c.end > playback.time);
   const selectionBox =
-    selectedId && inspection
-      ? (inspection.boxes[selectedId] ?? null)
+    selectedId && frameInspection
+      ? (frameInspection.boxes[selectedId] ?? null)
       : null;
   const totalDirty = captions.count + layoutHistory.dirtyCount;
 
@@ -515,6 +522,9 @@ export function StudioApp({
                 scenes={narration.scenes}
                 sceneIndex={sceneIndex}
                 selectedId={selectedId}
+                selectedVisible={Boolean(
+                  selectedId && frameInspection?.boxes[selectedId],
+                )}
                 inspection={inspection}
                 dirtyCount={layoutHistory.dirtyCount}
                 canUndo={layoutHistory.canUndo}

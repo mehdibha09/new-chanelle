@@ -23,6 +23,7 @@ interface LayoutPanelProps {
   scenes: Scene[];
   sceneIndex: number;
   selectedId: string;
+  selectedVisible: boolean;
   inspection: InspectorFrame | null;
   dirtyCount: number;
   canUndo: boolean;
@@ -76,6 +77,7 @@ export function LayoutPanel({
   scenes,
   sceneIndex,
   selectedId,
+  selectedVisible,
   inspection,
   dirtyCount,
   canUndo,
@@ -213,6 +215,13 @@ export function LayoutPanel({
         {selectedId ? (
           <>
             <code>{selectedId}</code>
+            {!selectedVisible && (
+              <p className={styles.hiddenNote}>
+                This detail is hidden at the current frame. Scrub to the moment
+                it appears to move it on the canvas; its saved offset still
+                applies.
+              </p>
+            )}
             <div className={styles.grid}>
               <NumberField
                 label="X"
