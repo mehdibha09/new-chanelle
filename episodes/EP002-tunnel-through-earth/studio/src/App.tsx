@@ -203,27 +203,35 @@ export default function App() {
   }, [i, tab, tab ? beat : null]);
   useEffect(() => {
     if (!playing) return;
-    let id,
-      last = performance.now();
     const el = audio.current;
     if (src) {
       el.currentTime = pos.current;
       el.playbackRate = rate;
       el.play().catch(() => {});
     }
-    function tick(now) {
-      pos.current = Math.min(total, pos.current + ((now - last) * rate) / 1000);
-      last = now;
+    // Clocks, not accumulated deltas: one timestamp source, and a timer instead
+    // of requestAnimationFrame, so playback cannot stall in a background tab or
+    // step backwards when the first frame timestamp precedes this effect.
+    const from = pos.current,
+      started = performance.now();
+    const tick = () => {
+      const next = from + ((performance.now() - started) * rate) / 1000;
+      pos.current = Math.min(total, Number.isFinite(next) ? Math.max(0, next) : from);
       T(pos.current);
       if (pos.current >= total) {
         if (rec.current) finish(false);
         else P(false);
-      } else id = requestAnimationFrame(tick);
-    }
-    id = requestAnimationFrame(tick);
+        return false;
+      }
+      return true;
+    };
+    tick();
+    const id = setInterval(() => {
+      if (!tick()) clearInterval(id);
+    }, 1000 / 30);
     return () => {
-      cancelAnimationFrame(id);
-      el.pause();
+      clearInterval(id);
+      el?.pause();
     };
   }, [playing, rate, src]);
   function record() {

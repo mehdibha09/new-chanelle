@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     const rules = [
       { source: "/", headers: noStore },
       { source: "/ep002", headers: noStore },
+      { source: "/episodes/:path*", headers: noStore },
     ];
     if (process.env.NODE_ENV !== "production")
       rules.push({ source: "/:path*", headers: noStore });

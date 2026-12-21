@@ -155,6 +155,9 @@ export const scenes = [
   return { title, start, duration, beats, id: `S${pad(i + 1)}` };
 });
 export function at(t) {
+  // Never let a stray timestamp (negative, NaN, or past the end) index a scene
+  // that does not exist: every drawing call goes through this function.
+  t = Math.min(Math.max(Number.isFinite(t) ? t : 0, 0), total - 0.001);
   const i = scenes.filter((s) => s.start <= t).length - 1,
     s = scenes[i],
     beat = s.beats.find((b) => b.end > t) || s.beats[s.beats.length - 1];
