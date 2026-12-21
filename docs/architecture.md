@@ -1,6 +1,6 @@
 # Architecture
 
-The repository is a reusable film engine with one episode module per film. EP001 is the reference episode; the Studio and the standalone player consume the same engine and the same canonical narration data.
+The repository is a reusable film engine with one episode module per film. EP001 is the reference episode and EP002 is the first migrated follow-up; the Studio and the standalone player consume the same engine and the same canonical narration data.
 
 ## Module map
 
@@ -28,7 +28,8 @@ The film is always drawn deterministically from a timestamp. There is no frame-b
 
 ## Studio vs standalone
 
-- Studio: Next.js page at `/`, reads the registry's `defaultEpisode`, keeps audio clips in IndexedDB (`builder-studio-audio`), keeps caption/layout drafts in `localStorage`, and exports via `MediaRecorder`.
+- Studio: Next.js page at `/`, selects a native episode from the header switcher (or `?episode=<slug>`), keeps audio clips in IndexedDB (`builder-studio-audio`), keeps caption/layout drafts in `localStorage`, and exports via `MediaRecorder`.
+- Legacy episode entries can still point at an external studio route; `/ep002` remains available as a framed standalone route.
 - Studio saves: `POST /api/episodes/<slug>` patches caption text by `scene:beat`, normalizes the layout, copies the old files into `episodes/<slug>/02_script/backups/<timestamp>/`, then runs `node scripts/build-films.mjs`.
 - Standalone: one generated HTML file under `public/episodes/<slug>/index.html`, with bundled narration parts resolved by `resolvePartUrl`, chapter UI, SRT/TXT downloads and in-browser export.
 - Legacy pilot: `/?episode=EP000` embeds the old pilot player at `/episodes/EP000-bridge-load-test/player.html`.

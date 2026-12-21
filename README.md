@@ -1,6 +1,6 @@
 # Builder Studio
 
-Reusable Canvas 2D film engine, one episode module per film, and a Next.js editing Studio. EP001 — “How to Build a Bridge from Scratch” — is the shipped reference episode.
+Reusable Canvas 2D film engine, one episode module per film, and a Next.js editing Studio. EP001 — “How to Build a Bridge from Scratch” — is the shipped reference episode; EP002 — “Tunnel Through the Earth” — is the migrated second episode.
 
 ## Quick start
 
@@ -12,8 +12,10 @@ npm run dev
 `npm run dev` builds the standalone films first, then starts Next.js. Open:
 
 - Studio: `http://localhost:3000/`
+- Studio EP002: `http://localhost:3000/?episode=EP002-tunnel-through-earth`
 - Standalone EP001: `http://localhost:3000/episodes/EP001-bridge-from-scratch/index.html`
-- EP002 preview: `http://localhost:3000/ep002` (self-contained legacy studio build)
+- Standalone EP002: `http://localhost:3000/episodes/EP002-tunnel-through-earth/index.html`
+- EP002 framed route: `http://localhost:3000/ep002`
 - Legacy pilot: `http://localhost:3000/?episode=EP000`
 
 ## Commands
@@ -35,13 +37,14 @@ The standalone artifact is deterministic: the same sources produce the same byte
 | --- | --- |
 | `src/engine/` | Timeline, component runtime, layout model, canvas kit, captions, renderer, narration URL helper and standalone player. |
 | `src/episodes/EP001-bridge-from-scratch/` | Episode metadata, canonical narration JSON, assets, scenes, styles and standalone entry. |
-| `src/episodes/registry.ts` | Episode registry and default episode. |
+| `src/episodes/EP002-tunnel-through-earth/` | EP002 metadata, narration JSON, migrated frame renderer, assets, layout and standalone entry. |
+| `src/episodes/registry.ts` | Episode registry, header switcher entries and default episode. |
 | `src/studio/` | Studio app, caption/layout editors, components, dialogs, hooks, audio modules and CSS Modules. |
 | `src/app/` | Next.js layout and thin root page. |
 | `scripts/build-films.mjs` | Deterministic esbuild-based standalone film builder. |
 | `public/audio/EP001-native/parts/` | Local narration WAV parts (not tracked). |
 | `episodes/EP001-bridge-from-scratch/` | Scripts, QA tools, exports and archived EP001 records (closed). |
-| `episodes/EP002-tunnel-through-earth/` | EP002 script, timings, manifest and its standalone Vite studio source (legacy pipeline, not yet migrated to the engine). |
+| `episodes/EP002-tunnel-through-earth/` | EP002 source script, timings, manifest and original Vite studio, kept as reference for the migrated engine module. |
 
 ## Editing in Studio
 

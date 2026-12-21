@@ -1,14 +1,38 @@
 import { redirect } from "next/navigation";
-import { episodeEntries } from "@/episodes/registry";
+import type { Metadata } from "next";
+import {
+  defaultEpisode,
+  episodeEntries,
+  getEpisodeBySlug,
+} from "@/episodes/registry";
 import { StudioLoader } from "@/studio/StudioLoader";
+
+type StudioParams = { episode?: string | string[] };
+
+function episodeSlug(params: StudioParams) {
+  return Array.isArray(params.episode) ? params.episode[0] : params.episode;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<StudioParams>;
+}): Promise<Metadata> {
+  const slug = episodeSlug(await searchParams);
+  const episode = (slug && getEpisodeBySlug(slug)) || defaultEpisode;
+
+  return {
+    title: episode.studio.documentTitle,
+    description: episode.studio.documentDescription,
+  };
+}
 
 export default async function Studio({
   searchParams,
 }: {
-  searchParams: Promise<{ episode?: string | string[] }>;
+  searchParams: Promise<StudioParams>;
 }) {
-  const { episode } = await searchParams;
-  const slug = Array.isArray(episode) ? episode[0] : episode;
+  const slug = episodeSlug(await searchParams);
   const legacy = slug
     ? episodeEntries.find(
         (entry) => entry.kind === "legacy" && entry.slug === slug,

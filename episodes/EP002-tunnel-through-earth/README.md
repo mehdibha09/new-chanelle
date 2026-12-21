@@ -7,7 +7,8 @@
 
 | المسار | الوصف |
 |---|---|
-| `studio/` | استوديو الحلقة كتطبيق Vite + React 19 + Tailwind 4 مستقل — مصدر النص والتوقيت والرسوم |
+| `src/episodes/EP002-tunnel-through-earth/` | الحلقة في المحرك الجديد: `narration.json`، الرسوم، الأصول والتنسيق |
+| `studio/` | استوديو Vite + React الأصلي — مرجع تاريخي للرسوم والنص، لم يعد مصدر التشغيل |
 | `02_script/script_clean.txt` | النص الصافي كاملًا (٩٧ مقطعًا) للتسجيل أو النسخ إلى TTS |
 | `02_script/script_native.md` | النص نفسه مع رقم كل مقطع ووقت بدايته ونهايته |
 | `02_script/timings.json` | ١١ فصلًا × مقاطعها، مع بداية ونهاية كل مقطع |
@@ -17,22 +18,28 @@
 
 ## كيف تشاهد الحلقة
 
-- داخل الموقع: شغّل `npm run dev` في جذر المستودع ثم افتح `/ep002` (إطار) أو
+- داخل الموقع: شغّل `npm run dev` في جذر المستودع ثم افتح
+  `/?episode=EP002-tunnel-through-earth` (نفس استوديو EP001) أو
   `/episodes/EP002-tunnel-through-earth/index.html` (الفيلم منفردًا).
+- المسار `/ep002` يظل متاحًا كإطار للحلقة.
 - الملف المبني مستقل تمامًا: HTML واحد فيه JavaScript وCSS وخط Cairo، بلا npm ولا شبكة.
 
 ## كيف تطوّر الحلقة
 
+عدّل النص من استوديو المحرك الجديد، أو من
+`src/episodes/EP002-tunnel-through-earth/narration.json` مباشرة، ثم:
+
+```bash
+npm run films:build
+```
+
+استوديو Vite الأصلي بقي للرجوع إلى كود الرسم القديم فقط:
+
 ```bash
 cd episodes/EP002-tunnel-through-earth/studio
 npm ci
-npm run dev        # معاينة حيّة على منفذ Vite
-npm run build      # ينتج dist/index.html بملف واحد
+npm run dev
 ```
-
-بعد البناء انسخ `dist/index.html` إلى
-`public/episodes/EP002-tunnel-through-earth/index.html`، وأعد توليد
-`Builder-Studio-EP002.zip` إن أردت أن يعمل زر تنزيل المشروع داخل الاستوديو.
 
 - `studio/src/script.js` — النص والتوقيت. الأزمنة موزّعة تقديريًا على الفقرات بحسب أطوالها؛
   اضبطها على التسجيل النهائي.

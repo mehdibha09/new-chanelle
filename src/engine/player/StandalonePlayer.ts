@@ -163,6 +163,7 @@ export function startStandaloneFilm(episode: EpisodeDefinition) {
   /* ---------------- Narration: separate synced part files ---------------- */
   const ALL_PARTS = sceneList.flatMap((sc) => sc.parts);
   const SPEECH_PARTS = ALL_PARTS.filter((p) => p.kind === "speech");
+  const hasParts = SPEECH_PARTS.length > 0;
   let voiceTrack: AudioBuffer | null = null;
   let voiceSource: AudioBufferSourceNode | null = null;
   const partBuffers = new Map<string, AudioBuffer>();
@@ -178,21 +179,25 @@ export function startStandaloneFilm(episode: EpisodeDefinition) {
   const partUrl = (id: string) => resolvePartUrl(id, episode.audio.dir);
 
   function updateVoices() {
-    const prev = reader.value || "parts";
+    const prev = reader.value || (hasParts ? "parts" : "off");
     reader.innerHTML = "";
-    reader.add(
-      new Option(
-        `التعليق الصوتي الكامل · ${ar(SPEECH_PARTS.length)} مقطعاً`,
-        "parts",
-      ),
-    );
+    if (hasParts) {
+      reader.add(
+        new Option(
+          `التعليق الصوتي الكامل · ${ar(SPEECH_PARTS.length)} مقطعاً`,
+          "parts",
+        ),
+      );
+    }
     if (voiceTrack) {
       reader.add(new Option("تسجيل مستورد · " + fmt(voiceTrack.duration), "file"));
     }
     reader.add(new Option("بدون تعليق صوتي", "off"));
     reader.value = Array.from(reader.options).some((o) => o.value === prev)
       ? prev
-      : "parts";
+      : hasParts
+        ? "parts"
+        : "off";
     byId<HTMLButtonElement>("narrator").classList.toggle(
       "off",
       reader.value === "off",

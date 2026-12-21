@@ -2590,6 +2590,7 @@ ${c.text}
     }
     const ALL_PARTS = sceneList.flatMap((sc) => sc.parts);
     const SPEECH_PARTS = ALL_PARTS.filter((p) => p.kind === "speech");
+    const hasParts = SPEECH_PARTS.length > 0;
     let voiceTrack = null;
     let voiceSource = null;
     const partBuffers = /* @__PURE__ */ new Map();
@@ -2603,19 +2604,21 @@ ${c.text}
     let activeSchedule = 0;
     const partUrl = (id) => resolvePartUrl(id, episode2.audio.dir);
     function updateVoices() {
-      const prev = reader.value || "parts";
+      const prev = reader.value || (hasParts ? "parts" : "off");
       reader.innerHTML = "";
-      reader.add(
-        new Option(
-          `\u0627\u0644\u062A\u0639\u0644\u064A\u0642 \u0627\u0644\u0635\u0648\u062A\u064A \u0627\u0644\u0643\u0627\u0645\u0644 \xB7 ${ar(SPEECH_PARTS.length)} \u0645\u0642\u0637\u0639\u0627\u064B`,
-          "parts"
-        )
-      );
+      if (hasParts) {
+        reader.add(
+          new Option(
+            `\u0627\u0644\u062A\u0639\u0644\u064A\u0642 \u0627\u0644\u0635\u0648\u062A\u064A \u0627\u0644\u0643\u0627\u0645\u0644 \xB7 ${ar(SPEECH_PARTS.length)} \u0645\u0642\u0637\u0639\u0627\u064B`,
+            "parts"
+          )
+        );
+      }
       if (voiceTrack) {
         reader.add(new Option("\u062A\u0633\u062C\u064A\u0644 \u0645\u0633\u062A\u0648\u0631\u062F \xB7 " + fmt(voiceTrack.duration), "file"));
       }
       reader.add(new Option("\u0628\u062F\u0648\u0646 \u062A\u0639\u0644\u064A\u0642 \u0635\u0648\u062A\u064A", "off"));
-      reader.value = Array.from(reader.options).some((o) => o.value === prev) ? prev : "parts";
+      reader.value = Array.from(reader.options).some((o) => o.value === prev) ? prev : hasParts ? "parts" : "off";
       byId("narrator").classList.toggle(
         "off",
         reader.value === "off"
