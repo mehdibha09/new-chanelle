@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Captions,
   Film,
@@ -15,12 +15,18 @@ import {
 import type { FilmRenderer } from "@/engine/renderer";
 import type { Timeline as Track } from "@/engine/types";
 import { clock } from "@/studio/utils";
+import { usePersistentState } from "@/studio/hooks/usePersistentState";
 import {
   moveClip,
   trimClipLeft,
   trimClipRight,
   type AudioClip,
 } from "@/studio/audio/audioModel";
+
+const parseZoom = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) && value >= 1 && value <= 12
+    ? value
+    : null;
 
 type DragMode = "move" | "left" | "right";
 type AudioDrag = {
@@ -64,8 +70,12 @@ export default function Timeline({
   renderer: FilmRenderer;
   poster: string;
 }) {
-  const [zoom, setZoom] = useState(1),
-    area = useRef<HTMLDivElement>(null),
+  const [zoom, setZoom] = usePersistentState(
+      `builder-studio:timeline-zoom:${track.total}`,
+      1,
+      parseZoom,
+    );
+  const area = useRef<HTMLDivElement>(null),
     dragRef = useRef<AudioDrag | null>(null),
     [dragClip, setDragClip] = useState<AudioClip | null>(null);
 
@@ -102,12 +112,38 @@ export default function Timeline({
     if (!drag || drag.pointerId !== e.pointerId) return;
     e.stopPropagation();
     const dx = ((e.clientX - drag.startX) / drag.width) * track.total;
+    const threshold = Math.max(0.05, (track.total / zoom) * 0.008);
+    const points = [
+      ...track.cues.flatMap((c) => [c.start, c.end]),
+      ...clips.flatMap((c) => [c.start, c.start + c.duration]),
+    ];
+    const snap = (value: number) => {
+      let best = value;
+      let distance = threshold;
+      for (const point of points) {
+        const gap = Math.abs(point - value);
+        if (gap < distance) {
+          distance = gap;
+          best = point;
+        }
+      }
+      return best;
+    };
     let next: AudioClip;
-    if (drag.mode === "move")
-      next = moveClip(drag.origin, drag.origin.start + dx, track.total);
-    else if (drag.mode === "left")
-      next = trimClipLeft(drag.origin, dx, track.total);
-    else next = trimClipRight(drag.origin, dx, track.total);
+    if (drag.mode === "move") {
+      const start = snap(drag.origin.start + dx);
+      next = moveClip(drag.origin, start, track.total);
+    } else if (drag.mode === "left") {
+      const start = snap(drag.origin.start + dx);
+      next = trimClipLeft(drag.origin, start - drag.origin.start, track.total);
+    } else {
+      const end = snap(drag.origin.start + drag.origin.duration + dx);
+      next = trimClipRight(
+        drag.origin,
+        end - (drag.origin.start + drag.origin.duration),
+        track.total,
+      );
+    }
     drag.preview = next;
     setDragClip(next);
   }

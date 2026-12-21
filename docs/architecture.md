@@ -6,7 +6,7 @@ The repository is a reusable film engine with one episode module per film. EP001
 
 | Path | Responsibility |
 | --- | --- |
-| `src/engine/` | Episode-agnostic contracts, timeline, canvas kit, captions, renderer and narration URL resolution. |
+| `src/engine/` | Episode-agnostic contracts, timeline, component runtime, layout model, canvas kit, captions, renderer and narration URL resolution. |
 | `src/engine/player/` | Standalone browser player shell, styles and typed player controller. |
 | `src/episodes/` | One folder per episode, plus the episode registry. |
 | `src/studio/` | Builder Studio UI: app shell, components, dialogs, hooks, audio model and CSS modules. |
@@ -20,14 +20,16 @@ The repository is a reusable film engine with one episode module per film. EP001
 1. `src/episodes/<slug>/narration.json` stores the canonical scene/beat/part manifest with real timestamps.
 2. `createTimeline(narration, pace)` converts beats into timed cues and applies a reading pace.
 3. The Studio converts Studio time to source time with `sourceTime`, then calls `createRenderer(episode).renderTo`.
-4. The standalone player uses the same renderer at source time and adds the DOM caption overlay and Web Audio narration scheduler.
-5. `scripts/build-films.mjs` bundles each episode's `standalone.ts` with esbuild, inlines CSS, fonts and images, and writes a single offline HTML file.
+4. `src/engine/runtime.ts` gives every kit primitive and named group a stable component id; `src/engine/layout.ts` stores per-scene camera and per-component offsets. The renderer applies them on every frame. The Studio uses the same runtime for its ID-colour picking pass and scene tree.
+5. The standalone player uses the same renderer at source time and adds the DOM caption overlay and Web Audio narration scheduler.
+6. `scripts/build-films.mjs` bundles each episode's `standalone.ts` with esbuild, inlines CSS, fonts and images, and writes a single offline HTML file.
 
 The film is always drawn deterministically from a timestamp. There is no frame-by-frame asset sequence and no network dependency in the generated artifact.
 
 ## Studio vs standalone
 
-- Studio: Next.js page at `/`, reads the registry's `defaultEpisode`, keeps audio clips in IndexedDB (`builder-studio-audio`), and exports via `MediaRecorder`.
+- Studio: Next.js page at `/`, reads the registry's `defaultEpisode`, keeps audio clips in IndexedDB (`builder-studio-audio`), keeps caption/layout drafts in `localStorage`, and exports via `MediaRecorder`.
+- Studio saves: `POST /api/episodes/<slug>` patches caption text by `scene:beat`, normalizes the layout, copies the old files into `episodes/<slug>/02_script/backups/<timestamp>/`, then runs `node scripts/build-films.mjs`.
 - Standalone: one generated HTML file under `public/episodes/<slug>/index.html`, with bundled narration parts resolved by `resolvePartUrl`, chapter UI, SRT/TXT downloads and in-browser export.
 - Legacy pilot: `/?episode=EP000` embeds the old pilot player at `/episodes/EP000-bridge-load-test/player.html`.
 

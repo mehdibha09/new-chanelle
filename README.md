@@ -32,14 +32,21 @@ The standalone artifact is deterministic: the same sources produce the same byte
 
 | Path | Contents |
 | --- | --- |
-| `src/engine/` | Timeline, canvas kit, captions, renderer, narration URL helper and standalone player. |
+| `src/engine/` | Timeline, component runtime, layout model, canvas kit, captions, renderer, narration URL helper and standalone player. |
 | `src/episodes/EP001-bridge-from-scratch/` | Episode metadata, canonical narration JSON, assets, scenes, styles and standalone entry. |
 | `src/episodes/registry.ts` | Episode registry and default episode. |
-| `src/studio/` | Studio app, components, dialogs, hooks, audio modules and CSS Modules. |
+| `src/studio/` | Studio app, caption/layout editors, components, dialogs, hooks, audio modules and CSS Modules. |
 | `src/app/` | Next.js layout and thin root page. |
 | `scripts/build-films.mjs` | Deterministic esbuild-based standalone film builder. |
 | `public/audio/EP001-native/parts/` | Local narration WAV parts (not tracked). |
 | `episodes/EP001-bridge-from-scratch/` | Scripts, QA tools, exports and archived EP001 records (closed). |
+
+## Editing in Studio
+
+- **Captions** — search the cue list, pick a line, edit it in the box, then press **Save**. Edits stay as a local draft until saved. Saving writes the text into the episode's `narration.json`, backs up the previous file under `episodes/<slug>/02_script/backups/`, and rebuilds the standalone film.
+- **Layout** — switch to **Layout**, press the pointer button on the film, then click any drawing on the canvas or any row in the component tree. Drag it, or edit X/Y/scale/rotation/pivot in the panel. Camera X/Y/zoom can be set for the whole film or the current scene. Undo/redo works with the panel buttons or Ctrl/Cmd+Z.
+- **Drafts** — caption and layout drafts persist in `localStorage` per episode. **Discard** removes the local draft; **Save** commits both drafts to the episode source and rebuilds the film.
+- Saves run through `POST /api/episodes/<slug>` and only work in the local Next.js Studio (it writes project files).
 
 ## How it works
 

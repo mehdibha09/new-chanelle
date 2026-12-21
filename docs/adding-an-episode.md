@@ -8,6 +8,7 @@ Each film is a self-contained module under `src/episodes/<slug>/`. The engine, S
 src/episodes/<slug>/
   episode.json
   narration.json
+  layout.json        # component/camera edits saved by Studio
   index.ts
   standalone.ts
   styles.css
@@ -58,6 +59,8 @@ src/episodes/<slug>/
 }
 ```
 
+`layout.json` starts as `{"version":1,"scenes":{}}` and is written by Studio's layout editor.
+
 `narration.json` is the canonical manifest: `version`, `lead`, `total`, `speechParts`, `silenceParts`, and `scenes[]` with `i`, `tag`, `title`, `start`, `end`, `parts`, `beats`, `cues`. Beats carry `text`, `start`, `end`, `partId` and optional `silent`. Parts carry `id`, `kind`, `start`, `end`, `dur`, `pauseAfter` and optional `file`.
 
 ## 2. Add scenes
@@ -84,11 +87,13 @@ export const draw: SceneDraw = (c, L, S, sc) => {
 ```ts
 import meta from "./episode.json";
 import narration from "./narration.json";
+import layout from "./layout.json";
 import { scenes } from "./scenes/index.ts";
 
 export const episode = {
   ...meta,
   narration,
+  layout,
   scenes,
   assets: { font: "./assets/cairo.woff2", coverArt, poster },
 } satisfies EpisodeDefinition;

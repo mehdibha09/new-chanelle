@@ -9,6 +9,7 @@ import {
   valley,
   water,
 } from "../../../engine/canvas/index.ts";
+import { withGroup } from "../../../engine/runtime.ts";
 
 // A consistent river elevation for the second half of the film.
 export function riverStage(
@@ -16,14 +17,18 @@ export function riverStage(
   L: number,
   level = 660,
 ) {
-  valley(c, 290, 1630, { rim: 512, land: "#dec5a6" });
-  water(c, 290, 1630, level, L);
+  withGroup(c, "river-stage", "River stage", () => {
+    valley(c, 290, 1630, { rim: 512, land: "#dec5a6" });
+    water(c, 290, 1630, level, L);
+  });
 }
 
 export function weight(c: CanvasRenderingContext2D, x: number, y: number) {
-  line(c, x, y, x, y + 60, C.ink, 7);
-  fillRR(c, x - 57, y + 45, 114, 75, 12, C.orange, C.ink, 5);
-  txt(c, "٣٠ طن", x, y + 82, 26, C.ink);
+  withGroup(c, "weight", "Weight", () => {
+    line(c, x, y, x, y + 60, C.ink, 7);
+    fillRR(c, x - 57, y + 45, 114, 75, 12, C.orange, C.ink, 5);
+    txt(c, "٣٠ طن", x, y + 82, 26, C.ink);
+  });
 }
 
 export interface StayedOpts {
@@ -49,6 +54,7 @@ export function stayed(
     visible = 1,
   }: StayedOpts = {},
 ) {
+  withGroup(c, "stayed", "Cable-stayed bridge", () => {
   for (const x of [625, 1295]) {
     pylon(c, x, 755, 755 - (755 - top) * rise, 57);
     fillRR(c, x - 88, 706, 176, 46, 6, C.dark, C.ink, 4);
@@ -75,4 +81,5 @@ export function stayed(
     deckSide(c, 288, 1632, 500, 54, sag);
     c.restore();
   }
+  });
 }

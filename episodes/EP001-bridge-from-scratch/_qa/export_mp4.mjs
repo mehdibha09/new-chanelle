@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve('episodes/EP001-bridge-from-scratch');
@@ -141,4 +141,6 @@ try {
   try { ws?.close(); } catch {}
   if (ff && !ff.killed) { try { ff.stdin.end(); ff.kill('SIGKILL'); } catch {} }
   chrome.kill('SIGKILL');
+  await new Promise(r => setTimeout(r, 300));
+  await rm(profile, { recursive: true, force: true }).catch(() => {});
 }

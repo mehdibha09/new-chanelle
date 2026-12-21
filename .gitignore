@@ -103,3 +103,6 @@ __pycache__/
 # Blender backups
 *.blend1
 *.blend2
+
+# Studio episode save backups
+episodes/*/02_script/backups/

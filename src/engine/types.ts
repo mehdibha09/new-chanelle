@@ -1,3 +1,5 @@
+import type { FilmLayout } from "./layout.ts";
+
 export type AssetRef = string | { src: string };
 
 export interface Beat {
@@ -104,4 +106,5 @@ export interface EpisodeDefinition extends EpisodeMeta {
   narration: NarrationManifest;
   scenes: SceneDraw[];
   assets: { font: AssetRef; coverArt: AssetRef; poster: AssetRef };
+  layout: FilmLayout;
 }

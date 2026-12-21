@@ -1,18 +1,31 @@
 "use client";
-import { ChevronDown, Download, FileText, FolderOpen, Pencil } from "lucide-react";
+import {
+  ChevronDown,
+  Download,
+  FileText,
+  FolderOpen,
+  Pencil,
+  Save,
+} from "lucide-react";
 import styles from "./StudioHeader.module.css";
 import shared from "@/studio/styles/shared.module.css";
 
 export function StudioHeader({
   name,
+  dirty = 0,
+  saving = false,
   onRename,
   onNotes,
   onExport,
+  onSave,
 }: {
   name: string;
+  dirty?: number;
+  saving?: boolean;
   onRename: () => void;
   onNotes: () => void;
   onExport: () => void;
+  onSave: () => void;
 }) {
   return (
     <header className={styles.header}>
@@ -31,7 +44,21 @@ export function StudioHeader({
           <span>{name}</span>
           <Pencil size={13} />
         </button>
+        {(dirty > 0 || saving) && (
+          <span className={styles.dirty}>
+            {saving ? "Saving…" : `${dirty} unsaved`}
+          </span>
+        )}
         <div className={styles.right}>
+          <button
+            className={`${styles.save} ${dirty ? styles.saveOn : ""}`}
+            onClick={onSave}
+            disabled={!dirty || saving}
+            title="Save captions and layout to the episode"
+          >
+            <Save size={16} />
+            <span>Save</span>
+          </button>
           <button className={styles.notes} onClick={onNotes}>
             <FileText size={17} />
             <span>Project notes</span>

@@ -3,16 +3,26 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleHelp } from "lucide-react";
 import type { EpisodeDefinition } from "@/engine/types";
 import { createRenderer } from "@/engine/renderer";
-import { createTimeline } from "@/engine/timeline";
+import { createTimeline, sceneIndexAt, sourceTime } from "@/engine/timeline";
 import { buildSrtBlob } from "@/engine/captions";
+import {
+  componentTransform,
+  removeComponentTransform,
+  resetCamera,
+  setComponentTransform,
+  setSceneCamera,
+  type ComponentTransform,
+} from "@/engine/layout";
 import { drawPreview } from "@/studio/preview";
 import { assetSrc, save } from "@/studio/utils";
+import { applyCaptionDrafts, captionKey } from "@/studio/captions";
 import { startAudio, stopAudio } from "@/studio/audio/audio";
 import { AddSoundDialog } from "@/studio/audio/AddSoundDialog";
 import { AudioPanel } from "@/studio/audio/AudioPanel";
 import { StudioHeader } from "@/studio/components/StudioHeader";
 import { FilmStage } from "@/studio/components/FilmStage";
 import { CaptionsPanel } from "@/studio/components/CaptionsPanel";
+import { LayoutPanel } from "@/studio/components/LayoutPanel";
 import Timeline from "@/studio/components/Timeline";
 import { Dialog } from "@/studio/components/Dialog";
 import { ExportDialog } from "@/studio/components/dialogs/ExportDialog";
@@ -22,26 +32,97 @@ import { RenameDialog } from "@/studio/components/dialogs/RenameDialog";
 import { usePlayback } from "@/studio/hooks/usePlayback";
 import { useRecorder } from "@/studio/hooks/useRecorder";
 import { useAudioClips } from "@/studio/hooks/useAudioClips";
+import { useLayoutHistory } from "@/studio/hooks/useLayoutHistory";
+import { useCaptionDrafts } from "@/studio/hooks/useCaptionDrafts";
+import { usePersistentState } from "@/studio/hooks/usePersistentState";
 import styles from "@/studio/StudioApp.module.css";
 import shared from "@/studio/styles/shared.module.css";
+
+type Tab = "captions" | "layout" | "audio";
+const parseBoolean = (value: unknown) =>
+  typeof value === "boolean" ? value : null;
+const parseSize = (value: unknown): number | null =>
+  value === 44 || value === 52 || value === 62 ? value : null;
+const parsePace = (value: unknown): number | null =>
+  value === 1 || value === 1.25 || value === 1.5 ? value : null;
+const parseTab = (value: unknown) =>
+  value === "captions" || value === "layout" || value === "audio"
+    ? (value as Tab)
+    : null;
+
+const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
   const [pilot, setPilot] = useState("");
   const [dialog, setDialog] = useState("");
   const [name, setName] = useState(episode.studio.projectName);
-  const [cc, setCC] = useState(true);
-  const [size, setSize] = useState(52);
-  const [pace, setPace] = useState(1);
   const [rate, setRate] = useState(1);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"captions" | "audio">("captions");
+  const [editMode, setEditMode] = useState(false);
+  const [sceneIndex, setSceneIndex] = useState(0);
+  const [selectedId, setSelectedId] = useState("");
+  const [inspection, setInspection] = useState<
+    ReturnType<ReturnType<typeof createRenderer>["inspect"]> | null
+  >(null);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
+  const dragStarted = useRef(false);
 
-  const renderer = useMemo(() => createRenderer(episode), [episode]);
-  const track = useMemo(
-    () => createTimeline(episode.narration, pace),
-    [episode, pace],
+  const [cc, setCC] = usePersistentState(
+    `builder-studio:cc:${episode.slug}`,
+    true,
+    parseBoolean,
   );
+  const [size, setSize] = usePersistentState(
+    `builder-studio:size:${episode.slug}`,
+    52,
+    parseSize,
+  );
+  const [pace, setPace] = usePersistentState(
+    `builder-studio:pace:${episode.slug}`,
+    1,
+    parsePace,
+  );
+  const [tab, setTab] = usePersistentState<Tab>(
+    `builder-studio:tab:${episode.slug}`,
+    "captions",
+    parseTab,
+  );
+
+  const [savedNarration, setSavedNarration] = useState(episode.narration);
+  const originals = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const scene of savedNarration.scenes)
+      for (const [index, beat] of scene.beats.entries())
+        map[captionKey(scene.i, index)] = beat.text;
+    return map;
+  }, [savedNarration]);
+
+  const layoutHistory = useLayoutHistory({
+    slug: episode.slug,
+    initialLayout: episode.layout,
+  });
+  const captions = useCaptionDrafts({
+    slug: episode.slug,
+    originals,
+  });
+  const narration = useMemo(
+    () => applyCaptionDrafts(savedNarration, captions.drafts),
+    [savedNarration, captions.drafts],
+  );
+  const renderer = useMemo(
+    () => createRenderer({ ...episode, narration }),
+    [episode, narration],
+  );
+  const track = useMemo(
+    () => createTimeline(narration, pace),
+    [narration, pace],
+  );
+
+  useEffect(() => {
+    renderer.setLayout(layoutHistory.layout);
+  }, [renderer, layoutHistory.layout]);
 
   const recorder = useRecorder({
     canvasRef: canvas,
@@ -51,15 +132,7 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
       setDialog("");
     },
     onDrawFirstFrame: () =>
-      drawPreview(
-        canvas.current!,
-        renderer,
-        episode.narration,
-        track,
-        0,
-        cc,
-        size,
-      ),
+      drawPreview(canvas.current!, renderer, narration, track, 0, cc, size),
     onError: (message) => {
       setError(message);
       setDialog("error");
@@ -75,15 +148,7 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
     recording: recorder.recording,
     keyboardBlocked: Boolean(dialog || recorder.recording || pilot),
     onDraw: (t) =>
-      drawPreview(
-        canvas.current!,
-        renderer,
-        episode.narration,
-        track,
-        t,
-        cc,
-        size,
-      ),
+      drawPreview(canvas.current!, renderer, narration, track, t, cc, size),
     onFinish: () => {
       if (recorder.recording) recorder.finishExport();
     },
@@ -111,18 +176,29 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
 
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "z" &&
+        !["INPUT", "TEXTAREA"].includes(target.tagName)
+      ) {
+        e.preventDefault();
+        if (e.shiftKey) layoutHistory.redo();
+        else layoutHistory.undo();
+        return;
+      }
       if (e.key === "Escape") setDialog("");
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, []);
+  }, [layoutHistory]);
 
   useEffect(() => {
     if (canvas.current && !playback.playing)
       drawPreview(
         canvas.current,
         renderer,
-        episode.narration,
+        narration,
         track,
         playback.time,
         cc,
@@ -135,7 +211,28 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
     size,
     track,
     renderer,
-    episode.narration,
+    narration,
+    layoutHistory.layout,
+  ]);
+
+  useEffect(() => {
+    if (tab !== "layout" || playback.playing) return;
+    renderer.setLayout(layoutHistory.layout);
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setInspection(renderer.inspect(sourceTime(track, playback.time)));
+    } catch (err) {
+      console.error("Studio inspection failed", err);
+      setInspection(null);
+    }
+  }, [
+    tab,
+    renderer,
+    layoutHistory.layout,
+    playback.time,
+    playback.playing,
+    editMode,
+    track,
   ]);
 
   useEffect(() => {
@@ -160,7 +257,7 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
   ]);
 
   function changePace(nextPace: number) {
-    audio.clampClips(createTimeline(episode.narration, nextPace).total);
+    audio.clampClips(createTimeline(narration, nextPace).total);
     playback.reset();
     setPace(nextPace);
   }
@@ -169,7 +266,91 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
     if (recorder.startExport(audio.clips.length > 0)) playback.play();
   }
 
+  function enterLayout() {
+    playback.pause();
+    setTab("layout");
+    setSaveMessage("");
+    setSceneIndex(sceneIndexAt(narration, sourceTime(track, playback.time)));
+  }
+
+  function pickAt(x: number, y: number) {
+    renderer.setLayout(layoutHistory.layout);
+    const source = sourceTime(track, playback.time);
+    const id = renderer.pickAt(source, x, y);
+    if (!id) return null;
+    const index = sceneIndexAt(narration, source);
+    setSceneIndex(index);
+    setSelectedId(id);
+    dragStarted.current = false;
+    return {
+      id,
+      transform: componentTransform(layoutHistory.layout, index, id) ?? {},
+    };
+  }
+
+  function previewTransform(id: string, patch: ComponentTransform) {
+    if (!dragStarted.current) {
+      layoutHistory.pushHistory(layoutHistory.layout);
+      dragStarted.current = true;
+    }
+    layoutHistory.previewLayout(
+      setComponentTransform(layoutHistory.layout, sceneIndex, id, patch),
+    );
+  }
+
+  function commitTransform() {
+    dragStarted.current = false;
+    setInspection(null);
+  }
+
+  async function saveEdits() {
+    if (saving) return;
+    setSaving(true);
+    setSaveMessage("");
+    try {
+      const response = await fetch(`/api/episodes/${episode.slug}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          captions: captions.drafts,
+          layout: layoutHistory.layout,
+        }),
+      });
+      const result = (await response.json()) as {
+        error?: string;
+        savedCaptions?: number;
+        build?: string;
+      };
+      if (!response.ok)
+        throw new Error(result.error || "Could not save episode edits");
+      layoutHistory.markSaved();
+      setSavedNarration(narration);
+      captions.clearAll();
+      setSaveMessage(
+        `Saved ${result.savedCaptions ?? 0} caption edit${result.savedCaptions === 1 ? "" : "s"} and the layout. Standalone film rebuilt.`,
+      );
+    } catch (err) {
+      setSaveMessage(
+        err instanceof Error ? err.message : "Could not save episode edits",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function selectScene(index: number) {
+    playback.pause();
+    setSceneIndex(index);
+    setSelectedId("");
+    playback.seek(narration.scenes[index].start * pace + 0.05);
+  }
+
   const active = track.cues.find((c) => c.end > playback.time);
+  const selectionBox =
+    selectedId && inspection
+      ? (inspection.boxes[selectedId] ?? null)
+      : null;
+  const totalDirty = captions.count + layoutHistory.dirtyCount;
 
   if (pilot)
     return (
@@ -185,6 +366,9 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
     <>
       <StudioHeader
         name={name}
+        dirty={totalDirty}
+        saving={saving}
+        onSave={saveEdits}
         onRename={() => setDialog("rename")}
         onNotes={() => setDialog("notes")}
         onExport={() => {
@@ -202,44 +386,57 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
             playing={playback.playing}
             cc={cc}
             rate={rate}
+            editMode={editMode}
+            selectedId={selectedId}
+            selectionBox={selectionBox}
             canvasRef={canvas}
             onToggle={playback.toggle}
             onSeek={playback.seek}
-            onRate={() =>
-              setRate(
-                (
-                  {
-                    1: 1.25,
-                    1.25: 1.5,
-                    1.5: 2,
-                    2: 0.75,
-                    0.75: 1,
-                  } as Record<number, number>
-                )[rate],
-              )
-            }
+            onRate={() => {
+              const at = RATES.indexOf(rate);
+              setRate(RATES[(at + 1) % RATES.length]);
+            }}
             onToggleCaptions={() => setCC(!cc)}
+            onRestart={() => {
+              playback.reset();
+              playback.seek(0);
+            }}
+            onEditMode={(value) => {
+              if (value) {
+                playback.pause();
+                setTab("layout");
+                setSaveMessage("");
+                setSceneIndex(
+                  sceneIndexAt(narration, sourceTime(track, playback.time)),
+                );
+              }
+              setEditMode(value);
+            }}
+            onPick={pickAt}
+            onTransformPreview={previewTransform}
+            onTransformCommit={commitTransform}
           />
           <aside className={`${styles.aside} ${shared.card}`}>
             <div className={styles.tabs} role="tablist" aria-label="Studio panels">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "captions"}
-                className={tab === "captions" ? styles.active : ""}
-                onClick={() => setTab("captions")}
-              >
-                Captions
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "audio"}
-                className={tab === "audio" ? styles.active : ""}
-                onClick={() => setTab("audio")}
-              >
-                Audio{audio.clips.length ? ` · ${audio.clips.length}` : ""}
-              </button>
+              {(["captions", "layout", "audio"] as const).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === item}
+                  className={tab === item ? styles.active : ""}
+                  onClick={() => {
+                    if (item === "layout") enterLayout();
+                    else setTab(item);
+                  }}
+                >
+                  {item === "captions"
+                    ? `Captions${captions.count ? ` · ${captions.count}` : ""}`
+                    : item === "layout"
+                      ? `Layout${layoutHistory.dirtyCount ? ` · ${layoutHistory.dirtyCount}` : ""}`
+                      : `Audio${audio.clips.length ? ` · ${audio.clips.length}` : ""}`}
+                </button>
+              ))}
             </div>
             {tab === "captions" ? (
               <CaptionsPanel
@@ -248,13 +445,86 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
                 cc={cc}
                 size={size}
                 pace={pace}
+                drafts={captions.drafts}
+                originals={originals}
+                saving={saving}
+                message={saveMessage}
                 onToggleCaptions={() => setCC(!cc)}
                 onPace={changePace}
                 onSize={setSize}
                 onSeek={playback.seek}
+                onDraft={captions.setDraft}
+                onClearDraft={captions.clearDraft}
+                onSave={saveEdits}
+                onDiscard={() => {
+                  captions.clearAll();
+                  setSaveMessage("");
+                }}
                 onDownload={() =>
                   save(buildSrtBlob(track), episode.studio.srtName)
                 }
+              />
+            ) : tab === "layout" ? (
+              <LayoutPanel
+                layout={layoutHistory.layout}
+                scenes={narration.scenes}
+                sceneIndex={sceneIndex}
+                selectedId={selectedId}
+                inspection={inspection}
+                dirtyCount={layoutHistory.dirtyCount}
+                canUndo={layoutHistory.canUndo}
+                canRedo={layoutHistory.canRedo}
+                saving={saving}
+                message={saveMessage}
+                onScene={selectScene}
+                onSelect={(id) => {
+                  playback.pause();
+                  setSelectedId(id);
+                }}
+                onTransform={(id, patch) =>
+                  layoutHistory.setLayout(
+                    setComponentTransform(
+                      layoutHistory.layout,
+                      sceneIndex,
+                      id,
+                      patch,
+                    ),
+                  )
+                }
+                onResetComponent={(id) =>
+                  layoutHistory.setLayout(
+                    removeComponentTransform(
+                      layoutHistory.layout,
+                      sceneIndex,
+                      id,
+                    ),
+                  )
+                }
+                onCamera={(target, patch) =>
+                  layoutHistory.setLayout(
+                    setSceneCamera(
+                      layoutHistory.layout,
+                      target === "global" ? null : sceneIndex,
+                      patch,
+                    ),
+                  )
+                }
+                onResetCamera={(target) =>
+                  layoutHistory.setLayout(
+                    resetCamera(
+                      layoutHistory.layout,
+                      target === "global" ? null : sceneIndex,
+                    ),
+                  )
+                }
+                onUndo={layoutHistory.undo}
+                onRedo={layoutHistory.redo}
+                onSave={saveEdits}
+                onDiscard={() => {
+                  layoutHistory.discard();
+                  setSelectedId("");
+                  setSaveMessage("");
+                }}
               />
             ) : (
               <AudioPanel

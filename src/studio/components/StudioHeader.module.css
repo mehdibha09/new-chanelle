@@ -138,3 +138,51 @@
     width: 19px;
   }
 }
+
+.dirty {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #4a3828;
+  background: #2c2118;
+  color: #ffb17a;
+  font-size: 10.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.save {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #3a3b43;
+  color: #8c8e98;
+  font-size: 12px;
+  font-weight: 600;
+}
+.save:disabled {
+  opacity: 0.45;
+}
+.saveOn {
+  color: #16120f;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.saveOn:hover {
+  background: #ff9363;
+  color: #16120f;
+}
+.save svg {
+  width: 15px;
+}
+@media (max-width: 710px) {
+  .save span {
+    display: none;
+  }
+  .save {
+    padding: 0 9px;
+  }
+}
