@@ -2,6 +2,7 @@ import type { NarrationManifest } from "../../../engine/types.ts";
 import type { SceneDraw } from "../../../engine/types.ts";
 import { clamp, seg, lerp, rnd } from "../../../engine/canvas/math.ts";
 import { sceneIndexAt } from "../../../engine/timeline.ts";
+import { withComponent, withGroup } from "../../../engine/runtime.ts";
 import narrationData from "../narration.json";
 
 const narration = narrationData as unknown as NarrationManifest;
@@ -58,22 +59,48 @@ export function drawFrame(
       c.stroke(q);
     }
   }
-  function path(d: any, f: any = null, s: any = ink, w: any = 3) {
-    paint(new Path2D(d), f, s, w);
+  function hashString(value: string) {
+    let hash = 2166136261;
+    for (let index = 0; index < value.length; index++) {
+      hash ^= value.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(36);
   }
-  function circle(x: any, y: any, r: any, f: any, s: any = ink, w: any = 3) {
-    let q = new Path2D();
+  function path(d: any, f: any = null, s: any = ink, w: any = 3) {
+    return withComponent(
+      c,
+      `path-${hashString(String(d))}-${String(f ?? "none")}-${String(s ?? "none")}`,
+      "Shape",
+      () => paint(new Path2D(d), f, s, w),
+    );
+  }
+  function rawCircle(x: any, y: any, r: any, f: any, s: any = ink, w: any = 3) {
+    const q = new Path2D();
     q.arc(x, y, Math.max(0, r), 0, 2 * pi);
     paint(q, f, s, w);
     return q;
   }
+  function circle(x: any, y: any, r: any, f: any, s: any = ink, w: any = 3) {
+    return withComponent(
+      c,
+      `circle-${String(f ?? "none")}-${String(s ?? "none")}`,
+      "Circle",
+      () => rawCircle(x, y, r, f, s, w),
+    );
+  }
   function group(x: any, y: any, z: any, a: any, fn: any) {
-    c.save();
-    c.translate(x, y);
-    c.scale(z, z);
-    c.rotate(a);
-    fn();
-    c.restore();
+    return withGroup(c, "group", "Group", () => {
+      c.save();
+      try {
+        c.translate(x, y);
+        c.scale(z, z);
+        c.rotate(a);
+        fn();
+      } finally {
+        c.restore();
+      }
+    });
   }
   function line(x: any, y: any, X: any, Y: any, s: any = ink, w: any = 3) {
     path(`M${x} ${y}L${X} ${Y}`, null, s, w);
@@ -85,11 +112,13 @@ export function drawFrame(
     );
   }
   function text(str: any, x: any, y: any, size: any = 25, color: any = ink) {
-    c.fillStyle = color;
-    c.font = `800 ${size}px Cairo,Arial`;
-    c.textAlign = "center";
-    c.direction = /[ء-ي]/.test(str) ? "rtl" : "ltr";
-    c.fillText(str, x, y);
+    return withComponent(c, `text-${size}`, `Text · ${str}`, () => {
+      c.fillStyle = color;
+      c.font = `800 ${size}px Cairo,Arial`;
+      c.textAlign = "center";
+      c.direction = /[ء-ي]/.test(str) ? "rtl" : "ltr";
+      c.fillText(str, x, y);
+    });
   }
   // a short camera shake and a white flash on the beats that hit something
   const hits = [[1, 5.5, 4], [2, 6, 4.5], [3, 6.1, 5.5], [8, 3.7, 5], [10, 4.9, 3.5]];
@@ -104,7 +133,7 @@ export function drawFrame(
   if (!thumb)
     for (let x = 0; x < 960; x += 22)
       for (let y = 0; y < 540; y += 22)
-        circle(x + 7, y + 6, 1.15, "#dadbd8", null);
+        rawCircle(x + 7, y + 6, 1.15, "#dadbd8", null);
   if (shake > 0.05 && !thumb) {
     c.save();
     c.translate(Math.sin(t * 71) * shake, Math.cos(t * 59) * shake * 0.8);
@@ -314,7 +343,7 @@ export function drawFrame(
       circle(0, 0, [181, 171, 153, 97, 43][j], f, ink, 3);
     for (let j = 0; j < 90; j++) {
       let r = 50 + rnd(j) * 114;
-      circle(
+      rawCircle(
         Math.cos(j) * r,
         Math.sin(j) * r,
         2 + rnd(j + 4) * 2,

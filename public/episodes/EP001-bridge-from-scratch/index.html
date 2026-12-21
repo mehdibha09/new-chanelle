@@ -1954,54 +1954,71 @@ ${c.text}
     c.restore();
   }
   function truck(c, x, y, s = 1, o = {}) {
+    const part = (key, name, draw20) => withComponent(c, key, name, draw20);
     c.save();
     c.translate(x, y);
     c.rotate(o.rot || 0);
     c.scale(s, s);
     if (o.a !== void 0) c.globalAlpha = o.a;
     if (o.shadow !== false) {
-      c.fillStyle = "rgba(32,36,42,.16)";
-      c.beginPath();
-      c.ellipse(0, 3, 104, 9, 0, 0, 7);
-      c.fill();
+      part("truck-shadow", "Truck shadow", () => {
+        c.fillStyle = "rgba(32,36,42,.16)";
+        c.beginPath();
+        c.ellipse(0, 3, 104, 9, 0, 0, 7);
+        c.fill();
+      });
     }
-    c.fillStyle = C.ink;
-    rr(c, -92, -32, 184, 11, 4);
-    c.fill();
-    fillRR(c, -102, -112, 106, 82, 9, o.body || "#EBE6DB", C.ink, 4.5);
-    c.fillStyle = "rgba(32,36,42,.08)";
-    c.fillRect(-96, -66, 94, 3);
-    fillRR(c, -90, -100, 26, 18, 5, C.orange, null);
-    fillRR(c, 8, -96, 86, 66, 11, o.cab || C.orange, C.ink, 4.5);
-    fillRR(c, 44, -89, 40, 25, 6, "#CDE9F0", C.ink, 3);
-    fillRR(c, 13, -57, 76, 9, 3, "rgba(32,36,42,.18)", null);
-    fillRR(c, 88, -56, 10, 9, 3, "#FFF3C4", C.ink, 2.5);
+    part("truck-chassis", "Chassis", () => {
+      c.fillStyle = C.ink;
+      rr(c, -92, -32, 184, 11, 4);
+      c.fill();
+    });
+    part("truck-body", "Truck body", () => {
+      fillRR(c, -102, -112, 106, 82, 9, o.body || "#EBE6DB", C.ink, 4.5);
+      c.fillStyle = "rgba(32,36,42,.08)";
+      c.fillRect(-96, -66, 94, 3);
+      fillRR(c, -90, -100, 26, 18, 5, C.orange, null);
+    });
+    part("truck-cab", "Cab", () => {
+      fillRR(c, 8, -96, 86, 66, 11, o.cab || C.orange, C.ink, 4.5);
+      fillRR(c, 44, -89, 40, 25, 6, "#CDE9F0", C.ink, 3);
+      fillRR(c, 13, -57, 76, 9, 3, "rgba(32,36,42,.18)", null);
+      fillRR(c, 88, -56, 10, 9, 3, "#FFF3C4", C.ink, 2.5);
+    });
     const spin = o.spin || 0;
     for (const wx of [-62, 64]) {
-      c.fillStyle = C.ink;
-      c.beginPath();
-      c.arc(wx, -25, 25, 0, 7);
-      c.fill();
-      c.fillStyle = "#B9BEC6";
-      c.beginPath();
-      c.arc(wx, -25, 10, 0, 7);
-      c.fill();
-      c.save();
-      c.translate(wx, -25);
-      c.rotate(spin);
-      c.strokeStyle = C.ink;
-      c.lineWidth = 4;
-      c.lineCap = "round";
-      for (let k = 0; k < 3; k++) {
+      part("truck-wheel", "Wheel", () => {
+        c.fillStyle = C.ink;
         c.beginPath();
-        const aa = k * 2.094;
-        c.moveTo(Math.cos(aa) * 11, Math.sin(aa) * 11);
-        c.lineTo(Math.cos(aa) * 21, Math.sin(aa) * 21);
-        c.stroke();
-      }
-      c.restore();
+        c.arc(wx, -25, 25, 0, 7);
+        c.fill();
+        c.fillStyle = "#B9BEC6";
+        c.beginPath();
+        c.arc(wx, -25, 10, 0, 7);
+        c.fill();
+        c.save();
+        c.translate(wx, -25);
+        c.rotate(spin);
+        c.strokeStyle = C.ink;
+        c.lineWidth = 4;
+        c.lineCap = "round";
+        for (let k = 0; k < 3; k++) {
+          c.beginPath();
+          const aa = k * 2.094;
+          c.moveTo(Math.cos(aa) * 11, Math.sin(aa) * 11);
+          c.lineTo(Math.cos(aa) * 21, Math.sin(aa) * 21);
+          c.stroke();
+        }
+        c.restore();
+      });
     }
-    if (o.wings) drawTruckWings(c, o.wings, o.prop || 0);
+    if (o.wings) {
+      part(
+        "truck-wings",
+        "Wings",
+        () => drawTruckWings(c, o.wings, o.prop || 0)
+      );
+    }
     c.restore();
   }
   function drawTruckWings(c, w, prop) {

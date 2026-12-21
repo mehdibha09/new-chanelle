@@ -15,6 +15,7 @@ import {
   type ComponentTransform,
 } from "@/engine/layout";
 import { drawPreview } from "@/studio/preview";
+import { mergeInspections } from "@/studio/inspection";
 import { assetSrc, save } from "@/studio/utils";
 import { applyCaptionDrafts, captionKey } from "@/studio/captions";
 import { startAudio, stopAudio } from "@/studio/audio/audio";
@@ -239,8 +240,16 @@ export function StudioApp({
     if (tab !== "layout" || playback.playing) return;
     renderer.setLayout(layoutHistory.layout);
     try {
+      const source = sourceTime(track, playback.time);
+      const scene = narration.scenes[sceneIndexAt(narration, source)];
+      const times = [
+        scene.start + 0.001,
+        ...scene.beats.map((beat) => (beat.start + beat.end) / 2),
+        scene.end - 0.001,
+      ];
+      const frames = times.map((time) => renderer.inspect(time));
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setInspection(renderer.inspect(sourceTime(track, playback.time)));
+      setInspection(mergeInspections(frames));
     } catch (err) {
       console.error("Studio inspection failed", err);
       setInspection(null);
@@ -253,6 +262,7 @@ export function StudioApp({
     playback.playing,
     editMode,
     track,
+    narration,
   ]);
 
   useEffect(() => {

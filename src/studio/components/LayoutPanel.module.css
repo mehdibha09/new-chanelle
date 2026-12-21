@@ -64,6 +64,37 @@
 .sceneSelect select {
   direction: ltr;
 }
+.filters {
+  display: flex;
+  gap: 4px;
+}
+.filters button {
+  flex: 1;
+  min-height: 30px;
+  border: 1px solid #34353c;
+  border-radius: 7px;
+  background: #202126;
+  color: #9d9fa8;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+.filters button small {
+  margin-left: 3px;
+  color: #777984;
+  font-size: 9.5px;
+}
+.filters button:hover {
+  border-color: #4a4b54;
+  color: #d6d7dc;
+}
+.filterOn {
+  background: #33261d !important;
+  border-color: #6a452a !important;
+  color: #ffb17a !important;
+}
+.filterOn small {
+  color: #c9895e !important;
+}
 .tree {
   height: clamp(140px, 18vh, 210px);
   overflow: auto;

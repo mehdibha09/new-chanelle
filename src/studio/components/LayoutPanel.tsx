@@ -95,21 +95,25 @@ export function LayoutPanel({
   onDiscard,
 }: LayoutPanelProps) {
   const [query, setQuery] = useState("");
+  const [kindFilter, setKindFilter] = useState<"all" | "group" | "element">(
+    "all",
+  );
   const scene = scenes[sceneIndex];
   const transform = componentTransform(layout, sceneIndex, selectedId) ?? {};
   const sceneCam = sceneCamera(layout, sceneIndex) ?? {};
   const globalCam = layout.camera ?? {};
+  const allNodes = useMemo(() => inspection?.nodes ?? [], [inspection]);
   const nodes = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const list = inspection?.nodes ?? [];
-    return needle
-      ? list.filter(
-          (node) =>
-            node.name.toLowerCase().includes(needle) ||
-            node.id.toLowerCase().includes(needle),
-        )
-      : list;
-  }, [inspection, query]);
+    return allNodes.filter((node) => {
+      if (kindFilter !== "all" && node.kind !== kindFilter) return false;
+      if (!needle) return true;
+      return (
+        node.name.toLowerCase().includes(needle) ||
+        node.id.toLowerCase().includes(needle)
+      );
+    });
+  }, [allNodes, kindFilter, query]);
 
   return (
     <div className={`${shared.settings} ${styles.panel}`}>
@@ -125,8 +129,9 @@ export function LayoutPanel({
         </span>
       </div>
       <p className={styles.hint}>
-        Pick anything on the film, then move or scale that layer. Offsets are
-        saved to the episode and rebuilt into the standalone film.
+        Pick anything on the film, or choose any detail that appears anywhere
+        in this scene. Offsets are saved to the episode and rebuilt into the
+        standalone film.
       </p>
 
       <label className={styles.sceneSelect}>
@@ -151,6 +156,33 @@ export function LayoutPanel({
           placeholder="Find a component"
           aria-label="Find a component"
         />
+      </div>
+
+      <div className={styles.filters} role="group" aria-label="Component type">
+        {(
+          [
+            ["all", "All", allNodes.length],
+            [
+              "group",
+              "Groups",
+              allNodes.filter((node) => node.kind === "group").length,
+            ],
+            [
+              "element",
+              "Details",
+              allNodes.filter((node) => node.kind === "element").length,
+            ],
+          ] as const
+        ).map(([value, label, count]) => (
+          <button
+            key={value}
+            className={kindFilter === value ? styles.filterOn : ""}
+            onClick={() => setKindFilter(value)}
+            aria-pressed={kindFilter === value}
+          >
+            {label} <small>{count}</small>
+          </button>
+        ))}
       </div>
 
       <div className={styles.tree} role="listbox" aria-label="Scene components">

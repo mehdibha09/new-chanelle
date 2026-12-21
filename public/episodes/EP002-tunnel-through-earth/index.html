@@ -1938,54 +1938,71 @@ ${c.text}
     c.restore();
   }
   function truck(c, x, y, s = 1, o = {}) {
+    const part = (key, name, draw) => withComponent(c, key, name, draw);
     c.save();
     c.translate(x, y);
     c.rotate(o.rot || 0);
     c.scale(s, s);
     if (o.a !== void 0) c.globalAlpha = o.a;
     if (o.shadow !== false) {
-      c.fillStyle = "rgba(32,36,42,.16)";
-      c.beginPath();
-      c.ellipse(0, 3, 104, 9, 0, 0, 7);
-      c.fill();
+      part("truck-shadow", "Truck shadow", () => {
+        c.fillStyle = "rgba(32,36,42,.16)";
+        c.beginPath();
+        c.ellipse(0, 3, 104, 9, 0, 0, 7);
+        c.fill();
+      });
     }
-    c.fillStyle = C.ink;
-    rr(c, -92, -32, 184, 11, 4);
-    c.fill();
-    fillRR(c, -102, -112, 106, 82, 9, o.body || "#EBE6DB", C.ink, 4.5);
-    c.fillStyle = "rgba(32,36,42,.08)";
-    c.fillRect(-96, -66, 94, 3);
-    fillRR(c, -90, -100, 26, 18, 5, C.orange, null);
-    fillRR(c, 8, -96, 86, 66, 11, o.cab || C.orange, C.ink, 4.5);
-    fillRR(c, 44, -89, 40, 25, 6, "#CDE9F0", C.ink, 3);
-    fillRR(c, 13, -57, 76, 9, 3, "rgba(32,36,42,.18)", null);
-    fillRR(c, 88, -56, 10, 9, 3, "#FFF3C4", C.ink, 2.5);
+    part("truck-chassis", "Chassis", () => {
+      c.fillStyle = C.ink;
+      rr(c, -92, -32, 184, 11, 4);
+      c.fill();
+    });
+    part("truck-body", "Truck body", () => {
+      fillRR(c, -102, -112, 106, 82, 9, o.body || "#EBE6DB", C.ink, 4.5);
+      c.fillStyle = "rgba(32,36,42,.08)";
+      c.fillRect(-96, -66, 94, 3);
+      fillRR(c, -90, -100, 26, 18, 5, C.orange, null);
+    });
+    part("truck-cab", "Cab", () => {
+      fillRR(c, 8, -96, 86, 66, 11, o.cab || C.orange, C.ink, 4.5);
+      fillRR(c, 44, -89, 40, 25, 6, "#CDE9F0", C.ink, 3);
+      fillRR(c, 13, -57, 76, 9, 3, "rgba(32,36,42,.18)", null);
+      fillRR(c, 88, -56, 10, 9, 3, "#FFF3C4", C.ink, 2.5);
+    });
     const spin = o.spin || 0;
     for (const wx of [-62, 64]) {
-      c.fillStyle = C.ink;
-      c.beginPath();
-      c.arc(wx, -25, 25, 0, 7);
-      c.fill();
-      c.fillStyle = "#B9BEC6";
-      c.beginPath();
-      c.arc(wx, -25, 10, 0, 7);
-      c.fill();
-      c.save();
-      c.translate(wx, -25);
-      c.rotate(spin);
-      c.strokeStyle = C.ink;
-      c.lineWidth = 4;
-      c.lineCap = "round";
-      for (let k = 0; k < 3; k++) {
+      part("truck-wheel", "Wheel", () => {
+        c.fillStyle = C.ink;
         c.beginPath();
-        const aa = k * 2.094;
-        c.moveTo(Math.cos(aa) * 11, Math.sin(aa) * 11);
-        c.lineTo(Math.cos(aa) * 21, Math.sin(aa) * 21);
-        c.stroke();
-      }
-      c.restore();
+        c.arc(wx, -25, 25, 0, 7);
+        c.fill();
+        c.fillStyle = "#B9BEC6";
+        c.beginPath();
+        c.arc(wx, -25, 10, 0, 7);
+        c.fill();
+        c.save();
+        c.translate(wx, -25);
+        c.rotate(spin);
+        c.strokeStyle = C.ink;
+        c.lineWidth = 4;
+        c.lineCap = "round";
+        for (let k = 0; k < 3; k++) {
+          c.beginPath();
+          const aa = k * 2.094;
+          c.moveTo(Math.cos(aa) * 11, Math.sin(aa) * 11);
+          c.lineTo(Math.cos(aa) * 21, Math.sin(aa) * 21);
+          c.stroke();
+        }
+        c.restore();
+      });
     }
-    if (o.wings) drawTruckWings(c, o.wings, o.prop || 0);
+    if (o.wings) {
+      part(
+        "truck-wings",
+        "Wings",
+        () => drawTruckWings(c, o.wings, o.prop || 0)
+      );
+    }
     c.restore();
   }
   function drawTruckWings(c, w, prop) {
@@ -4106,22 +4123,48 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
         c.stroke(q);
       }
     }
-    function path(d, f = null, s = ink, w = 3) {
-      paint(new Path2D(d), f, s, w);
+    function hashString(value) {
+      let hash = 2166136261;
+      for (let index = 0; index < value.length; index++) {
+        hash ^= value.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(36);
     }
-    function circle(x, y, r, f, s = ink, w = 3) {
-      let q = new Path2D();
+    function path(d, f = null, s = ink, w = 3) {
+      return withComponent(
+        c,
+        `path-${hashString(String(d))}-${String(f ?? "none")}-${String(s ?? "none")}`,
+        "Shape",
+        () => paint(new Path2D(d), f, s, w)
+      );
+    }
+    function rawCircle(x, y, r, f, s = ink, w = 3) {
+      const q = new Path2D();
       q.arc(x, y, Math.max(0, r), 0, 2 * pi);
       paint(q, f, s, w);
       return q;
     }
+    function circle(x, y, r, f, s = ink, w = 3) {
+      return withComponent(
+        c,
+        `circle-${String(f ?? "none")}-${String(s ?? "none")}`,
+        "Circle",
+        () => rawCircle(x, y, r, f, s, w)
+      );
+    }
     function group(x, y, z, a, fn) {
-      c.save();
-      c.translate(x, y);
-      c.scale(z, z);
-      c.rotate(a);
-      fn();
-      c.restore();
+      return withGroup(c, "group", "Group", () => {
+        c.save();
+        try {
+          c.translate(x, y);
+          c.scale(z, z);
+          c.rotate(a);
+          fn();
+        } finally {
+          c.restore();
+        }
+      });
     }
     function line3(x, y, X, Y, s = ink, w = 3) {
       path(`M${x} ${y}L${X} ${Y}`, null, s, w);
@@ -4137,11 +4180,13 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
       );
     }
     function text(str, x, y, size = 25, color = ink) {
-      c.fillStyle = color;
-      c.font = `800 ${size}px Cairo,Arial`;
-      c.textAlign = "center";
-      c.direction = /[ء-ي]/.test(str) ? "rtl" : "ltr";
-      c.fillText(str, x, y);
+      return withComponent(c, `text-${size}`, `Text \xB7 ${str}`, () => {
+        c.fillStyle = color;
+        c.font = `800 ${size}px Cairo,Arial`;
+        c.textAlign = "center";
+        c.direction = /[ء-ي]/.test(str) ? "rtl" : "ltr";
+        c.fillText(str, x, y);
+      });
     }
     const hits = [[1, 5.5, 4], [2, 6, 4.5], [3, 6.1, 5.5], [8, 3.7, 5], [10, 4.9, 3.5]];
     let shakeFrame = false;
@@ -4155,7 +4200,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
     if (!thumb)
       for (let x = 0; x < 960; x += 22)
         for (let y = 0; y < 540; y += 22)
-          circle(x + 7, y + 6, 1.15, "#dadbd8", null);
+          rawCircle(x + 7, y + 6, 1.15, "#dadbd8", null);
     if (shake > 0.05 && !thumb) {
       c.save();
       c.translate(Math.sin(t * 71) * shake, Math.cos(t * 59) * shake * 0.8);
@@ -4356,7 +4401,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
         circle(0, 0, [181, 171, 153, 97, 43][j], f, ink, 3);
       for (let j = 0; j < 90; j++) {
         let r = 50 + rnd(j) * 114;
-        circle(
+        rawCircle(
           Math.cos(j) * r,
           Math.sin(j) * r,
           2 + rnd(j + 4) * 2,
