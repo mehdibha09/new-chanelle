@@ -45,6 +45,7 @@ export interface FilmRenderer {
   setLayout(layout: FilmLayout): void;
   getLayout(): FilmLayout;
   inspect(sourceT: number, width?: number, height?: number): InspectorFrame;
+  inspectNodes(sourceT: number): ComponentNode[];
   pickAt(sourceT: number, x: number, y: number): string | null;
 }
 
@@ -173,6 +174,27 @@ export function createRenderer(
     return { sceneIndex: idx, time: t, nodes, boxes, transforms };
   }
 
+  function inspectNodes(sourceT: number): ComponentNode[] {
+    if (typeof document === "undefined") {
+      throw new Error("Inspector requires a DOM canvas");
+    }
+    const t = normT(sourceT);
+    const canvas = document.createElement("canvas");
+    canvas.width = 960;
+    canvas.height = 540;
+    const target = canvas.getContext("2d");
+    if (!target) throw new Error("2D canvas context is unavailable");
+    const pick = createPickRegistry();
+    const proxy = createPickContext(target, pick);
+    target.setTransform(1, 0, 0, 1, 0, 0);
+    target.clearRect(0, 0, 960, 540);
+    target.save();
+    target.scale(960 / W, 540 / H);
+    const { nodes } = paintScene(proxy, t, "pick", pick);
+    target.restore();
+    return nodes;
+  }
+
   function pickAt(sourceT: number, x: number, y: number): string | null {
     if (typeof document === "undefined") {
       throw new Error("Inspector requires a DOM canvas");
@@ -208,6 +230,7 @@ export function createRenderer(
       return layout;
     },
     inspect,
+    inspectNodes,
     pickAt,
   };
 }

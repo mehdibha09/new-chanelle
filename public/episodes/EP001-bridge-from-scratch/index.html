@@ -2447,6 +2447,26 @@ ${c.text}
       }
       return { sceneIndex: idx, time: t, nodes, boxes, transforms };
     }
+    function inspectNodes(sourceT) {
+      if (typeof document === "undefined") {
+        throw new Error("Inspector requires a DOM canvas");
+      }
+      const t = normT(sourceT);
+      const canvas = document.createElement("canvas");
+      canvas.width = 960;
+      canvas.height = 540;
+      const target = canvas.getContext("2d");
+      if (!target) throw new Error("2D canvas context is unavailable");
+      const pick = createPickRegistry();
+      const proxy = createPickContext(target, pick);
+      target.setTransform(1, 0, 0, 1, 0, 0);
+      target.clearRect(0, 0, 960, 540);
+      target.save();
+      target.scale(960 / W, 540 / H);
+      const { nodes } = paintScene(proxy, t, "pick", pick);
+      target.restore();
+      return nodes;
+    }
     function pickAt(sourceT, x, y) {
       if (typeof document === "undefined") {
         throw new Error("Inspector requires a DOM canvas");
@@ -2481,6 +2501,7 @@ ${c.text}
         return layout;
       },
       inspect,
+      inspectNodes,
       pickAt
     };
   }
@@ -3027,7 +3048,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
     }
     function tick(ts) {
       if (!playing) return;
-      if (ts - lastFrame >= 28) {
+      if (ts - lastFrame >= 16) {
         lastFrame = ts;
         position = anchor + Math.max(0, ts - started) * speed / 1e3;
         if (position >= TOTAL - 1e-3) {

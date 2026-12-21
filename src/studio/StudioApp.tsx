@@ -256,7 +256,13 @@ export function StudioApp({
         ...scene.beats.map((beat) => (beat.start + beat.end) / 2),
         scene.end - 0.001,
       ];
-      const frames = times.map((time) => renderer.inspect(time));
+      const frames = times.map((time) => ({
+        sceneIndex,
+        time,
+        nodes: renderer.inspectNodes(time),
+        boxes: {},
+        transforms: {},
+      }));
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setInspection(mergeInspections(frames));
     } catch (err) {

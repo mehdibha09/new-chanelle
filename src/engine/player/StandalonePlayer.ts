@@ -625,7 +625,7 @@ export function startStandaloneFilm(episode: EpisodeDefinition) {
   }
   function tick(ts: number) {
     if (!playing) return;
-    if (ts - lastFrame >= 28) {
+    if (ts - lastFrame >= 16) {
       lastFrame = ts;
       position = anchor + (Math.max(0, ts - started) * speed) / 1000;
       if (position >= TOTAL - 0.001) {

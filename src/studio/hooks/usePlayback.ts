@@ -87,7 +87,7 @@ export function usePlayback({
       const elapsed = performance.now() / 1000 - start;
       const t = Math.min(totalRef.current, initial + elapsed * scale);
       position.current = t;
-      if (elapsed - last >= 1 / 35) {
+      if (elapsed - last >= 1 / 60) {
         drawRef.current(t);
         last = elapsed;
       }
