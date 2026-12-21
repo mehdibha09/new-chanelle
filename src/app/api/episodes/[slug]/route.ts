@@ -1,5 +1,13 @@
 import { execFile } from "node:child_process";
-import { mkdir, readFile, writeFile, copyFile, rm } from "node:fs/promises";
+import {
+  mkdir,
+  readFile,
+  writeFile,
+  copyFile,
+  rm,
+  readdir,
+  stat,
+} from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { normalizeLayout } from "@/engine/layout";
@@ -39,6 +47,80 @@ function patchNarration(
   };
 }
 
+function roots(slug: string) {
+  const root = process.cwd();
+  return {
+    root,
+    sourceDir: path.join(root, "src", "episodes", slug),
+    projectDir: path.join(root, "episodes", slug),
+  };
+}
+
+async function buildFilm(root: string) {
+  const { stdout, stderr } = await run(process.execPath, ["scripts/build-films.mjs"], {
+    cwd: root,
+    timeout: 120_000,
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  return `${stdout}${stderr}`.trim();
+}
+
+async function backupCurrent(
+  projectDir: string,
+  narrationPath: string,
+  layoutPath: string,
+) {
+  const backupDir = path.join(projectDir, "02_script", "backups", stamp());
+  await mkdir(backupDir, { recursive: true });
+  await copyFile(narrationPath, path.join(backupDir, "narration.json")).catch(
+    () => undefined,
+  );
+  await copyFile(layoutPath, path.join(backupDir, "layout.json")).catch(
+    () => undefined,
+  );
+  return backupDir;
+}
+
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ slug: string }> },
+) {
+  const { slug } = await params;
+  if (!SLUG.test(slug)) {
+    return Response.json({ error: "Invalid episode slug" }, { status: 400 });
+  }
+  const { root, projectDir } = roots(slug);
+  const dir = path.join(projectDir, "02_script", "backups");
+  let names: string[] = [];
+  try {
+    names = await readdir(dir);
+  } catch {
+    names = [];
+  }
+  const backups = await Promise.all(
+    names
+      .filter((name) => /^[A-Za-z0-9._-]+$/.test(name))
+      .map(async (id) => {
+        try {
+          const info = await stat(path.join(dir, id));
+          return {
+            id,
+            createdAt: info.mtime.toISOString(),
+          };
+        } catch {
+          return null;
+        }
+      }),
+  );
+  return Response.json({
+    ok: true,
+    backups: backups
+      .filter((item): item is { id: string; createdAt: string } => !!item)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    root: path.relative(root, dir),
+  });
+}
+
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -54,11 +136,74 @@ export async function POST(
   const narrationPath = path.join(sourceDir, "narration.json");
   const layoutPath = path.join(sourceDir, "layout.json");
 
-  let body: { captions?: unknown; layout?: unknown };
+  let body: {
+    captions?: unknown;
+    layout?: unknown;
+    action?: string;
+    backup?: string;
+  };
   try {
     body = (await request.json()) as typeof body;
   } catch {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (body.action === "restore") {
+    const backup = body.backup ?? "";
+    if (!/^[A-Za-z0-9._-]+$/.test(backup)) {
+      return Response.json({ error: "Invalid backup id" }, { status: 400 });
+    }
+    const base = path.join(projectDir, "02_script", "backups");
+    const backupDir = path.resolve(base, backup);
+    if (!backupDir.startsWith(path.resolve(base) + path.sep)) {
+      return Response.json({ error: "Invalid backup id" }, { status: 400 });
+    }
+    let narrationText: string;
+    try {
+      narrationText = await readFile(
+        path.join(backupDir, "narration.json"),
+        "utf8",
+      );
+    } catch {
+      return Response.json({ error: "Backup not found" }, { status: 404 });
+    }
+    const layoutText = await readFile(
+      path.join(backupDir, "layout.json"),
+      "utf8",
+    ).catch(() => JSON.stringify({ version: 1, scenes: {} }));
+    const previousNarration = await readFile(narrationPath, "utf8");
+    const previousLayout = await readFile(layoutPath, "utf8").catch(
+      () => null,
+    );
+    const safety = await backupCurrent(
+      projectDir,
+      narrationPath,
+      layoutPath,
+    );
+    try {
+      await writeFile(narrationPath, narrationText);
+      await writeFile(layoutPath, layoutText.endsWith("\n") ? layoutText : layoutText + "\n");
+      const build = await buildFilm(root);
+      return Response.json({
+        ok: true,
+        restored: backup,
+        backup: path.relative(root, safety),
+        build,
+      });
+    } catch (err) {
+      await writeFile(narrationPath, previousNarration);
+      if (previousLayout === null) await rm(layoutPath, { force: true });
+      else await writeFile(layoutPath, previousLayout);
+      return Response.json(
+        {
+          error:
+            err instanceof Error
+              ? err.message
+              : "Could not restore this backup",
+        },
+        { status: 500 },
+      );
+    }
   }
 
   const captions: Record<string, string> = {};

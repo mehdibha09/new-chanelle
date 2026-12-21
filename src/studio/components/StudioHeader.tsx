@@ -4,6 +4,7 @@ import {
   Download,
   FileText,
   FolderOpen,
+  History,
   Pencil,
   Save,
 } from "lucide-react";
@@ -16,6 +17,7 @@ export function StudioHeader({
   saving = false,
   onRename,
   onNotes,
+  onHistory,
   onExport,
   onSave,
 }: {
@@ -24,6 +26,7 @@ export function StudioHeader({
   saving?: boolean;
   onRename: () => void;
   onNotes: () => void;
+  onHistory: () => void;
   onExport: () => void;
   onSave: () => void;
 }) {
@@ -58,6 +61,10 @@ export function StudioHeader({
           >
             <Save size={16} />
             <span>Save</span>
+          </button>
+          <button className={styles.notes} onClick={onHistory}>
+            <History size={17} />
+            <span>History</span>
           </button>
           <button className={styles.notes} onClick={onNotes}>
             <FileText size={17} />

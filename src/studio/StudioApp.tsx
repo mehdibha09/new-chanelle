@@ -28,6 +28,7 @@ import { Dialog } from "@/studio/components/Dialog";
 import { ExportDialog } from "@/studio/components/dialogs/ExportDialog";
 import { RecordDialog } from "@/studio/components/dialogs/RecordDialog";
 import { NotesDialog } from "@/studio/components/dialogs/NotesDialog";
+import { HistoryDialog } from "@/studio/components/dialogs/HistoryDialog";
 import { RenameDialog } from "@/studio/components/dialogs/RenameDialog";
 import { usePlayback } from "@/studio/hooks/usePlayback";
 import { useRecorder } from "@/studio/hooks/useRecorder";
@@ -387,6 +388,7 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
         onSave={saveEdits}
         onRename={() => setDialog("rename")}
         onNotes={() => setDialog("notes")}
+        onHistory={() => setDialog("history")}
         onExport={() => {
           playback.pause();
           setDialog("export");
@@ -609,6 +611,11 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
             />
           ) : dialog === "notes" ? (
             <NotesDialog studio={episode.studio} />
+          ) : dialog === "history" ? (
+            <HistoryDialog
+              slug={episode.slug}
+              onRestored={() => location.reload()}
+            />
           ) : dialog === "rename" ? (
             <RenameDialog
               name={name}
