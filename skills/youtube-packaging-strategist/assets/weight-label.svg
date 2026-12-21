@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 110" width="260" height="110" role="img" aria-label="30 tons label">
+  <rect x="5" y="5" width="250" height="100" rx="50" fill="#20252D"/>
+  <text x="130" y="72" text-anchor="middle" direction="rtl"
+        font-family="Alexandria, Cairo, 'Noto Kufi Arabic', sans-serif"
+        font-size="46" font-weight="900" fill="#FFFFFF">٣٠ طن</text>
+</svg>
