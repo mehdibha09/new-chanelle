@@ -15,6 +15,14 @@ npm run build   # نسخة الإنتاج
 | `/episodes/EP002-tunnel-through-earth/index.html` | فيلم EP.002 منفردًا |
 | `/episodes/EP001-bridge-from-scratch/index.html` | فيلم EP.001 منفردًا |
 
+## محرك فيلم EP.001
+
+- `src/app/filmEngine.js` — **ملف مولَّد**: بيانات التعليق الصوتي + المشاهد + محرك الرسم، يسجّل `window.bridgeFilm`.
+  أعد توليده بـ `node prepare.mjs` فقط (الترتيب مهم: `narration` أولًا، وإلا ظهر الخطأ `EP001_NARRATION is not defined`).
+- الاستوديو يستورده كوحدة (`import("./filmEngine.js")`) بدل تحميل `/film.js` من `public/`،
+  لأن مسارًا ثابتًا قد يُخدَّم من ذاكرة الوسيط أو المتصفح بنسخة قديمة فتتعارض مع الصفحة الجديدة.
+- `Cache-Control: no-store` على قشرة HTML، وعلى كل ما يخدّمه Next في وضع التطوير (Turbopack يعيد استخدام أسماء الحِزم بين البناءات).
+
 ## الحلقة الثانية (EP.002 · نفق عبر الأرض)
 
 - المصدر الكامل للتطبيق المستقل: `episodes/EP002-tunnel-through-earth/studio/` (Vite + React + Tailwind، يُبنى إلى ملف واحد).
