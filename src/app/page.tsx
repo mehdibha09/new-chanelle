@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Script from "next/script";
 import {
   Captions,
   Download,
@@ -217,6 +216,29 @@ export default function Studio() {
     setName(localStorage.getItem("bridgeTitle") || "Bridge from Scratch");
   }, []);
   useEffect(() => {
+    let cancelled = false;
+    // The engine is a bundled module now, so it always matches this build.
+    // Importing it registers window.bridgeFilm.
+    import("./filmEngine.js")
+      .then(() => {
+        if (cancelled) return;
+        if (window.bridgeFilm?.scenes?.length) {
+          setReady(true);
+          return;
+        }
+        setError("The film engine loaded without registering its scenes.");
+        setDialog("error");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setError("The film engine could not be loaded. Reload the page to try again.");
+        setDialog("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if (e.key === "Escape") setDialog("");
       if (
@@ -344,25 +366,6 @@ export default function Studio() {
     );
   return (
     <>
-      {/* Ready means the engine registered itself, not just that the tag fired:
-          a stale cached /film.js can throw before window.bridgeFilm exists. */}
-      <Script
-        src="/film.js"
-        onReady={() => {
-          if (window.bridgeFilm) {
-            setReady(true);
-            return;
-          }
-          setError(
-            "The film engine started but did not register its scenes. Reload the page to fetch the current /film.js.",
-          );
-          setDialog("error");
-        }}
-        onError={() => {
-          setError("Could not download /film.js. Check the dev server and reload.");
-          setDialog("error");
-        }}
-      />
       <header>
         <div className="wrap navbar">
           <div className="brand">

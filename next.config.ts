@@ -1,23 +1,22 @@
 import type { NextConfig } from "next";
 
-const devHeaders =
-  process.env.NODE_ENV === "production"
-    ? []
-    : [
-        {
-          // The studio loads this classic script as a bare <script src>, so a copy
-          // cached from an earlier run shadows the current build and the page dies
-          // with "EP001_NARRATION is not defined". Never let dev reuse it.
-          source: "/film.js",
-          headers: [{ key: "Cache-Control", value: "no-store, must-revalidate" }],
-        },
-      ];
+const noStore = [{ key: "Cache-Control", value: "no-store" }];
 
 const nextConfig: NextConfig = {
   // The dev preview is proxied under <port>-<sandbox>.e2b.app.
   allowedDevOrigins: ["*.e2b.app"],
   async headers() {
-    return devHeaders;
+    // The HTML shell must never be cached: a stale shell points at chunk URLs
+    // from an older build, and the page then dies with "X is not defined" or
+    // "module factory is not available". Dev additionally reuses chunk file
+    // names between builds, so nothing it serves may be stored either.
+    const rules = [
+      { source: "/", headers: noStore },
+      { source: "/ep002", headers: noStore },
+    ];
+    if (process.env.NODE_ENV !== "production")
+      rules.push({ source: "/:path*", headers: noStore });
+    return rules;
   },
 };
 
