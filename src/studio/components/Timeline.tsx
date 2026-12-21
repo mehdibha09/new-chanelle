@@ -310,9 +310,12 @@ export default function Timeline({
               {track.cues
                 .filter((c) => !c.i)
                 .map((c) => (
-                  <span
+                  <button
+                    type="button"
                     key={c.start}
                     dir="rtl"
+                    title={c.text}
+                    onClick={() => seek(c.start + 0.02)}
                     style={{
                       width:
                         (track.cues
@@ -324,7 +327,7 @@ export default function Timeline({
                     }}
                   >
                     {c.text}
-                  </span>
+                  </button>
                 ))}
             </div>
             <div className={styles.audioTrack}>

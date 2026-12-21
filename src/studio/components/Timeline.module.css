@@ -137,17 +137,24 @@
   height: 36px;
   margin-top: 8px;
 }
-.words span {
+.words button {
   flex-shrink: 0;
   overflow: hidden;
   white-space: nowrap;
   font: 600 13px/36px Cairo;
   color: #dfd3ff;
   background: #43365e;
+  border: 0;
   border-right: 3px solid var(--card);
   border-radius: 6px;
   padding: 0 6px;
   text-overflow: ellipsis;
+  cursor: pointer;
+  text-align: right;
+}
+.words button:hover {
+  background: #584478;
+  color: white;
 }
 .needle {
   position: absolute;
@@ -300,7 +307,7 @@
     width: 38px;
     padding-left: 9px;
   }
-  .words span {
+  .words button {
     padding: 0 1px;
   }
   .timeline {

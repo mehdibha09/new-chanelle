@@ -331,6 +331,35 @@
   height: 40px;
   border-radius: 8px;
 }
+.historyRow {
+  display: flex;
+  gap: 6px;
+}
+.historyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  height: 32px;
+  border: 1px solid #35363d;
+  border-radius: 7px;
+  background: #23242a;
+  color: #d7d7de;
+  font: 600 11.5px/1 "Cairo", sans-serif;
+}
+.historyButton:hover:not(:disabled) {
+  background: #2d2e35;
+  border-color: #484952;
+}
+.historyButton:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.historyButton svg {
+  width: 14px;
+  height: 14px;
+}
 @media (max-width: 960px) {
   .audioList {
     max-height: 280px;

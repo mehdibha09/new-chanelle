@@ -1,13 +1,15 @@
 "use client";
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   Download,
   RotateCcw,
   Save,
   Search,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Cue, Timeline } from "@/engine/types";
 import { clock } from "@/studio/utils";
 import { captionKey } from "@/studio/captions";
@@ -17,6 +19,7 @@ import shared from "@/studio/styles/shared.module.css";
 interface CaptionsPanelProps {
   track: Timeline;
   active?: Cue;
+  playing: boolean;
   cc: boolean;
   size: number;
   pace: number;
@@ -38,6 +41,7 @@ interface CaptionsPanelProps {
 export function CaptionsPanel({
   track,
   active,
+  playing,
   cc,
   size,
   pace,
@@ -57,6 +61,8 @@ export function CaptionsPanel({
 }: CaptionsPanelProps) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("");
+  const [follow, setFollow] = useState(true);
+  const rows = useRef<Record<string, HTMLButtonElement | null>>({});
   const lines = useMemo(
     () => track.cues.filter((c) => c.text && !c.silent),
     [track],
@@ -73,12 +79,39 @@ export function CaptionsPanel({
   const dirty = Object.keys(drafts).length;
 
   const cue =
-    lines.find((c) => captionKey(c.scene, c.i) === selected) ??
+    filtered.find((c) => captionKey(c.scene, c.i) === selected) ??
+    filtered[0] ??
     lines[0] ??
     undefined;
   const key = cue ? captionKey(cue.scene, cue.i) : "";
   const value = cue ? (drafts[key] ?? cue.text) : "";
   const original = cue ? (originals[key] ?? cue.text) : "";
+  const activeKey = active ? captionKey(active.scene, active.i) : "";
+
+  useEffect(() => {
+    if (!follow || !playing || !activeKey) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelected(activeKey);
+    rows.current[activeKey]?.scrollIntoView({ block: "nearest" });
+  }, [activeKey, follow, playing]);
+
+  const position = cue
+    ? filtered.findIndex((c) => captionKey(c.scene, c.i) === key)
+    : -1;
+  const chars = value.replace(/\s/g, "").length;
+  const seconds = cue ? Math.max(0.1, cue.end - cue.start) : 0;
+  const cps = cue ? chars / seconds : 0;
+
+  function step(delta: number) {
+    if (!filtered.length) return;
+    const next = Math.min(
+      filtered.length - 1,
+      Math.max(0, (position < 0 ? 0 : position) + delta),
+    );
+    const target = filtered[next];
+    setSelected(captionKey(target.scene, target.i));
+    onSeek(target.start + 0.02);
+  }
 
   return (
     <div className={`${shared.settings} ${styles.captions}`}>
@@ -132,6 +165,29 @@ export function CaptionsPanel({
         )}
       </div>
 
+      <div className={styles.followRow}>
+        <label className={styles.follow}>
+          <input
+            type="checkbox"
+            checked={follow}
+            onChange={(e) => setFollow(e.target.checked)}
+          />
+          <span>Follow playback</span>
+        </label>
+        {active && (
+          <button
+            className={styles.liveJump}
+            onClick={() => {
+              setSelected(activeKey);
+              onSeek(active.start + 0.02);
+              rows.current[activeKey]?.scrollIntoView({ block: "nearest" });
+            }}
+          >
+            <i /> Live
+          </button>
+        )}
+      </div>
+
       <div className={styles.lines}>
         {filtered.length === 0 && (
           <div className={styles.empty}>No matching captions.</div>
@@ -139,6 +195,9 @@ export function CaptionsPanel({
         {filtered.map((c) => (
           <button
             key={captionKey(c.scene, c.i)}
+            ref={(node) => {
+              rows.current[captionKey(c.scene, c.i)] = node;
+            }}
             className={`${c === cue ? styles.current : ""} ${c === active ? styles.live : ""}`}
             onClick={() => {
               setSelected(captionKey(c.scene, c.i));
@@ -161,6 +220,22 @@ export function CaptionsPanel({
             <span>
               Scene {cue.scene + 1} · line {(cue.i ?? 0) + 1}
             </span>
+            <div className={styles.stepButtons}>
+              <button
+                onClick={() => step(-1)}
+                disabled={position <= 0}
+                aria-label="Previous caption"
+              >
+                <ChevronRight />
+              </button>
+              <button
+                onClick={() => step(1)}
+                disabled={position >= filtered.length - 1}
+                aria-label="Next caption"
+              >
+                <ChevronLeft />
+              </button>
+            </div>
             {drafts[key] !== undefined && (
               <em>
                 <Check /> edited
@@ -185,7 +260,10 @@ export function CaptionsPanel({
             >
               <RotateCcw /> Restore
             </button>
-            <span>{value.length} chars</span>
+            <span className={cps > 20 ? styles.fastRead : ""}>
+              {value.length} chars · {cps.toFixed(1)} chars/s
+              {cps > 20 ? " · fast" : ""}
+            </span>
           </div>
         </div>
       )}

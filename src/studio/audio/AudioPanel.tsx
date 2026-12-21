@@ -1,5 +1,5 @@
 "use client";
-import { Music, Plus, Trash2, Volume2 } from "lucide-react";
+import { Music, Plus, Redo2, Trash2, Undo2, Volume2 } from "lucide-react";
 import type { AudioClip, AudioKind } from "@/studio/audio/audio";
 import { clock } from "@/studio/utils";
 import styles from "@/studio/audio/AudioPanel.module.css";
@@ -21,6 +21,10 @@ export function AudioPanel({
   onUpdate,
   onDelete,
   onAddClick,
+  canUndo = false,
+  canRedo = false,
+  onUndo,
+  onRedo,
 }: {
   clips: AudioClip[];
   total: number;
@@ -31,6 +35,10 @@ export function AudioPanel({
   onUpdate: (id: string, patch: Partial<AudioClip>) => void;
   onDelete: (id: string) => void;
   onAddClick: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  onUndo?: () => void;
+  onRedo?: () => void;
 }) {
   return (
     <div className={`${shared.settings} ${styles.audioPanel}`}>
@@ -40,6 +48,28 @@ export function AudioPanel({
           <Music />
           {clips.length} {clips.length === 1 ? "clip" : "clips"}
         </span>
+      </div>
+      <div className={styles.historyRow}>
+        <button
+          type="button"
+          className={styles.historyButton}
+          onClick={onUndo}
+          disabled={!canUndo}
+          title="Undo audio edit"
+        >
+          <Undo2 />
+          Undo
+        </button>
+        <button
+          type="button"
+          className={styles.historyButton}
+          onClick={onRedo}
+          disabled={!canRedo}
+          title="Redo audio edit"
+        >
+          <Redo2 />
+          Redo
+        </button>
       </div>
       <p>
         Add music, sound effects or voiceover. Everything added shows up here

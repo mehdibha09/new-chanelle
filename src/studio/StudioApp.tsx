@@ -68,6 +68,7 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
   const [saveMessage, setSaveMessage] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const dragStarted = useRef(false);
+  const saveEditsRef = useRef<() => Promise<void>>(async () => {});
 
   const [cc, setCC] = usePersistentState(
     `builder-studio:cc:${episode.slug}`,
@@ -177,13 +178,24 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
+      const editing = ["INPUT", "TEXTAREA"].includes(target.tagName);
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        if (editing) return;
+        e.preventDefault();
+        if (captions.count + layoutHistory.dirtyCount > 0)
+          void saveEditsRef.current();
+        return;
+      }
       if (
         (e.ctrlKey || e.metaKey) &&
         e.key.toLowerCase() === "z" &&
-        !["INPUT", "TEXTAREA"].includes(target.tagName)
+        !editing
       ) {
         e.preventDefault();
-        if (e.shiftKey) layoutHistory.redo();
+        if (tab === "audio") {
+          if (e.shiftKey) audio.redo();
+          else audio.undo();
+        } else if (e.shiftKey) layoutHistory.redo();
         else layoutHistory.undo();
         return;
       }
@@ -191,7 +203,7 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [layoutHistory]);
+  }, [audio, captions.count, layoutHistory, tab]);
 
   useEffect(() => {
     if (canvas.current && !playback.playing)
@@ -338,6 +350,10 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
     }
   }
 
+  useEffect(() => {
+    saveEditsRef.current = saveEdits;
+  });
+
   function selectScene(index: number) {
     playback.pause();
     setSceneIndex(index);
@@ -442,6 +458,7 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
               <CaptionsPanel
                 track={track}
                 active={active}
+                playing={playback.playing}
                 cc={cc}
                 size={size}
                 pace={pace}
@@ -536,6 +553,10 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
                 onSelect={audio.setSelectedClip}
                 onUpdate={audio.updateClip}
                 onDelete={audio.deleteClip}
+                canUndo={audio.canUndo}
+                canRedo={audio.canRedo}
+                onUndo={audio.undo}
+                onRedo={audio.redo}
                 onAddClick={() => {
                   playback.pause();
                   audio.setNotice("");
@@ -575,6 +596,7 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
               total={track.total}
               cc={cc}
               clipCount={audio.clips.length}
+              standaloneUrl={`/episodes/${episode.slug}/index.html`}
               onRecord={exportVideo}
               onCaptions={() =>
                 save(buildSrtBlob(track), episode.studio.srtName)
