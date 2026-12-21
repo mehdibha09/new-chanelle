@@ -34,6 +34,8 @@ type AudioDrag = {
 };
 
 import { TimelineFrames } from "@/studio/components/TimelineFrames";
+import styles from "@/studio/components/Timeline.module.css";
+import shared from "@/studio/styles/shared.module.css";
 
 export default function Timeline({
   track,
@@ -76,7 +78,7 @@ export default function Timeline({
     e.stopPropagation();
     e.preventDefault();
     const block = (e.currentTarget as HTMLElement).closest(
-      ".audioBlock",
+      `.${styles.audioBlock}`,
     ) as HTMLElement | null;
     const strip = block?.parentElement;
     if (!block || !strip) return;
@@ -155,13 +157,13 @@ export default function Timeline({
     (_, i) => i * step,
   );
   return (
-    <section className="timeline card">
-      <div className="trackHeader">
+    <section className={`${styles.timeline} ${shared.card}`}>
+      <div className={styles.trackHeader}>
         <strong>
           <Rows3 size={17} />
           Timeline
         </strong>
-        <div className="transport">
+        <div className={styles.transport}>
           <button
             title="Previous section"
             onClick={() =>
@@ -174,7 +176,7 @@ export default function Timeline({
             <SkipBack fill="currentColor" />
           </button>
           <button
-            className="smallPlay"
+            className={styles.smallPlay}
             aria-label={playing ? "Pause" : "Play"}
             onClick={toggle}
           >
@@ -196,7 +198,7 @@ export default function Timeline({
             <SkipForward fill="currentColor" />
           </button>
         </div>
-        <div className="zoom">
+        <div className={styles.zoom}>
           <ZoomIn size={16} />
           <button
             title="Zoom out"
@@ -220,8 +222,8 @@ export default function Timeline({
           </button>
         </div>
       </div>
-      <div className="tracks">
-        <div className="labels">
+      <div className={styles.tracks}>
+        <div className={styles.labels}>
           <span>
             <Film />
             Video
@@ -235,9 +237,9 @@ export default function Timeline({
             Audio
           </span>
         </div>
-        <div ref={area} className="scroll">
+        <div ref={area} className={styles.scroll}>
           <div
-            className="strip"
+            className={styles.strip}
             style={{ width: zoom * 100 + "%" }}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -252,7 +254,7 @@ export default function Timeline({
             }}
           >
             <div
-              className="ruler"
+              className={styles.ruler}
               style={{ backgroundSize: `${(step / track.total) * 10}% 4px` }}
             >
               {marks.map((n) => (
@@ -268,7 +270,7 @@ export default function Timeline({
               renderer={renderer}
               poster={poster}
             />
-            <div className="words">
+            <div className={styles.words}>
               {track.cues
                 .filter((c) => !c.i)
                 .map((c) => (
@@ -289,9 +291,9 @@ export default function Timeline({
                   </span>
                 ))}
             </div>
-            <div className="audioTrack">
+            <div className={styles.audioTrack}>
               {!clips.length && (
-                <span className="audioTrackHint">
+                <span className={styles.audioTrackHint}>
                   Add sound to place music, SFX or voiceover here
                 </span>
               )}
@@ -302,10 +304,10 @@ export default function Timeline({
                   <div
                     key={clip.id}
                     className={
-                      "audioBlock " +
-                      shown.kind +
-                      (selectedClip === clip.id ? " selected" : "") +
-                      (dragClip?.id === clip.id ? " dragging" : "")
+                      styles.audioBlock + " " +
+                      styles[shown.kind] +
+                      (selectedClip === clip.id ? " " + styles.selected : "") +
+                      (dragClip?.id === clip.id ? " " + styles.dragging : "")
                     }
                     style={{
                       left: `${(shown.start / track.total) * 100}%`,
@@ -317,18 +319,18 @@ export default function Timeline({
                     onPointerUp={endDrag}
                     onPointerCancel={cancelDrag}
                   >
-                    <span className="audioName">
+                    <span className={styles.audioName}>
                       {shown.name || "Audio"}
                     </span>
                     <button
                       type="button"
-                      className="trimHandle leftHandle"
+                      className={`${styles.trimHandle} ${styles.leftHandle}`}
                       aria-label={`Trim start of ${clip.name || "audio"}`}
                       onPointerDown={(e) => beginDrag(e, clip, "left")}
                     />
                     <button
                       type="button"
-                      className="trimHandle rightHandle"
+                      className={`${styles.trimHandle} ${styles.rightHandle}`}
                       aria-label={`Trim end of ${clip.name || "audio"}`}
                       onPointerDown={(e) => beginDrag(e, clip, "right")}
                     />
@@ -337,7 +339,7 @@ export default function Timeline({
               })}
             </div>
             <div
-              className="needle"
+              className={styles.needle}
               style={{ left: `${(time / track.total) * 100}%` }}
             />
           </div>

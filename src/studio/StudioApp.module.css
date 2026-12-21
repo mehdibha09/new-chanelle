@@ -1,0 +1,80 @@
+.main {
+  padding: 28px 0 40px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(346px, 28vw, 437px);
+  gap: 24px;
+}
+.aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  height: clamp(52px, 4vw, 64px);
+  flex-shrink: 0;
+  padding: 0 5%;
+}
+.tabs button {
+  flex: 1;
+  height: 100%;
+  color: #a8a9b2;
+  font-weight: 550;
+  position: relative;
+}
+.tabs button:hover {
+  color: white;
+}
+.tabs .active {
+  color: var(--accent);
+}
+.tabs .active:after {
+  position: absolute;
+  bottom: -1px;
+  content: "";
+  left: 2%;
+  right: 2%;
+  background: var(--accent);
+  height: 2px;
+}
+.pilot {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+@media (min-width: 1150px) and (max-width: 1340px) {
+  .tabs {
+    height: 49px;
+  }
+}
+@media (max-width: 1149px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 316px;
+    gap: 16px;
+  }
+  .tabs {
+    height: 42px;
+  }
+}
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .tabs {
+    height: 50px;
+  }
+  .main {
+    padding-top: 18px;
+  }
+}
+@media (max-width: 710px) {
+  .workspace {
+    gap: 14px;
+  }
+}

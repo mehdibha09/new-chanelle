@@ -1,4 +1,5 @@
 "use client";
+import styles from "@/studio/components/Dialog.module.css";
 import { Film, Subtitles } from "lucide-react";
 import { clock } from "@/studio/utils";
 
@@ -24,11 +25,11 @@ export function ExportDialog({
           ? `${clipCount} ${clipCount === 1 ? "clip" : "clips"}`
           : "off"}
       </p>
-      <button className="option" onClick={onRecord}>
+      <button className={styles.option} onClick={onRecord}>
         <Film />
         Record video <small>Real time</small>
       </button>
-      <button className="option" onClick={onCaptions}>
+      <button className={styles.option} onClick={onCaptions}>
         <Subtitles />
         Arabic captions <small>SRT</small>
       </button>

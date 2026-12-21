@@ -22,6 +22,8 @@ import { RenameDialog } from "@/studio/components/dialogs/RenameDialog";
 import { usePlayback } from "@/studio/hooks/usePlayback";
 import { useRecorder } from "@/studio/hooks/useRecorder";
 import { useAudioClips } from "@/studio/hooks/useAudioClips";
+import styles from "@/studio/StudioApp.module.css";
+import shared from "@/studio/styles/shared.module.css";
 
 export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
   const [pilot, setPilot] = useState("");
@@ -172,7 +174,7 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
   if (pilot)
     return (
       <iframe
-        className="pilot"
+        className={styles.pilot}
         src={pilot}
         title="Bridge load test"
         allowFullScreen
@@ -190,8 +192,8 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
           setDialog("export");
         }}
       />
-      <main className="wrap">
-        <div className="workspace">
+      <main className={`${shared.wrap} ${styles.main}`}>
+        <div className={styles.workspace}>
           <FilmStage
             episode={episode}
             poster={assetSrc(episode.assets.poster)}
@@ -218,13 +220,13 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
             }
             onToggleCaptions={() => setCC(!cc)}
           />
-          <aside className="card">
-            <div className="tabs" role="tablist" aria-label="Studio panels">
+          <aside className={`${styles.aside} ${shared.card}`}>
+            <div className={styles.tabs} role="tablist" aria-label="Studio panels">
               <button
                 type="button"
                 role="tab"
                 aria-selected={tab === "captions"}
-                className={tab === "captions" ? "active" : ""}
+                className={tab === "captions" ? styles.active : ""}
                 onClick={() => setTab("captions")}
               >
                 Captions
@@ -233,7 +235,7 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
                 type="button"
                 role="tab"
                 aria-selected={tab === "audio"}
-                className={tab === "audio" ? "active" : ""}
+                className={tab === "audio" ? styles.active : ""}
                 onClick={() => setTab("audio")}
               >
                 Audio{audio.clips.length ? ` · ${audio.clips.length}` : ""}

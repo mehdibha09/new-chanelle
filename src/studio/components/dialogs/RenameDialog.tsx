@@ -1,4 +1,5 @@
 "use client";
+import shared from "@/studio/styles/shared.module.css";
 export function RenameDialog({
   name,
   onSave,
@@ -22,7 +23,7 @@ export function RenameDialog({
         defaultValue={name}
         autoFocus
       />
-      <button className="primary">Save name</button>
+      <button className={shared.primary}>Save name</button>
     </form>
   );
 }

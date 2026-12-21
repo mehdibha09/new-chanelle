@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Upload } from "lucide-react";
 import type { AudioKind } from "@/studio/audio/audio";
+import styles from "@/studio/audio/AudioPanel.module.css";
+import shared from "@/studio/styles/shared.module.css";
+import dialogStyles from "@/studio/components/Dialog.module.css";
 
 function formatRecorder(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
@@ -170,12 +173,12 @@ export function AddSoundDialog({
   return (
     <>
       <h2>Add sound</h2>
-      <div className="addSwitch" role="tablist" aria-label="Sound source">
+      <div className={styles.addSwitch} role="tablist" aria-label="Sound source">
         <button
           type="button"
           role="tab"
           aria-selected={mode === "upload"}
-          className={mode === "upload" ? "active" : ""}
+          className={mode === "upload" ? styles.active : ""}
           onClick={() => {
             setMode("upload");
             setError("");
@@ -188,7 +191,7 @@ export function AddSoundDialog({
           type="button"
           role="tab"
           aria-selected={mode === "record"}
-          className={mode === "record" ? "active" : ""}
+          className={mode === "record" ? styles.active : ""}
           onClick={() => {
             setMode("record");
             setError("");
@@ -199,8 +202,8 @@ export function AddSoundDialog({
         </button>
       </div>
       {mode === "upload" ? (
-        <form className="addForm" onSubmit={addUpload}>
-          <label className="filePick">
+        <form className={styles.addForm} onSubmit={addUpload}>
+          <label className={styles.filePick}>
             <Upload />
             <span>
               {file ? file.name : "Choose an audio file (MP3, WAV, M4A, OGG)"}
@@ -211,7 +214,7 @@ export function AddSoundDialog({
               onChange={(e) => chooseFile(e.target.files?.[0] ?? null)}
             />
           </label>
-          <label className="fieldLabel">
+          <label className={styles.fieldLabel}>
             Name
             <input
               value={uploadName}
@@ -219,7 +222,7 @@ export function AddSoundDialog({
               onChange={(e) => setUploadName(e.target.value)}
             />
           </label>
-          <label className="fieldLabel">
+          <label className={styles.fieldLabel}>
             Kind
             <select
               value={uploadKind}
@@ -230,21 +233,21 @@ export function AddSoundDialog({
               <option value="voice">Voiceover</option>
             </select>
           </label>
-          {error && <p className="error">{error}</p>}
+          {error && <p className={shared.error}>{error}</p>}
           <button
             type="submit"
-            className="primary generate"
+            className={`${shared.primary} ${shared.generate}`}
             disabled={!file || busy}
           >
             {busy ? "Adding..." : "Add to timeline"}
           </button>
         </form>
       ) : (
-        <div className="addForm">
+        <div className={styles.addForm}>
           {recorded ? (
             <>
-              <audio className="recordPreview" controls src={recorded.url} />
-              <label className="fieldLabel">
+              <audio className={styles.recordPreview} controls src={recorded.url} />
+              <label className={styles.fieldLabel}>
                 Name
                 <input
                   value={voiceName}
@@ -252,10 +255,10 @@ export function AddSoundDialog({
                   onChange={(e) => setVoiceName(e.target.value)}
                 />
               </label>
-              {error && <p className="error">{error}</p>}
+              {error && <p className={shared.error}>{error}</p>}
               <button
                 type="button"
-                className="primary generate"
+                className={`${shared.primary} ${shared.generate}`}
                 disabled={busy}
                 onClick={addRecorded}
               >
@@ -263,7 +266,7 @@ export function AddSoundDialog({
               </button>
               <button
                 type="button"
-                className="secondary"
+                className={dialogStyles.secondary}
                 disabled={busy}
                 onClick={startRecording}
               >
@@ -272,20 +275,20 @@ export function AddSoundDialog({
               </button>
             </>
           ) : (
-            <div className="recorderBox">
+            <div className={styles.recorderBox}>
               <p>
                 Record a voiceover from your microphone. The new clip starts at
                 the current playhead and you can move or trim it afterwards.
               </p>
-              <div className={"recTime" + (recording ? " live" : "")}>
-                <span className="recDot" />
+              <div className={styles.recTime + (recording ? " " + styles.live : "")}>
+                <span className={styles.recDot} />
                 {formatRecorder(recordSeconds)}
               </div>
-              {error && <p className="error">{error}</p>}
+              {error && <p className={shared.error}>{error}</p>}
               {recording ? (
                 <button
                   type="button"
-                  className="primary generate stopRec"
+                  className={`${shared.primary} ${shared.generate} ${styles.stopRec}`}
                   onClick={stopRecording}
                 >
                   <Square fill="currentColor" />
@@ -294,7 +297,7 @@ export function AddSoundDialog({
               ) : (
                 <button
                   type="button"
-                  className="primary generate"
+                  className={`${shared.primary} ${shared.generate}`}
                   onClick={startRecording}
                 >
                   <Mic />

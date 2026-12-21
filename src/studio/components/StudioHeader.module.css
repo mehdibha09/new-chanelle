@@ -1,0 +1,140 @@
+.header {
+  background: #17181c;
+  border-bottom: 1px solid #292a30;
+}
+.navbar {
+  height: 74px;
+  gap: 24px;
+  display: flex;
+  align-items: center;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 20px;
+  letter-spacing: -0.65px;
+  font-weight: 720;
+  white-space: nowrap;
+}
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 11px;
+  transform: rotate(-1deg);
+}
+.mark i {
+  width: 3.5px;
+  background: white;
+  border-radius: 10px;
+  transform: skew(-10deg);
+}
+.divider {
+  height: 24px;
+  width: 1px;
+  background: #3a3a40;
+}
+.project {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #d7d7dc;
+  font-weight: 500;
+  min-width: 0;
+}
+.project span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.project svg,
+.notes svg {
+  color: #a8a9b3;
+  width: 17px;
+}
+.project svg:last-child {
+  width: 13px;
+  margin-left: 1px;
+}
+.right {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 22px;
+}
+.notes {
+  white-space: nowrap;
+  font-size: 13px;
+  color: #d7d8df;
+  font-weight: 500;
+}
+.export {
+  height: 39px;
+  min-height: 0;
+  font-size: 13.5px;
+  gap: 9px;
+  padding: 0 15px;
+}
+.export svg {
+  width: 17px;
+  stroke-width: 2.2;
+}
+.export svg:last-child {
+  width: 15px;
+  margin-left: 2px;
+}
+@media (max-width: 1149px) {
+  .navbar {
+    gap: 16px;
+  }
+}
+@media (max-width: 960px) {
+  .notes span,
+  .project svg {
+    display: none;
+  }
+  .navbar {
+    height: 64px;
+  }
+  .project {
+    font-size: 13px;
+  }
+  .right {
+    gap: 14px;
+  }
+}
+@media (max-width: 710px) {
+  .brand {
+    font-size: 16px;
+    gap: 7px;
+  }
+  .mark {
+    width: 30px;
+    height: 30px;
+    gap: 2px;
+  }
+  .navbar {
+    gap: 10px;
+  }
+  .navbar .right {
+    gap: 12px;
+  }
+  .project,
+  .divider {
+    display: none;
+  }
+  .export {
+    padding: 0 10px;
+    gap: 6px;
+    min-height: 34px;
+    height: 35px;
+  }
+  .notes svg {
+    width: 19px;
+  }
+}

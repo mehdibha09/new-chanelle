@@ -2,6 +2,8 @@
 import { Download } from "lucide-react";
 import type { Cue, Timeline } from "@/engine/types";
 import { clock } from "@/studio/utils";
+import styles from "./CaptionsPanel.module.css";
+import shared from "@/studio/styles/shared.module.css";
 
 export function CaptionsPanel({
   track,
@@ -27,11 +29,11 @@ export function CaptionsPanel({
   onDownload: () => void;
 }) {
   return (
-    <div className="settings captions">
-      <div className="sectionTitle">
+    <div className={`${shared.settings} ${styles.captions}`}>
+      <div className={shared.sectionTitle}>
         <strong>Arabic captions</strong>
         <button
-          className={"switch " + (cc ? "enabled" : "")}
+          className={`${styles.switch} ${cc ? styles.enabled : ""}`}
           onClick={onToggleCaptions}
           aria-label="Show captions"
           aria-pressed={cc}
@@ -56,13 +58,13 @@ export function CaptionsPanel({
           <option value={62}>Large</option>
         </select>
       </label>
-      <div className="lines">
+      <div className={styles.lines}>
         {track.cues
           .filter((c) => c.text && !c.silent)
           .map((c) => (
             <button
               key={c.start}
-              className={c === active ? "current" : ""}
+              className={c === active ? styles.current : ""}
               onClick={() => onSeek(c.start + 0.02)}
             >
               <span>{clock(c.start)}</span>
@@ -70,7 +72,7 @@ export function CaptionsPanel({
             </button>
           ))}
       </div>
-      <button className="primary generate" onClick={onDownload}>
+      <button className={`${shared.primary} ${shared.generate}`} onClick={onDownload}>
         <Download />
         Download captions
       </button>

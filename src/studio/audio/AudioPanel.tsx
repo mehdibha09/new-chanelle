@@ -2,6 +2,8 @@
 import { Music, Plus, Trash2, Volume2 } from "lucide-react";
 import type { AudioClip, AudioKind } from "@/studio/audio/audio";
 import { clock } from "@/studio/utils";
+import styles from "@/studio/audio/AudioPanel.module.css";
+import shared from "@/studio/styles/shared.module.css";
 
 export const AUDIO_KIND_LABELS: Record<AudioKind, string> = {
   music: "Music",
@@ -31,10 +33,10 @@ export function AudioPanel({
   onAddClick: () => void;
 }) {
   return (
-    <div className="settings audioPanel">
-      <div className="sectionTitle">
+    <div className={`${shared.settings} ${styles.audioPanel}`}>
+      <div className={shared.sectionTitle}>
         <strong>Audio</strong>
-        <span className="audioCount">
+        <span className={styles.audioCount}>
           <Music />
           {clips.length} {clips.length === 1 ? "clip" : "clips"}
         </span>
@@ -43,43 +45,43 @@ export function AudioPanel({
         Add music, sound effects or voiceover. Everything added shows up here
         and on the Audio track.
       </p>
-      {warning && <p className="error">{warning}</p>}
+      {warning && <p className={shared.error}>{warning}</p>}
       <button
         type="button"
-        className="primary generate addSound"
+        className={`${shared.primary} ${shared.generate} ${styles.addSound}`}
         onClick={onAddClick}
       >
         <Plus />
         Add sound
       </button>
-      {notice && <p className="audioNotice">{notice}</p>}
+      {notice && <p className={styles.audioNotice}>{notice}</p>}
       {!clips.length ? (
-        <div className="audioEmpty">
+        <div className={styles.audioEmpty}>
           <Music />
           <strong>No sounds yet</strong>
           <span>Upload an audio file or record a voiceover to begin.</span>
         </div>
       ) : (
-        <div className="audioList">
+        <div className={styles.audioList}>
           {clips.map((clip) => (
             <div
               key={clip.id}
               className={
-                "audioItem " +
-                clip.kind +
-                (selected === clip.id ? " selected" : "")
+                styles.audioItem + " " +
+                styles[clip.kind] +
+                (selected === clip.id ? " " + styles.selected : "")
               }
               onClick={() => onSelect(clip.id)}
             >
-              <div className="audioHead">
-                <span className={"kindDot " + clip.kind} />
+              <div className={styles.audioHead}>
+                <span className={styles.kindDot + " " + styles[clip.kind]} />
                 <strong title={clip.name}>{clip.name || "Audio"}</strong>
-                <span className={"kindBadge " + clip.kind}>
+                <span className={styles.kindBadge + " " + styles[clip.kind]}>
                   {AUDIO_KIND_LABELS[clip.kind]}
                 </span>
                 <button
                   type="button"
-                  className="iconButton"
+                  className={styles.iconButton}
                   title="Delete audio"
                   aria-label={`Delete ${clip.name || "audio"}`}
                   onClick={(e) => {
@@ -90,13 +92,13 @@ export function AudioPanel({
                   <Trash2 />
                 </button>
               </div>
-              <div className="audioMeta">
+              <div className={styles.audioMeta}>
                 <span>
                   {clock(clip.start)} – {clock(clip.start + clip.duration)}
                 </span>
                 <span>{clip.duration.toFixed(1)}s</span>
               </div>
-              <label className="audioField">
+              <label className={styles.audioField}>
                 Name
                 <input
                   value={clip.name}
@@ -108,8 +110,8 @@ export function AudioPanel({
                   }}
                 />
               </label>
-              <div className="audioRow">
-                <label className="audioField">
+              <div className={styles.audioRow}>
+                <label className={styles.audioField}>
                   Kind
                   <select
                     value={clip.kind}
@@ -122,7 +124,7 @@ export function AudioPanel({
                     <option value="voice">Voiceover</option>
                   </select>
                 </label>
-                <label className="audioField">
+                <label className={styles.audioField}>
                   Start (s)
                   <input
                     type="number"
@@ -136,7 +138,7 @@ export function AudioPanel({
                   />
                 </label>
               </div>
-              <label className="audioField volumeField">
+              <label className={`${styles.audioField} ${styles.volumeField}`}>
                 <span>
                   <Volume2 />
                   Volume

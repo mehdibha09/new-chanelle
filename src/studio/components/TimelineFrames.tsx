@@ -2,6 +2,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import type { FilmRenderer } from "@/engine/renderer";
 import type { Timeline } from "@/engine/types";
+import styles from "@/studio/components/Timeline.module.css";
 
 export const TimelineFrames = memo(function TimelineFrames({
   ready,
@@ -41,7 +42,7 @@ export const TimelineFrames = memo(function TimelineFrames({
     });
   }, [ready, track, zoom, count, renderer]);
   return (
-    <div className="frames" ref={ref}>
+    <div className={styles.frames} ref={ref}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={poster} alt="" />
       {Array.from({ length: count * zoom - 1 }, (_, i) => (

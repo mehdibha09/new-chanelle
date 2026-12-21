@@ -1,4 +1,5 @@
 "use client";
+import styles from "@/studio/components/Dialog.module.css";
 import { clock } from "@/studio/utils";
 
 export function RecordDialog({
@@ -16,7 +17,7 @@ export function RecordDialog({
       <p>
         Keep this tab visible. {clock(time)} / {clock(total)}
       </p>
-      <button className="secondary" onClick={onCancel}>
+      <button className={styles.secondary} onClick={onCancel}>
         Cancel export
       </button>
     </>

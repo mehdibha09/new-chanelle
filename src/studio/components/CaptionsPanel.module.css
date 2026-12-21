@@ -1,0 +1,69 @@
+.captions {
+  gap: 12px;
+}
+.captions p {
+  margin: 0;
+}
+.captions label,
+.captions .lines button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.captions select {
+  border-radius: 6px;
+  padding: 6px;
+  background: #2e3036;
+}
+.switch {
+  width: 36px;
+  height: 20px;
+  background: #36373e;
+  border-radius: 12px;
+  padding: 3px;
+  justify-content: flex-start;
+}
+.switch i {
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: white;
+}
+.switch.enabled {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+.lines {
+  height: 125px;
+  flex: 1 1 125px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.lines button {
+  width: 100%;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.lines b {
+  font: 600 14px/1.8 Cairo;
+}
+.lines span {
+  font-size: 11px;
+  color: #aaa;
+}
+.lines .current {
+  color: var(--accent);
+}
+@media (max-width: 1149px) {
+  .captions {
+    gap: 7px;
+  }
+}
+@media (max-width: 960px) {
+  .lines {
+    flex-basis: 200px;
+  }
+}
