@@ -1881,7 +1881,7 @@ Before delivering the response, verify:
     and hashtags.
 
 [ ] Tags are Arabic-first, specific, within 500
-    characters, with at most 4-6 English technical
+    characters, with at most 6 English technical
     terms and no generic duplicates.
 
 [ ] Existing metadata audits return a corrected

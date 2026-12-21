@@ -315,7 +315,7 @@ labeled interpretations.
 Provide the analysis in Arabic.
 ```
 
-## 7. Metadata refinement — description / chapters / tags
+## 6. Metadata refinement — description / chapters / tags
 
 ```text
 Use the YouTube Packaging Strategist skill.
@@ -336,7 +336,7 @@ Improve the metadata:
 - Keep one Arabic register throughout; do not mix
   dialect and MSA.
 - Audit the tags: Arabic-first core terms, specific
-  episode terms, at most 4-6 English technical terms,
+  episode terms, at most 6 English technical terms,
   no generic high-competition tags, no duplicate forms,
   within YouTube's 500-character limit.
 - Return the corrected description and tags as
@@ -346,7 +346,7 @@ Improve the metadata:
 Do not invent timestamps or performance data.
 ```
 
-## 8. Production workflow
+## 7. Production workflow
 
 ```text
           VIDEO IDEA
