@@ -19,4 +19,4 @@
 
 ## Shared-engine migration
 
-EP002 now ships from `src/episodes/EP002-tunnel-through-earth/` and runs in the same Studio and standalone player as EP001. `narration.json` is generated from the original `studio/src/script.js` timing, and `scenes/frame.ts` is a direct port of `studio/src/film.js` scaled to the engine's 1920×1080 canvas. Frames at 12 s, 100 s, 300 s and 520 s match the original Vite build byte-for-byte (`compare -metric AE` = 0). The original `studio/` folder remains as a reference implementation only.
+EP002 now ships from `src/episodes/EP002-tunnel-through-earth/` and runs in the same Studio and standalone player as EP001. `narration.json` is generated from the original `studio/src/script.js` timing, and `scenes/frame.ts` is a direct port of `studio/src/film.js` scaled to the engine's 1920×1080 canvas. The port adds a slow per-scene camera push, moving depth markers inside the tunnel, and a smoothly moving second hand on the fall clocks, while keeping the original scene drawing, story beats and colours. The original `studio/` folder remains as a reference implementation only.

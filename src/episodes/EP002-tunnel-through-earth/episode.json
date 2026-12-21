@@ -4,6 +4,7 @@
   "title": "نفق عبر الأرض",
   "lang": "ar",
   "dir": "rtl",
+  "canvasBackground": "#FFFEFA",
   "audio": {
     "dir": "/audio/EP002-native/parts"
   },

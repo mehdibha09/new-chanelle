@@ -50,12 +50,16 @@ export interface FilmRenderer {
 }
 
 export function createRenderer(
-  episode: Pick<EpisodeDefinition, "narration" | "scenes" | "layout">,
+  episode: Pick<
+    EpisodeDefinition,
+    "narration" | "scenes" | "layout" | "canvasBackground"
+  >,
 ): FilmRenderer {
   const narration = episode.narration;
   const scenes = episode.scenes;
   const total = narration.total;
   const nScenes = narration.scenes.length;
+  const background = episode.canvasBackground ?? C.bg;
   let layout: FilmLayout = episode.layout ?? { version: 1, scenes: {} };
 
   function normT(t: number) {
@@ -100,7 +104,7 @@ export function createRenderer(
     if (idx < nScenes - 1)
       fa = Math.max(fa, smooth(clamp((L - (S - 0.24)) / 0.24)));
     if (fa > 0.002) {
-      ctx.fillStyle = rgba(C.bg, fa);
+      ctx.fillStyle = rgba(background, fa);
       ctx.fillRect(0, 0, W, H);
     }
   }
@@ -112,7 +116,7 @@ export function createRenderer(
     const g = target.getContext("2d");
     if (!g) throw new Error("2D canvas context is unavailable");
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = C.bg;
+    g.fillStyle = background;
     g.fillRect(0, 0, target.width, target.height);
     const scale = Math.min(target.width / W, target.height / H);
     g.save();

@@ -1,6 +1,6 @@
 import type { NarrationManifest } from "../../../engine/types.ts";
 import type { SceneDraw } from "../../../engine/types.ts";
-import { clamp, seg, lerp, rnd } from "../../../engine/canvas/math.ts";
+import { clamp, seg, lerp, rnd, smooth } from "../../../engine/canvas/math.ts";
 import { sceneIndexAt } from "../../../engine/timeline.ts";
 import { withComponent, withGroup } from "../../../engine/runtime.ts";
 import narrationData from "../narration.json";
@@ -47,7 +47,7 @@ export function drawFrame(
   c.lineJoin = "round";
   c.lineCap = "round";
   c.fillStyle = "#fffefa";
-  c.fillRect(0, 0, 960, 540);
+  c.fillRect(-40, -40, 1040, 620);
   function paint(q: any, f: any, s: any, w: any) {
     if (f) {
       c.fillStyle = f;
@@ -355,6 +355,15 @@ export function drawFrame(
   function tunnel() {
     path("M-22 -184V184H22V-184Z", white, null);
     for (let d of [-22, 22]) line(d, -181, d, 181, ink, 4);
+    const flow = [0, 0, 0, 0.25, 0, 0.9, 1.15, 1, 1.3, 0.2, 0.2][i] || 0;
+    if (flow > 0) {
+      const gap = 28;
+      const offset = (t * 74 * flow) % gap;
+      for (let k = -1; k < 14; k++) {
+        const y = -182 + k * gap + offset;
+        line(-20, y, 20, y, `rgba(38,52,67,${0.06 + 0.09 * flow})`, 1.4);
+      }
+    }
   }
   function intro() {
     if (!thumb) {
@@ -515,13 +524,14 @@ export function drawFrame(
     text(b < 7 ? "وصلنا!" : "من الصفر", 745, 304, 33);
   } else if (i === 9 || i === 10) {
     const real = i === 10;
-    let seconds = real ? 2291 : Math.floor(2532 * seg(b, 1, 6.1));
+    const exactSeconds = real ? 2291 : 2532 * seg(b, 1, 6.1);
+    const seconds = Math.floor(exactSeconds);
     group(thumb ? 480 : 323, 270, thumb ? 1.36 : 1, 0, () => {
       layers();
       tunnel();
       person(
         0,
-        -158 * Math.cos((seconds / (real ? 2291 : 2532)) * pi) + 15,
+        -158 * Math.cos((exactSeconds / (real ? 2291 : 2532)) * pi) + 15,
         0.42,
         0,
         true,
@@ -542,6 +552,10 @@ export function drawFrame(
         group(0, 0, 1, (j * pi) / 6, () => line(0, -99, 0, -88));
       text(clock(seconds), 0, 15, 47);
       line(-24, 44, 24, 44, orange, 6);
+      group(0, 0, 1, ((exactSeconds % 60) / 60) * 2 * pi, () =>
+        line(0, 0, 0, -88, orange, 3.5),
+      );
+      circle(0, 0, 4, orange, null);
     });
     if (!thumb) {
       text(real ? "نموذج PREM" : "كثافة منتظمة", 724, 423, 24);
@@ -747,8 +761,16 @@ export function drawFrame(
 }
 
 export const drawScene: SceneDraw = (ctx: any, L: any, S: any, sc: any) => {
+  const t = sc.start + L;
+  const progress = clamp(L / Math.max(S, 0.001));
+  const ease = smooth(progress);
+  const zoom = 1 + 0.038 * ease;
+  const drift = Math.sin(t * 0.14) * 1.4;
   ctx.save();
   ctx.scale(2, 2);
-  drawFrame(ctx, sc.start + L);
+  ctx.translate(480 + drift, 270);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-480, -270);
+  drawFrame(ctx, t);
   ctx.restore();
 };

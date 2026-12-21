@@ -2350,6 +2350,7 @@ ${c.text}
     const scenes2 = episode2.scenes;
     const total = narration.total;
     const nScenes = narration.scenes.length;
+    const background = episode2.canvasBackground ?? C.bg;
     let layout = episode2.layout ?? { version: 1, scenes: {} };
     function normT(t) {
       return clamp(t, 0, total - 1e-3);
@@ -2382,7 +2383,7 @@ ${c.text}
       if (idx < nScenes - 1)
         fa = Math.max(fa, smooth(clamp((L - (S - 0.24)) / 0.24)));
       if (fa > 2e-3) {
-        ctx.fillStyle = rgba(C.bg, fa);
+        ctx.fillStyle = rgba(background, fa);
         ctx.fillRect(0, 0, W, H);
       }
     }
@@ -2390,7 +2391,7 @@ ${c.text}
       const g = target.getContext("2d");
       if (!g) throw new Error("2D canvas context is unavailable");
       g.setTransform(1, 0, 0, 1, 0, 0);
-      g.fillStyle = C.bg;
+      g.fillStyle = background;
       g.fillRect(0, 0, target.width, target.height);
       const scale = Math.min(target.width / W, target.height / H);
       g.save();

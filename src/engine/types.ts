@@ -67,6 +67,7 @@ export interface EpisodeMeta {
   title: string;
   lang: string;
   dir: "rtl" | "ltr";
+  canvasBackground?: string;
   audio: { dir: string };
   cover: { kicker: string; titleHtml: string; ariaLabel: string };
   standalone: {
