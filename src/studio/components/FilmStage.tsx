@@ -70,6 +70,11 @@ export function FilmStage({
     dx: number;
     dy: number;
   } | null>(null);
+  const previewFrame = useRef(0);
+  const pendingPreview = useRef<{
+    id: string;
+    patch: ComponentTransform;
+  } | null>(null);
 
   function point(e: React.PointerEvent<HTMLCanvasElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -105,18 +110,38 @@ export function FilmStage({
     const current = drag.current;
     if (!editMode || !current) return;
     const at = point(e);
-    onTransformPreview(current.id, {
-      dx: Math.round(current.dx + at.x - current.x),
-      dy: Math.round(current.dy + at.y - current.y),
+    pendingPreview.current = {
+      id: current.id,
+      patch: {
+        dx: Math.round(current.dx + at.x - current.x),
+        dy: Math.round(current.dy + at.y - current.y),
+      },
+    };
+    if (previewFrame.current) return;
+    previewFrame.current = requestAnimationFrame(() => {
+      previewFrame.current = 0;
+      const pending = pendingPreview.current;
+      if (pending) onTransformPreview(pending.id, pending.patch);
     });
   }
 
   function pointerUp(e: React.PointerEvent<HTMLCanvasElement>) {
     if (!editMode || !drag.current) return;
+    if (previewFrame.current) {
+      cancelAnimationFrame(previewFrame.current);
+      previewFrame.current = 0;
+    }
+    const pending = pendingPreview.current;
+    pendingPreview.current = null;
+    if (pending) {
+      onTransformPreview(pending.id, pending.patch);
+      requestAnimationFrame(onTransformCommit);
+    } else {
+      onTransformCommit();
+    }
     drag.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId))
       e.currentTarget.releasePointerCapture(e.pointerId);
-    onTransformCommit();
   }
 
   return (

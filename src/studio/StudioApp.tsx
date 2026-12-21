@@ -78,6 +78,7 @@ export function StudioApp({
   >(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
+  const [dragging, setDragging] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const dragStarted = useRef(false);
   const saveEditsRef = useRef<() => Promise<void>>(async () => {});
@@ -241,23 +242,37 @@ export function StudioApp({
 
   useEffect(() => {
     if (tab !== "layout" || playback.playing) return;
-    renderer.setLayout(layoutHistory.layout);
+    const index = sceneIndexAt(narration, sourceTime(track, playback.time));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (index !== sceneIndex) setSceneIndex(index);
+  }, [tab, playback.playing, playback.time, track, narration, sceneIndex]);
+
+  useEffect(() => {
+    if (tab !== "layout" || playback.playing) return;
     try {
-      const source = sourceTime(track, playback.time);
-      const scene = narration.scenes[sceneIndexAt(narration, source)];
+      const scene = narration.scenes[sceneIndex];
       const times = [
         scene.start + 0.001,
         ...scene.beats.map((beat) => (beat.start + beat.end) / 2),
         scene.end - 0.001,
       ];
       const frames = times.map((time) => renderer.inspect(time));
-      const current = renderer.inspect(source);
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setFrameInspection(current);
-      setInspection(mergeInspections([...frames, current]));
+      setInspection(mergeInspections(frames));
     } catch (err) {
       console.error("Studio inspection failed", err);
       setInspection(null);
+    }
+  }, [tab, renderer, sceneIndex, narration, playback.playing, editMode]);
+
+  useEffect(() => {
+    if (tab !== "layout" || playback.playing || dragging) return;
+    renderer.setLayout(layoutHistory.layout);
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFrameInspection(renderer.inspect(sourceTime(track, playback.time)));
+    } catch (err) {
+      console.error("Studio inspection failed", err);
       setFrameInspection(null);
     }
   }, [
@@ -266,9 +281,8 @@ export function StudioApp({
     layoutHistory.layout,
     playback.time,
     playback.playing,
-    editMode,
     track,
-    narration,
+    dragging,
   ]);
 
   useEffect(() => {
@@ -328,6 +342,7 @@ export function StudioApp({
     if (!dragStarted.current) {
       layoutHistory.pushHistory(layoutHistory.layout);
       dragStarted.current = true;
+      setDragging(true);
     }
     layoutHistory.previewLayout(
       setComponentTransform(layoutHistory.layout, sceneIndex, id, patch),
@@ -336,8 +351,7 @@ export function StudioApp({
 
   function commitTransform() {
     dragStarted.current = false;
-    setInspection(null);
-    setFrameInspection(null);
+    setDragging(false);
   }
 
   async function saveEdits() {
@@ -388,7 +402,7 @@ export function StudioApp({
 
   const active = track.cues.find((c) => c.end > playback.time);
   const selectionBox =
-    selectedId && frameInspection
+    selectedId && !dragging && frameInspection
       ? (frameInspection.boxes[selectedId] ?? null)
       : null;
   const totalDirty = captions.count + layoutHistory.dirtyCount;

@@ -37,6 +37,7 @@ export function useLayoutHistory({
   const [past, setPast] = useState<FilmLayout[]>([]);
   const [future, setFuture] = useState<FilmLayout[]>([]);
   const hydrated = useRef(false);
+  const persistTimer = useRef<number | null>(null);
 
   useEffect(() => {
     const draft = loadDraft(storageKey);
@@ -47,15 +48,25 @@ export function useLayoutHistory({
 
   useEffect(() => {
     if (!hydrated.current) return;
-    try {
-      if (countTransforms(layout)) {
-        localStorage.setItem(storageKey, JSON.stringify(layout));
-      } else {
-        localStorage.removeItem(storageKey);
+    if (persistTimer.current !== null) window.clearTimeout(persistTimer.current);
+    persistTimer.current = window.setTimeout(() => {
+      persistTimer.current = null;
+      try {
+        if (countTransforms(layout)) {
+          localStorage.setItem(storageKey, JSON.stringify(layout));
+        } else {
+          localStorage.removeItem(storageKey);
+        }
+      } catch {
+        /* layout still works without local storage */
       }
-    } catch {
-      /* layout still works without local storage */
-    }
+    }, 200);
+    return () => {
+      if (persistTimer.current !== null) {
+        window.clearTimeout(persistTimer.current);
+        persistTimer.current = null;
+      }
+    };
   }, [layout, storageKey]);
 
   const setLayout = useCallback(
