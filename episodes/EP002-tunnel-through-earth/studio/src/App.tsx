@@ -25,6 +25,7 @@ import {
   Square,
 } from "lucide-react";
 import { draw } from "./film.js";
+import { createSfx } from "./sfx.js";
 import { scenes, at, clock, total } from "./script.js";
 const github = "https://github.com/mehdibha09/new-chanelle";
 const Thumbnail = memo(({ idx }) => {
@@ -84,6 +85,7 @@ export default function App() {
     audio = useRef(null),
     rec = useRef(null),
     ctx = useRef(null),
+    sfx = useRef(null),
     pos = useRef(0);
   const [t, T] = useState(0),
     [playing, P] = useState(false),
@@ -99,7 +101,7 @@ export default function App() {
     [recording, E] = useState(false),
     [error, B] = useState(""),
     [voices, V] = useState([]);
-  const { s, i, beat } = at(t);
+  const { s, i, beat, b, p } = at(t);
   const seek = (x) => {
     pos.current = Math.max(0, Math.min(x, total));
     T(pos.current);
@@ -107,6 +109,7 @@ export default function App() {
   };
   function toggle() {
     if (t >= total) seek(0);
+    sfx.current?.ensure();
     ctx.current?.ac.resume();
     P(!playing);
   }
@@ -130,6 +133,16 @@ export default function App() {
       player.current.requestFullscreen().catch(() => F(!full));
     else F(!full);
   }
+  useEffect(() => {
+    sfx.current = createSfx();
+    return () => {
+      sfx.current?.dispose();
+      sfx.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    sfx.current?.update(t, { playing, mute, index: i, beat: b, progress: p });
+  }, [t, playing, mute, i, b, p]);
   useEffect(() => {
     const fn = () => F(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", fn);
@@ -237,18 +250,21 @@ export default function App() {
   function record() {
     try {
       const stream = canvas.current.captureStream(30);
+      // The sound design always goes into the export; an imported narration is
+      // added on top of it, in the same AudioContext.
+      const ac = sfx.current?.ensure() ?? new AudioContext();
+      if (!ctx.current) ctx.current = { ac, dest: ac.createMediaStreamDestination() };
+      const { dest } = ctx.current;
+      ac.resume();
+      sfx.current?.attach(dest);
       if (src && !mute) {
-        if (!ctx.current) {
-          let ac = new AudioContext(),
-            dest = ac.createMediaStreamDestination(),
-            node = ac.createMediaElementSource(audio.current);
-          node.connect(dest);
-          node.connect(ac.destination);
-          ctx.current = { ac, dest };
+        if (!ctx.current.node) {
+          ctx.current.node = ac.createMediaElementSource(audio.current);
+          ctx.current.node.connect(ac.destination);
         }
-        ctx.current.ac.resume();
-        stream.addTrack(ctx.current.dest.stream.getAudioTracks()[0].clone());
+        ctx.current.node.connect(dest);
       }
+      stream.addTrack(dest.stream.getAudioTracks()[0].clone());
       const mimeType = [
         "video/webm;codecs=vp9,opus",
         "video/webm",

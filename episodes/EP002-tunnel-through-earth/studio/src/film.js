@@ -60,12 +60,28 @@ export function draw(canvas, t, thumb = false, caption = false) {
     c.direction = /[ء-ي]/.test(str) ? "rtl" : "ltr";
     c.fillText(str, x, y);
   }
+  // a short camera shake and a white flash on the beats that hit something
+  const hits = [[1, 5.5, 4], [2, 6, 4.5], [3, 6.1, 5.5], [8, 3.7, 5], [10, 4.9, 3.5]];
+  let shakeFrame = false;
+  let shake = 0;
+  let flash = 0;
+  for (const [si, sb, amp] of hits)
+    if (i === si && b >= sb) {
+      shake = Math.max(shake, amp * Math.exp(-(b - sb) * 2.4));
+      flash = Math.max(flash, 0.3 * Math.exp(-(b - sb) * 4));
+    }
   if (!thumb)
     for (let x = 0; x < 960; x += 22)
       for (let y = 0; y < 540; y += 22)
         circle(x + 7, y + 6, 1.15, "#dadbd8", null);
+  if (shake > 0.05 && !thumb) {
+    c.save();
+    c.translate(Math.sin(t * 71) * shake, Math.cos(t * 59) * shake * 0.8);
+    shakeFrame = true;
+  }
   function star(x, y, r) {
-    group(x, y, r, 0, () =>
+    const tw = 0.82 + 0.18 * Math.sin(t * 2.1 + x * 0.05);
+    group(x, y, r * tw, Math.sin(t * 1.1 + y * 0.02) * 0.13, () =>
       path(
         "M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10",
         "#ffd360",
@@ -91,6 +107,70 @@ export function draw(canvas, t, thumb = false, caption = false) {
       line(13, 17, 23, 17, ink, 2);
     });
   }
+  // speed streaks: the faster the fall, the longer and brighter they get
+  function streaks(y, strength, dir = -1) {
+    if (strength <= 0.04) return;
+    c.save();
+    c.beginPath();
+    c.rect(-21, -182, 42, 364);
+    c.clip();
+    for (let j = 0; j < 26; j++) {
+      const x = rnd(j + 7) * 38 - 19,
+        ph = (rnd(j + 3) + t * (0.5 + strength * 2)) % 1,
+        len = 18 + 88 * strength * (0.35 + rnd(j)),
+        yy = y + dir * (16 + ph * 190);
+      c.strokeStyle = `rgba(38,52,67,${0.06 + 0.24 * strength * (1 - ph)})`;
+      c.lineWidth = 1.5 + 1.8 * strength;
+      c.beginPath();
+      c.moveTo(x, yy);
+      c.lineTo(x, yy + dir * len);
+      c.stroke();
+    }
+    c.restore();
+  }
+  // drill debris: a few chips thrown out of the cutting head
+  function dust(x, y, s = 1, spread = 44) {
+    for (let j = 0; j < 14; j++) {
+      const ph = (rnd(j + 11) + t * 0.85) % 1,
+        a = rnd(j + 5) * 2 * pi,
+        r = spread * ph;
+      c.fillStyle = `rgba(122,104,88,${0.34 * (1 - ph)})`;
+      c.beginPath();
+      c.arc(
+        x + Math.cos(a) * r * 0.55,
+        y + Math.sin(a) * r * 0.32 + ph * 20,
+        (2 + rnd(j) * 2.6) * s * (1 - ph * 0.45),
+        0,
+        2 * pi,
+      );
+      c.fill();
+    }
+  }
+  // soft radial bloom, used for the heat of the core
+  function glow(x, y, r, rgb, strength) {
+    if (strength <= 0.01) return;
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb},${0.55 * strength})`);
+    g.addColorStop(0.55, `rgba(${rgb},${0.22 * strength})`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(x, y, r, 0, 2 * pi);
+    c.fill();
+  }
+  // radiating heat rings, reads as an incandescent core
+  function heat(x, y, r0, strength) {
+    if (strength <= 0.02) return;
+    for (let j = 0; j < 3; j++) {
+      const ph = (t * 0.32 + j / 3) % 1;
+      c.strokeStyle = `rgba(255,203,128,${0.55 * strength * (1 - ph)})`;
+      c.lineWidth = 2.5 + 4.5 * (1 - ph);
+      c.beginPath();
+      c.arc(x, y, r0 * (0.4 + ph * 0.95), 0, 2 * pi);
+      c.stroke();
+    }
+  }
+  // impact shake: decays fast after the beat that causes it
   function globe() {
     const q = circle(0, 0, 165, blue, null);
     c.save();
@@ -329,11 +409,12 @@ export function draw(canvas, t, thumb = false, caption = false) {
       globe,
     );
     if (thumb || b >= 4)
-      drill(
-        480,
-        thumb ? 200 : lerp(193, 130, seg(b, 5, 6)),
-        thumb ? 1.8 : z * 1.45,
-      );
+      {
+        const dy = thumb ? 200 : lerp(193, 130, seg(b, 5, 6)),
+          dz = thumb ? 1.8 : z * 1.45;
+        if (!thumb && b >= 4) dust(480, dy + 62 * dz, 1.2, 52 * dz);
+        drill(480, dy, dz);
+      }
     else
       group(480, 168, 1, 0.38, () => {
         line(0, -107, 0, 64, "#99592e", 13);
@@ -348,9 +429,12 @@ export function draw(canvas, t, thumb = false, caption = false) {
   } else if (i === 2) {
     group(480, thumb ? 285 : 306, thumb ? 1.38 : 1, 0, () => {
       layers();
+      glow(0, 0, 104 + 9 * Math.sin(t * 2.6), "255,150,40", b > 6 ? 0.9 : 0.45);
+      heat(0, 0, 76, b > 5 ? 0.85 : 0.35);
       let h = -175 + seg(b, 0, 7) * 130;
       path(`M-20 -184V${h}H20V-184`, white);
       drill(Math.sin(t * 49) * 2, h - 40, 0.56);
+      dust(Math.sin(t * 49) * 2, h - 26, 0.7, 30);
       if (b > 3) {
         arrow(-99, h - 12, -30, h - 12);
         arrow(99, h - 12, 30, h - 12);
@@ -386,6 +470,14 @@ export function draw(canvas, t, thumb = false, caption = false) {
     group(thumb ? 624 : 724, 253, thumb ? 1.15 : 1, 0, () => {
       path("M-25 -131H25V-109H-25Z", orange);
       circle(0, 0, 110, white, ink, 5);
+      {
+        const done = real ? 1 : seg(b, 1, 6.1);
+        c.strokeStyle = "#ff821c80";
+        c.lineWidth = 7;
+        c.beginPath();
+        c.arc(0, 0, 121, -pi / 2, -pi / 2 + 2 * pi * done);
+        c.stroke();
+      }
       for (let j = 0; j < 12; j++)
         group(0, 0, 1, (j * pi) / 6, () => line(0, -99, 0, -88));
       text(clock(seconds), 0, 15, 47);
@@ -431,6 +523,8 @@ export function draw(canvas, t, thumb = false, caption = false) {
         tunnel();
       }
       if (i === 3) {
+        glow(0, 0, 96, "255,150,40", 0.5 + 0.3 * Math.sin(t * 1.7) ** 2);
+        heat(0, 0, 70, 0.55);
         if (b < 3)
           for (let j = 0; j < 42; j++)
             circle(
@@ -467,12 +561,37 @@ export function draw(canvas, t, thumb = false, caption = false) {
       if (i === 4 || i === 7 || i === 8) {
         if (Math.abs(y) > 12) arrow(53, y, 53, y * 0.38, ink, 5);
       }
+      if (i === 4 || i === 7 || i === 8) {
+        const sp =
+          i === 8
+            ? Math.abs(Math.sin(p * 9 * pi))
+            : Math.min(1, Math.abs(y) / 150);
+        streaks(y, sp, 1);
+      }
+      if (i === 8) {
+        // a pulse ring each time the volunteer crosses the centre
+        const phase = p * 9 * pi;
+        for (let k = 0; k < 9; k++) {
+          const dt = phase - (pi / 2 + k * pi);
+          if (dt < 0 || dt > pi / 2) continue;
+          const f = dt / (pi / 2);
+          c.strokeStyle = `rgba(255,130,40,${0.5 * (1 - f)})`;
+          c.lineWidth = 5 * (1 - f) + 1;
+          c.beginPath();
+          c.arc(0, 0, 22 + 132 * f, 0, 2 * pi);
+          c.stroke();
+        }
+      }
       const spin = i === 7 ? pi * seg(b, 3, 6) : 0;
+      const lean =
+        i === 3
+          ? 0
+          : (i === 8 ? 0.1 : 0.06) * Math.sin(t * 3.1) * Math.min(1, Math.abs(y) / 120);
       person(
-        i === 3 && b > 3 && b < 6 ? 14 : -18 * Math.sin(spin),
+        (i === 3 && b > 3 && b < 6 ? 14 : -18 * Math.sin(spin)) + lean * 40,
         y + 18 * Math.cos(spin),
         0.46,
-        spin,
+        spin + lean,
         true,
       );
       if (!thumb) {
@@ -539,6 +658,11 @@ export function draw(canvas, t, thumb = false, caption = false) {
         if (i === 8) text(b < 3 ? "↕" : "↓", -300, 32, 80, orange);
       }
     });
+  }
+  if (shakeFrame) c.restore();
+  if (flash > 0.012 && !thumb) {
+    c.fillStyle = `rgba(255,252,245,${flash})`;
+    c.fillRect(0, 0, 960, 540);
   }
   if (caption) {
     c.font = "700 19px Cairo";
