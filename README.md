@@ -1,6 +1,6 @@
 # Builder Studio
 
-Reusable Canvas 2D film engine, one episode module per film, and a Next.js editing Studio. EP001 — “How to Build a Bridge from Scratch” — is the reference episode.
+Reusable Canvas 2D film engine, one episode module per film, and a Next.js editing Studio. EP001 — “How to Build a Bridge from Scratch” — is the shipped reference episode.
 
 ## Quick start
 
@@ -39,7 +39,7 @@ The standalone artifact is deterministic: the same sources produce the same byte
 | `src/app/` | Next.js layout and thin root page. |
 | `scripts/build-films.mjs` | Deterministic esbuild-based standalone film builder. |
 | `public/audio/EP001-native/parts/` | Local narration WAV parts (not tracked). |
-| `episodes/EP001-bridge-from-scratch/` | Scripts, QA tools, exports and legacy archive for EP001. |
+| `episodes/EP001-bridge-from-scratch/` | Scripts, QA tools, exports and archived EP001 records (closed). |
 
 ## How it works
 
