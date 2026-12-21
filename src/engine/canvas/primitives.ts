@@ -1,6 +1,7 @@
 import { C, CX, FONT, H, W } from "./theme.ts";
 import { clamp, lerp, rgba, type HexColor } from "./math.ts";
 
+export type Paint = string | CanvasGradient | CanvasPattern;
 export type Dash = CanvasLineCap | number[];
 
 /* ---------------- Drawing primitives ---------------- */
@@ -28,8 +29,8 @@ export function fillRR(
   w: number,
   h: number,
   r: number | undefined,
-  fill?: string | null,
-  stroke?: string | null,
+  fill?: Paint | null,
+  stroke?: Paint | null,
   lw?: number,
 ) {
   rr(c, x, y, w, h, r);
@@ -129,8 +130,8 @@ export function ribbon(
   xb: number,
   fTop: (x: number) => number,
   fBot: (x: number) => number,
-  fill?: string | null,
-  stroke?: string | null,
+  fill?: Paint | null,
+  stroke?: Paint | null,
   lw?: number,
   N = 28,
 ) {
@@ -159,8 +160,8 @@ export function ribbon(
 export function poly(
   c: CanvasRenderingContext2D,
   pts: ReadonlyArray<readonly number[]>,
-  fill?: string | null,
-  stroke?: string | null,
+  fill?: Paint | null,
+  stroke?: Paint | null,
   lw?: number,
 ) {
   c.beginPath();

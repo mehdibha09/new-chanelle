@@ -1,0 +1,36 @@
+{
+  "id": "EP001",
+  "slug": "EP001-bridge-from-scratch",
+  "title": "كيف تبني جسراً من الصفر؟",
+  "lang": "ar",
+  "dir": "rtl",
+  "audio": {
+    "dir": "/audio/EP001-native/parts"
+  },
+  "cover": {
+    "kicker": "تحدّي الهندسة",
+    "titleHtml": "كيف تبني <em>جسراً</em> من الصفر؟",
+    "ariaLabel": "تشغيل الفيلم"
+  },
+  "standalone": {
+    "documentTitle": "كيف تبني جسراً من الصفر؟ | Builder Studio · EP.001",
+    "filmAriaLabel": "فيلم تعليمي: كيف تبني جسراً من الصفر؟",
+    "brand": "Builder Studio",
+    "epLabel": "EP. 001",
+    "initialTag": "التحدي",
+    "initialTitle": "لدينا مشكلة",
+    "voicesCopy": "التعليق الصوتي الكامل مقسّم إلى ١٢٥ مقطعاً ومسجّل داخل الفيلم ومتزامن مع الرسوم. يمكنك أيضاً استيراد تسجيل صوتي بديل.",
+    "disclaimer": "",
+    "exportName": "EP001-How-to-Build-a-Bridge"
+  },
+  "studio": {
+    "documentTitle": "Bridge from Scratch · Builder Studio",
+    "documentDescription": "Preview Arabic captions and animation in Builder Studio.",
+    "projectName": "Bridge from Scratch",
+    "notesSubtitle": "Bridge from Scratch · Arabic edition",
+    "notesBody": "The original canyon artwork was sharpened without generating new imagery. Captions have more reading time, and the scene counter is hidden.",
+    "standaloneLabel": "Open standalone film",
+    "exportName": "Bridge from Scratch",
+    "srtName": "bridge-ar.srt"
+  }
+}

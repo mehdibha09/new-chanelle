@@ -10,8 +10,7 @@ const videoName = process.env.VIDEO || 'EP001-video.mp4';
 const video = path.isAbsolute(videoName) ? videoName : path.resolve(videoName);
 const outFile = path.join(outDir, process.env.OUT || 'EP001-final.mp4');
 
-const src = await readFile(path.join(root, '_build/narration.js'), 'utf8');
-const narration = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
+const narration = JSON.parse(await readFile(path.resolve('src/episodes/EP001-bridge-from-scratch/narration.json'), 'utf8'));
 const parts = narration.scenes.flatMap(s => s.parts).filter(p => p.kind === 'speech');
 const duration = narration.total;
 
