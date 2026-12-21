@@ -440,8 +440,7 @@ export default function App() {
                         {Btn(
                           mute ? "تشغيل الصوت" : "الصوت",
                           mute ? VolumeX : Volume2,
-                          () =>
-                            src || speech || full ? U(!mute) : popup("audio"),
+                          () => U(!mute),
                           "vol",
                         )}
                         <div className="time">

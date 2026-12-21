@@ -34,12 +34,10 @@ export function createSfx() {
       context.sampleRate,
     );
     const data = buffer.getChannelData(0);
-    let v = 0;
     for (let i = 0; i < data.length; i++) {
-      // brown-ish noise: a clipped random walk, closer to air and machinery
-      // than white noise, and safely inside [-1, 1]
-      v = (v + (Math.random() * 2 - 1) * 0.08) * 0.996;
-      data[i] = Math.max(-1, Math.min(1, v * 0.9));
+      // white noise, gently rounded: flat enough that a bandpass lands where the
+      // small speakers of a laptop or a phone can actually reproduce it
+      data[i] = (Math.random() * 2 - 1) * 0.5;
     }
     return buffer;
   }
@@ -68,33 +66,61 @@ export function createSfx() {
     master.connect(ac.destination);
     noise = makeNoise(ac, 3);
 
-    // bed: two detuned sines plus a slow amplitude wobble
+    // bed: a low drone with audible harmonics, plus a slow amplitude wobble.
+    // Pure 55 Hz sines vanish on laptop speakers, so the chord sits at 98-392 Hz.
     const bedGain = gain(0);
     const bedFilter = ac.createBiquadFilter();
     bedFilter.type = "lowpass";
-    bedFilter.frequency.value = 420;
+    bedFilter.frequency.value = 2000;
     bedFilter.connect(bedGain);
     const lfo = ac.createOscillator(),
       lfoGain = ac.createGain();
     lfo.frequency.value = 0.13;
-    lfoGain.gain.value = 0.035;
+    lfoGain.gain.value = 0.03;
     lfo.connect(lfoGain);
     lfoGain.connect(bedGain.gain);
     lfo.start();
-    for (const [freq, detune] of [[55, 0], [82.5, 6], [110, -5]]) {
-      const o = ac.createOscillator();
-      o.type = "sine";
+    for (const [freq, type, level, detune] of [
+      [98, "sine", 0.14, 0],
+      [147, "sine", 0.12, 4],
+      [196, "triangle", 0.2, -6],
+      [294, "sine", 0.17, 7],
+      [392, "triangle", 0.09, -9],
+    ]) {
+      const o = ac.createOscillator(),
+        g = ac.createGain();
+      o.type = type;
       o.frequency.value = freq;
       o.detune.value = detune;
-      o.connect(bedFilter);
+      g.gain.value = level;
+      o.connect(g);
+      g.connect(bedFilter);
       o.start();
     }
+
+    // air: a quiet always-on hiss that gives the mix presence on any speaker
+    const airGain = gain(0.3);
+    const airFilter = ac.createBiquadFilter();
+    airFilter.type = "bandpass";
+    airFilter.frequency.value = 900;
+    airFilter.Q.value = 0.35;
+    const airSrc = loop();
+    airSrc.connect(airFilter);
+    airFilter.connect(airGain);
+    // a touch of top end so the textures do not sound like a muffled hum
+    const sparkleGain = gain(0.045);
+    const sparkleFilter = ac.createBiquadFilter();
+    sparkleFilter.type = "highpass";
+    sparkleFilter.frequency.value = 2800;
+    sparkleFilter.connect(sparkleGain);
+    const sparkleSrc = loop();
+    sparkleSrc.connect(sparkleFilter);
 
     // wind: noise through a bandpass whose centre follows the fall speed
     const windGain = gain(0);
     const windFilter = ac.createBiquadFilter();
     windFilter.type = "bandpass";
-    windFilter.frequency.value = 700;
+    windFilter.frequency.value = 1200;
     windFilter.Q.value = 0.6;
     const windSrc = loop();
     windSrc.connect(windFilter);
@@ -104,17 +130,39 @@ export function createSfx() {
     const rumbleGain = gain(0);
     const rumbleFilter = ac.createBiquadFilter();
     rumbleFilter.type = "lowpass";
-    rumbleFilter.frequency.value = 140;
-    rumbleFilter.Q.value = 0.9;
+    rumbleFilter.frequency.value = 220;
+    rumbleFilter.Q.value = 0.7;
     const rumbleSrc = loop();
     rumbleSrc.connect(rumbleFilter);
     rumbleFilter.connect(rumbleGain);
+    // a band around 420 Hz keeps the drill audible on small speakers
+    const grindFilter = ac.createBiquadFilter();
+    grindFilter.type = "bandpass";
+    grindFilter.frequency.value = 430;
+    grindFilter.Q.value = 1.1;
+    grindFilter.connect(rumbleGain);
+    const grindSrc = loop();
+    grindSrc.connect(grindFilter);
+
+    // a sub an octave below the rumble keeps the weight without eating the mids
+    const subFilter = ac.createBiquadFilter();
+    subFilter.type = "lowpass";
+    subFilter.frequency.value = 110;
+    subFilter.connect(rumbleGain);
+    subFilter.Q.value = 0.5;
+    const subSrc = loop();
+    const subTrim = ac.createGain();
+    subTrim.gain.value = 0.35;
+    subFilter.disconnect();
+    subFilter.connect(subTrim);
+    subTrim.connect(rumbleGain);
+    subSrc.connect(subFilter);
 
     // heat: high shimmer near the core
     const heatGain = gain(0);
     const heatFilter = ac.createBiquadFilter();
     heatFilter.type = "highpass";
-    heatFilter.frequency.value = 2600;
+    heatFilter.frequency.value = 3200;
     const heatSrc = loop();
     heatSrc.connect(heatFilter);
     heatFilter.connect(heatGain);
@@ -124,19 +172,26 @@ export function createSfx() {
   }
 
   function ensure() {
-    if (!ac) build();
+    if (!ac) {
+      try {
+        build();
+      } catch {
+        ac = null;
+        return null;
+      }
+    }
     if (ac && ac.state === "suspended") ac.resume().catch(() => {});
     return ac;
   }
 
-  function ramp(param, value, time = 0.25) {
+  function ramp(param, value, time = 0.25, at) {
     if (!ac) return;
-    param.setTargetAtTime(value, ac.currentTime, time / 3);
+    param.setTargetAtTime(value, at ?? ac.currentTime, time / 3);
   }
 
-  function burst({ type = "bandpass", from = 400, to = 2400, q = 0.8, level = 0.25, dur = 0.6 }) {
+  function burst({ type = "bandpass", from = 400, to = 2400, q = 0.8, level = 0.25, dur = 0.6 }, at) {
     if (!ac) return;
-    const now = ac.currentTime;
+    const now = at ?? ac.currentTime;
     const src = ac.createBufferSource();
     src.buffer = noise;
     src.loop = true;
@@ -156,9 +211,9 @@ export function createSfx() {
     src.stop(now + dur + 0.05);
   }
 
-  function tone({ freq = 440, to = freq, type = "sine", level = 0.2, dur = 0.35, delay = 0 }) {
+  function tone({ freq = 440, to = freq, type = "sine", level = 0.2, dur = 0.35, delay = 0 }, at) {
     if (!ac) return;
-    const now = ac.currentTime + delay;
+    const now = (at ?? ac.currentTime) + delay;
     const osc = ac.createOscillator();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
@@ -173,15 +228,22 @@ export function createSfx() {
     osc.stop(now + dur + 0.05);
   }
 
-  const whoosh = () => burst({ from: 260, to: 1900, level: 0.16, dur: 0.75 });
-  const thump = () => {
-    tone({ freq: 120, to: 42, level: 0.4, dur: 0.5 });
-    burst({ type: "lowpass", from: 900, to: 120, level: 0.18, dur: 0.3 });
+  const whoosh = (at) => burst({ from: 420, to: 2600, level: 0.3, dur: 0.7 }, at);
+  const thump = (at) => {
+    tone({ freq: 150, to: 60, level: 0.35, dur: 0.45 }, at);
+    tone({ freq: 300, to: 120, type: "triangle", level: 0.12, dur: 0.22 }, at);
+    burst({ type: "lowpass", from: 1400, to: 200, level: 0.26, dur: 0.28 }, at);
   };
-  const chime = () => {
-    tone({ freq: 880, level: 0.14, dur: 0.7 });
-    tone({ freq: 1320, level: 0.08, dur: 0.9, delay: 0.09 });
+  const chime = (at) => {
+    tone({ freq: 880, level: 0.22, dur: 0.7 }, at);
+    tone({ freq: 1320, level: 0.14, dur: 0.9, delay: 0.09 }, at);
   };
+  // immediate feedback that the mixer is alive when playback starts or stops
+  const startCue = (at) => {
+    tone({ freq: 520, to: 780, type: "triangle", level: 0.12, dur: 0.2 }, at);
+    tone({ freq: 780, level: 0.08, dur: 0.3, delay: 0.14 }, at);
+  };
+  const stopCue = (at) => tone({ freq: 520, to: 320, type: "triangle", level: 0.1, dur: 0.18 }, at);
 
   // Discrete hits, keyed to scene + beat so they land on the drawing.
   const cues = [
@@ -224,9 +286,11 @@ export function createSfx() {
   }
 
   let lastBeat = 0;
+  let wasPlaying = false;
 
-  function update(time, { playing, mute, index, beat, progress }) {
+  function update(time, { playing, mute, index, beat, progress, now }) {
     if (mute !== undefined) muted = mute;
+    const at = now ?? ac?.currentTime;
     if (!ac || !layers) {
       lastT = time;
       lastIndex = index;
@@ -235,15 +299,15 @@ export function createSfx() {
     }
     const target = muted || !playing ? 0 : 1;
     volume = lerp(volume, target, 0.25);
-    ramp(master.gain, volume * 0.5, 0.2);
+    ramp(master.gain, volume, 0.2, at);
 
     const m = mix(index, beat, progress);
     const open = playing && !muted;
-    ramp(layers.bedGain.gain, open ? m.bed : 0, 0.4);
-    ramp(layers.windGain.gain, open ? m.wind * 0.42 : 0, 0.25);
-    ramp(layers.windFilter.frequency, 420 + 1500 * Math.min(1, m.wind), 0.2);
-    ramp(layers.rumbleGain.gain, open ? m.rumble * 0.45 : 0, 0.3);
-    ramp(layers.heatGain.gain, open ? m.heat * 0.5 : 0, 0.4);
+    ramp(layers.bedGain.gain, open ? m.bed : 0, 0.4, at);
+    ramp(layers.windGain.gain, open ? m.wind * 0.6 : 0, 0.25, at);
+    ramp(layers.windFilter.frequency, 420 + 1500 * Math.min(1, m.wind), 0.2, at);
+    ramp(layers.rumbleGain.gain, open ? m.rumble * 0.45 : 0, 0.3, at);
+    ramp(layers.heatGain.gain, open ? m.heat * 0.8 : 0, 0.4, at);
 
     if (!open) {
       lastT = time;
@@ -260,10 +324,14 @@ export function createSfx() {
       return;
     }
 
-    if (index !== lastIndex) whoosh();
+    if (playing && !wasPlaying) startCue(at);
+    if (!playing && wasPlaying) stopCue(at);
+    wasPlaying = playing;
+
+    if (index !== lastIndex) whoosh(at);
     else
       for (const cue of cues)
-        if (cue.i === index && lastBeat < cue.b && beat >= cue.b) cue.fire();
+        if (cue.i === index && lastBeat < cue.b && beat >= cue.b) cue.fire(at);
 
 
     lastT = time;
