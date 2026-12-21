@@ -3,6 +3,7 @@ import type { SceneDraw } from "../../../engine/types.ts";
 import { clamp, seg, lerp, rnd, smooth } from "../../../engine/canvas/math.ts";
 import { sceneIndexAt } from "../../../engine/timeline.ts";
 import { withComponent, withGroup } from "../../../engine/runtime.ts";
+import { cut } from "../views.ts";
 import narrationData from "../narration.json";
 
 const narration = narrationData as unknown as NarrationManifest;
@@ -435,7 +436,30 @@ export function drawFrame(
     );
     flag(thumb ? 569 : 566, thumb ? 415 : 409, 2.65);
   }
-  if (thumb && [3, 4, 6, 7, 8, 10].includes(i)) {
+  if (
+    !thumb &&
+    cut({
+      c,
+      i,
+      b,
+      t,
+      ar: true,
+      group,
+      path,
+      line,
+      circle,
+      text,
+      arrow,
+      cloud,
+      person,
+      flag,
+      drill,
+      dust,
+      star,
+    })
+  ) {
+    // Detailed replacement shot for the current narration beat.
+  } else if (thumb && [3, 4, 6, 7, 8, 10].includes(i)) {
     if (i === 3) {
       group(480, 284, 1.34, 0, globe);
       path("M438 54H522V511H438Z", white, ink, 9);
