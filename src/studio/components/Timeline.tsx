@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, memo } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Captions,
   Film,
@@ -33,53 +33,7 @@ type AudioDrag = {
   preview: AudioClip;
 };
 
-const Frames = memo(function Frames({
-  ready,
-  track,
-  zoom,
-  renderer,
-  poster,
-}: {
-  ready: boolean;
-  track: Track;
-  zoom: number;
-  renderer: FilmRenderer;
-  poster: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [count, setCount] = useState(14);
-  useEffect(() => {
-    const resize = () =>
-      setCount(innerWidth <= 710 ? 5 : innerWidth <= 960 ? 9 : 14);
-    resize();
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, []);
-  useEffect(() => {
-    if (!ready) return;
-    const frame = document.createElement("canvas");
-    frame.width = 768;
-    frame.height = 432;
-    ref.current?.querySelectorAll("canvas").forEach((canvas, i) => {
-      const second = (track.total * (i + 1.5)) / (count * zoom);
-      const cue = track.cues.find((c) => c.end > second);
-      if (!cue) return;
-      renderer.renderTo(frame, (cue.sourceStart + cue.sourceEnd) / 2);
-      canvas
-        .getContext("2d")!
-        .drawImage(frame, 96, 36, 576, 324, 0, 0, 240, 135);
-    });
-  }, [ready, track, zoom, count, renderer]);
-  return (
-    <div className="frames" ref={ref}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={poster} alt="" />
-      {Array.from({ length: count * zoom - 1 }, (_, i) => (
-        <canvas key={i} width={240} height={135} />
-      ))}
-    </div>
-  );
-});
+import { TimelineFrames } from "@/studio/components/TimelineFrames";
 
 export default function Timeline({
   track,
@@ -307,7 +261,7 @@ export default function Timeline({
                 </span>
               ))}
             </div>
-            <Frames
+            <TimelineFrames
               ready={ready}
               track={track}
               zoom={zoom}
