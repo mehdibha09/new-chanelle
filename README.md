@@ -1,48 +1,55 @@
-# Builder Studio — EP.000 · فيلم «ابنِ جسراً يعبر الوادي»
+# Builder Studio
 
-هذا المجلد الآن خفيف وجاهز للمراجعة: فيلم واحد يعمل مباشرة في المتصفح + نص التعليق الصوتي + ملفات تعريف مختصرة.
+Reusable Canvas 2D film engine, one episode module per film, and a Next.js editing Studio. EP001 — “How to Build a Bridge from Scratch” — is the reference episode.
 
-## الملفات
+## Quick start
 
-| الملف | الوصف |
-|---|---|
-| `index.html` | فيلم **EP.000** كامل (٢:٠٨) — ملف واحد مستقل: HTML + CSS + JavaScript + Canvas 2D، بدون npm ولا build ولا إنترنت |
-| `episodes/EP000-bridge-load-test/02_script/script_arabic.md` | نص التعليق الصوتي الكامل (٨ فصول × ٤ مقاطع) مع وقت كل مقطع |
-| `episodes/EP000-bridge-load-test/02_script/script_clean.txt` | النص الصافي نفسه للتسجيل أو النسخ إلى TTS |
-| `episodes/EP000-bridge-load-test/00_project/manifest.md` | تعريف تقني مختصر للفيلم وحالة التحقق |
-| `.gitignore` | يمنع حفظ الفيديوهات والصوتيات المصدّرة في Git |
+```bash
+npm install
+npm run dev
+```
 
-## كيف تراجع الفيلم
+`npm run dev` builds the standalone films first, then starts Next.js. Open:
 
-- افتح `index.html` مباشرة في Chrome / Chromium (نقرة مزدوجة) أو من الطرفية:
+- Studio: `http://localhost:3000/`
+- Standalone EP001: `http://localhost:3000/episodes/EP001-bridge-from-scratch/index.html`
+- Legacy pilot: `http://localhost:3000/?episode=EP000`
 
-  ```bash
-  xdg-open index.html
-  ```
+## Commands
 
-- **الفصول:** ٨ فصول × ٤ مقاطع × ٤ ثوانٍ = ١٢٨ ثانية (٢:٠٨).
-- **المشغّل:** تشغيل/إيقاف، إعادة، شريط تمرير، قائمة الفصول، السرعة (0.5×–2×)، ملء الشاشة،الأصوات، والاختصارات (Space، ←/→، N/P، F، H).
-- **معاينة إطار ثابت:** أضف `?t=26.5&chrome=0` إلى الرابط (مثلاً `index.html?t=26.5&chrome=0`) لرؤية الفيلم دون أزرار التحكم.
-- **التعليق الصوتي:** من زر «التعليق الصوتي» يمكنك تشغيل صوت الجهاز للمعاينة (لا يُسجَّل)، أو استيراد تسجيل صوتي بصيغة WAV/MP3 ليدخل في المعاينة والتصدير، أو تنزيل النص والترجمة SRT.
-- **التصدير:** زر «تصدير الفيديو» يسجّل الفيلم داخل المتصفح بدقة 1920×1080 عبر MediaRecorder (MP4 إن دعمه المتصفح وإلا WebM). أبقِ الصفحة ظاهرة حتى النهاية (٢:٠٨). لا توجد نسخة مصدَّرة محفوظة في المجلد.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Build films and start Next.js in development |
+| `npm run films:build` | Generate `public/episodes/<slug>/index.html` |
+| `npm test` | Run Node tests (`tests/*.test.mjs`) |
+| `npm run typecheck` | Run `tsc --noEmit` |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Build films and the production Next.js app |
 
-## كيف تعدّل النص أو الفيلم
+The standalone artifact is deterministic: the same sources produce the same bytes.
 
-- نص التعليق الصوتي موجود في `index.html` داخل المصفوفة `script` (سطر لكل فصل: وسم الفصل، عنوان الفصل، ثم ٤ مقاطع). عدّل النصوص مع إبقاء ٤ مقاطع لكل فصل؛ مدة المقطع ٤ ثوانٍ.
-- `script_arabic.md` و`script_clean.txt` منسوخان من نفس المصفوفة؛ بعد أي تعديل في `index.html` أعد توليدهما أو انسخ التعديل يدوياً.
-- كل الحركة مشتقة من الزمن داخل `stateAt(t)` / `drawFrame(c, t)`، فأي إطار يمكن إعادة رسمه بنفس الشكل عند نفس الثانية.
+## Layout
 
-## ما تم في هذه الجولة
+| Path | Contents |
+| --- | --- |
+| `src/engine/` | Timeline, canvas kit, captions, renderer, narration URL helper and standalone player. |
+| `src/episodes/EP001-bridge-from-scratch/` | Episode metadata, canonical narration JSON, assets, scenes, styles and standalone entry. |
+| `src/episodes/registry.ts` | Episode registry and default episode. |
+| `src/studio/` | Studio app, components, dialogs, hooks, audio modules and CSS Modules. |
+| `src/app/` | Next.js layout and thin root page. |
+| `scripts/build-films.mjs` | Deterministic esbuild-based standalone film builder. |
+| `public/audio/EP001-native/parts/` | Local narration WAV parts (not tracked). |
+| `episodes/EP001-bridge-from-scratch/` | Scripts, QA tools, exports and legacy archive for EP001. |
 
-- **من GitHub:** سُحبت أحدث نسخة من `origin/main` (العنصر `f692f03`، بعد دمج PR #4 الذي أضاف فيلم الكوكب EP008 إلى المستودع) إلى الفرع المحلي `ep000-browser-film`. فيلم EP008 محفوظ في GitHub ولم يُنسخ إلى مجلد المراجعة لأنه غير مطلوب لـ EP.000.
-- **أُعيد فيلم EP.000 المستقل** `index.html` (نسخة الالتزام `596a493` المحفوظة في الفرع `backup/ep000-browser-film`) فوق أحدث نسخة، وبقيت ملفات المراجعة أعلاه فقط.
-- **حُذفت من مجلد العمل** ملفات المحرك (TypeScript/Vite/Playwright)، `src/`، `scripts/`، `tests/`، `config/`، `schemas/`، `assets/`، `renders/`، `docs/` القديمة، مجلدات `.opencode/`، `AGENTS.md`، `package.json` وقفل الحزم، وملفات الفصول الأخرى. كلها محفوظة في GitHub وفي سجل Git المحلي ولا شيء حُذف من المستودع البعيد.
-- **لم يُدفع (push) أي شيء إلى GitHub**؛ التغييرات محلية على الفرع `ep000-browser-film` لتراجعها أولاً. الفرع القديم محفوظ باسم `backup/ep000-browser-film`.
+## How it works
 
-> ملاحظة شفافية: أوقفت أدوات الحماية الآلية أمر `git reset --hard` وأمر حذف جماعي عبر `find`، لذلك استُخدمت أوامر Git العادية (`git switch` ثم `git rm` على مسارات محددة) دون لمس سجل Git أو GitHub.
+`narration.json` is the single timing source. `createTimeline` converts beats into cues; the renderer draws any timestamp deterministically. Studio uses the canonical MSA narration and IndexedDB audio clips. The standalone player bundles the same engine plus Web Audio narration, chapter UI, SRT/TXT downloads and in-browser export.
 
-## ملاحظات صريحة
+See [docs/architecture.md](docs/architecture.md) and [docs/adding-an-episode.md](docs/adding-an-episode.md).
 
-- الفيلم **محاكاة توضيحية · ليست تحليلًا إنشائيًا معتمدًا**: الانحناء والألوان والالتواء والكابلات رسوم تعليمية فقط وليست قياسات هندسية.
-- **تحقق سابق:** فحص صيغة JavaScript، لقطات ثابتة لكل الفصول في Chromium، اختبارات واجهة (تشغيل، سرعة، فصول، استيراد تسجيل WAV، بدء/إلغاء التصدير) بدون أخطاء في الطرفية.
-- **لم يُتحقق بعد:** تصدير الفيديو الكامل لمدة ٢:٠٨ وفحصه بـ FFprobe، اختبار الصوت سماعياً، جودة صوت TTS على جهاز حقيقي.
+## Notes
+
+- `public/episodes/EP001-bridge-from-scratch/index.html` is generated; edit episode sources, not the artifact.
+- The original dialect script and timings are archived under `episodes/EP001-bridge-from-scratch/02_script/legacy/`.
+- No build step or network connection is required to play a generated standalone film.
+- Do not commit narration WAVs or exported videos.
