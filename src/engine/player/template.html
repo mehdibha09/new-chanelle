@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="%%LANG%%" dir="%%DIR%%">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>%%DOCUMENT_TITLE%%</title>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<canvas id="film" aria-label="%%FILM_ARIA%%"></canvas>
+
+<div id="cover"><div class="intro"><strong>%%COVER_KICKER%%</strong><h1>%%COVER_TITLE_HTML%%</h1></div><button id="start" data-icon="play" aria-label="%%COVER_ARIA%%"></button></div><header>
+  <div class="brand">
+    <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+      <rect x="4" y="4" width="36" height="36" rx="10" fill="#20242A"/>
+      <path d="M9 27h26" stroke="#F4F3EF" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M14 27v-7M30 27v-7" stroke="#FF8A00" stroke-width="3" stroke-linecap="round"/>
+      <path d="M14 20h16" stroke="#F4F3EF" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="22" cy="16" r="2.6" fill="#FF8A00"/>
+    </svg>
+    %%BRAND%%<span class="ep">%%EP_LABEL%%</span>
+  </div>
+  <button id="save" data-icon="download" title="تصدير الفيديو من المتصفح"><span>تصدير الفيديو</span></button>
+</header>
+
+<div id="overlay" aria-hidden="true">
+  <div id="scrim"></div>
+  %%DISCLAIMER_BLOCK%%
+  <div class="caption" id="caption">
+    <span class="tag"><i></i><span id="cap-tag">%%INITIAL_TAG%%</span></span>
+    <h1 id="cap-title">%%INITIAL_TITLE%%</h1>
+    <p id="cap-sub"></p>
+  </div>
+</div>
+
+<footer>
+  <div class="bar" id="bar" tabindex="0" role="slider" aria-label="وقت الفيديو" aria-valuemin="0">
+    <div id="hint" hidden></div>
+  </div>
+  <div class="controls">
+    <div class="row">
+      <button id="play" aria-label="تشغيل"></button>
+      <button id="restart" class="ctl" title="من البداية" aria-label="من البداية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5"/></svg></button>
+      <button id="sound" class="ctl" title="الصوت" aria-label="الصوت"></button>
+      <button id="narrator" class="ctl" title="التعليق الصوتي" aria-label="التعليق الصوتي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10.5v1.5a7 7 0 0 0 14 0v-1.5M12 19v2.5M9 21.5h6"/></svg></button>
+      <div id="clock"></div>
+    </div>
+    <div class="tools">
+      <button id="chapter" data-icon="list"><span>الفصول</span></button>
+      <button id="speed">1×</button>
+      <button id="full" data-icon="full" class="ctl" title="ملء الشاشة" aria-label="ملء الشاشة"></button>
+    </div>
+  </div>
+</footer>
+
+<div id="chapters" class="popup" hidden></div>
+<div id="speeds" class="popup" hidden></div>
+<div id="voices" class="popup" hidden>
+  <h4>التعليق الصوتي</h4>
+  <p>%%VOICES_COPY%%</p>
+  <select id="reader" aria-label="اختيار الصوت"></select>
+  <p id="voiceinfo"></p>
+  <input type="file" id="track" accept="audio/*" hidden>
+  <button id="loadVoice">استيراد تسجيل صوتي</button>
+  <button id="srt">تنزيل الترجمة · SRT</button>
+  <button id="script">تنزيل نص الراوي · TXT</button>
+</div>
+<div id="notice" role="status" hidden></div>
+
+<script>%%SCRIPT%%</script>
+</body>
+</html>

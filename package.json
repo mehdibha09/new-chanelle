@@ -3,8 +3,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "predev": "npm run films:build",
     "build": "next build",
+    "prebuild": "npm run films:build",
     "start": "next start",
+    "films:build": "node scripts/build-films.mjs",
+    "test": "node --test tests/*.test.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
@@ -20,6 +24,7 @@
     "@types/node": "22.19.15",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "esbuild": "^0.28.2",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
     "postcss": "8.5.23",
