@@ -1,0 +1,36 @@
+{
+  "id": "EP002",
+  "slug": "EP002-tunnel-through-earth",
+  "title": "نفق عبر الأرض",
+  "lang": "ar",
+  "dir": "rtl",
+  "audio": {
+    "dir": "/audio/EP002-native/parts"
+  },
+  "cover": {
+    "kicker": "تحدّي الفيزياء",
+    "titleHtml": "نفق <em>عبر الأرض</em>",
+    "ariaLabel": "تشغيل الفيلم"
+  },
+  "standalone": {
+    "documentTitle": "نفق عبر الأرض | Builder Studio · EP.002",
+    "filmAriaLabel": "فيلم تعليمي: نفق عبر الأرض",
+    "brand": "Builder Studio",
+    "epLabel": "EP. 002",
+    "initialTag": "EP.002",
+    "initialTitle": "أقصر طريق إلى الجانب الآخر",
+    "voicesCopy": "هذه الحلقة بلا تعليق صوتي مدمج. يمكنك استيراد تسجيل صوتي بديل.",
+    "disclaimer": "",
+    "exportName": "EP002-Tunnel-Through-the-Earth"
+  },
+  "studio": {
+    "documentTitle": "Tunnel Through the Earth · Builder Studio",
+    "documentDescription": "Preview the EP002 tunnel film with captions, layout and audio tools.",
+    "projectName": "Tunnel Through the Earth",
+    "notesSubtitle": "Tunnel Through the Earth · Arabic edition",
+    "notesBody": "Migrated from the EP002 Vite studio into the shared film engine. The script, scene timing and drawing remain the original episode's.",
+    "standaloneLabel": "Open standalone film",
+    "exportName": "Tunnel Through the Earth",
+    "srtName": "EP002-ar.srt"
+  }
+}
