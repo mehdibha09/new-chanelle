@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleHelp } from "lucide-react";
 import type { EpisodeDefinition } from "@/engine/types";
+import type { EpisodeEntry } from "@/episodes/registry";
 import { createRenderer } from "@/engine/renderer";
 import { createTimeline, sceneIndexAt, sourceTime } from "@/engine/timeline";
 import { buildSrtBlob } from "@/engine/captions";
@@ -53,7 +54,13 @@ const parseTab = (value: unknown) =>
 
 const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
-export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
+export function StudioApp({
+  episode,
+  entries,
+}: {
+  episode: EpisodeDefinition;
+  entries: EpisodeEntry[];
+}) {
   const [pilot, setPilot] = useState("");
   const [dialog, setDialog] = useState("");
   const [name, setName] = useState(episode.studio.projectName);
@@ -369,6 +376,12 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
       : null;
   const totalDirty = captions.count + layoutHistory.dirtyCount;
 
+  const switchEpisode = (slug: string) => {
+    if (slug === episode.slug) return;
+    const entry = entries.find((item) => item.slug === slug);
+    if (entry) window.location.assign(entry.href);
+  };
+
   if (pilot)
     return (
       <iframe
@@ -383,6 +396,9 @@ export function StudioApp({ episode }: { episode: EpisodeDefinition }) {
     <>
       <StudioHeader
         name={name}
+        entries={entries}
+        episodeSlug={episode.slug}
+        onSwitchEpisode={switchEpisode}
         dirty={totalDirty}
         saving={saving}
         onSave={saveEdits}
