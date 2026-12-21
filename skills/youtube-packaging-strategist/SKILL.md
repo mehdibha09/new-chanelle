@@ -1,13 +1,12 @@
 ---
 name: youtube-packaging-strategist
 description: >
-  Develop high-curiosity, accurate, original YouTube packaging
-  for Mehdi's Arabic educational engineering animation channel.
-  Analyze complete video scripts, identify curiosity gaps,
-  research competitors when browsing is available, develop
-  Arabic titles, create thumbnail concepts, write detailed
-  English image-generation prompts, optimize viewer expectation,
-  and deliver a complete YouTube publishing package.
+  Use when developing or auditing YouTube packaging for Mehdi's
+  Arabic educational engineering animation channel: titles,
+  thumbnail concepts, English image-generation prompts, video
+  descriptions, chapters, tags, pinned comments, A/B tests and
+  post-publish analysis. Also use when asked to improve or
+  critique an existing description, chapter list or tag list.
 ---
 
 # YOUTUBE PACKAGING STRATEGIST
@@ -458,6 +457,14 @@ Evaluate existing title-thumbnail combinations
 or generated thumbnail images.
 
 Inspect visual weaknesses and suggest exact improvements.
+
+## METADATA
+
+Refine or audit an existing description, chapter list,
+tags or hashtags.
+
+Return corrected copy-paste-ready Arabic blocks plus
+a short list of concrete problems fixed.
 
 ## POST-PUBLISH
 
@@ -1358,30 +1365,48 @@ Two strategically distinct alternatives.
 
 ## C. Description
 
-Write a natural Arabic YouTube description.
+Write a natural Arabic YouTube description as a
+copy-paste-ready block in this order:
 
-The first two lines should create curiosity.
+1. Two-line hook. The first two lines are all that
+   appears before "more" on mobile. Put the concrete
+   number, contrast or unresolved question there.
+   Do not start with "في هذا الفيديو".
+2. Short promise paragraph (2-4 lines): the journey
+   and what changes along the way.
+3. Curiosity bullets: 6-9 short questions beginning
+   with "لماذا / كيف / ماذا". Use the script's actual
+   questions; do not spoil the full answer.
+4. One optional engagement question tied to the
+   episode's thought experiment. Do not reveal a
+   secret word or hidden audience reward.
+5. Chapters: first timestamp 00:00, at least 3
+   chapters, each at least 10 seconds, timestamps
+   taken from the final exported timing data, not
+   invented. Use curiosity-oriented Arabic titles.
+6. Channel line and natural subscription invitation.
+7. Educational disclaimer when the subject involves
+   real-world engineering design, safety, health,
+   finance or other specialized professional advice.
+8. Three relevant hashtags on the last line.
 
-Then communicate:
+Description rules:
 
-- Starting challenge
-- Main journey
-- Surprising discoveries
-- What the viewer will understand
-- Channel philosophy
-- Natural subscription invitation
+- Use clear Arabic and keep one register throughout
+  (default clear MSA with light warmth). Do not mix
+  dialect and MSA in the same description.
+- Include the main search terms naturally in the
+  first paragraph; avoid keyword stuffing.
+- Keep paragraphs short with blank lines between
+  blocks so the description is readable on mobile.
+- Do not hide the chapter list only in a separate
+  field: the ready-to-publish description block
+  must contain the chapters.
+- Avoid revealing the complete solution or a hidden
+  secret word.
 
-Include relevant keywords naturally.
-
-Avoid keyword stuffing.
-
-Avoid revealing the complete solution unnecessarily.
-
-Avoid disclosing secret words or hidden audience rewards.
-
-Include an educational disclaimer when the subject
-involves real-world engineering design, safety or
-specialized professional calculations.
+When asked to improve an existing description,
+return the corrected full block, not only advice.
 
 ## D. Chapters
 
@@ -1397,15 +1422,52 @@ If timestamps are unavailable, use placeholders.
 
 If final timestamps are supplied, use them accurately.
 
+YouTube only displays chapters when the first timestamp
+is 00:00, there are at least three chapters, and each
+chapter is at least 10 seconds long.
+
 ## E. Tags
 
-Provide a compact comma-separated list of relevant
-Arabic and English tags.
+Provide one copy-paste-ready comma-separated list
+within YouTube's 500-character total tag limit.
 
-Avoid irrelevant popular keywords.
+Composition and order:
 
-Keep the list within YouTube's applicable metadata
-limits when known.
+- Start with 3-5 core Arabic topic tags that describe
+  the whole video (for example: جسر, بناء جسر,
+  كيف تعمل الجسور).
+- Then 8-15 specific Arabic tags from the episode's
+  real mechanisms, objects and questions.
+- End with 4-6 English technical terms only when they
+  help classify the topic or match how it is searched
+  (for example: bridge engineering, cable stayed
+  bridge). Do not add a full English translation of
+  the tag list.
+- Avoid generic high-competition tags such as علوم,
+  فيزياء, ترفيه or كيف تعمل الأشياء unless the episode
+  is genuinely about that broad category.
+- Avoid duplicate variants of the same term
+  (جسر / الجسور / جسور). Choose the forms viewers
+  actually search and keep the list clean.
+- Put the most important Arabic terms first for
+  clarity; do not promise that tag order guarantees
+  ranking.
+
+When explaining tags, be accurate:
+
+- Tags are a minor discovery signal compared with the
+  title, thumbnail, opening seconds and description.
+- English tags do not make an Arabic video appear to
+  English-speaking viewers. Language and audience are
+  set mainly by the title, description, audio, channel
+  language and viewer behavior.
+- Use English tags only as technical classifiers, not
+  as a second translated tag list.
+
+When asked to audit existing tags, name concrete
+problems (generic tags, repeated forms, missing core
+terms, too many English tags, exceeding 500 characters)
+and return a corrected copy-paste-ready list.
 
 ## F. Hashtags
 
@@ -1813,6 +1875,17 @@ Before delivering the response, verify:
     hypotheses.
 
 [ ] The description is ready to publish.
+
+[ ] The description includes a mobile-visible two-line
+    hook, chapters with real timestamps, disclaimer
+    and hashtags.
+
+[ ] Tags are Arabic-first, specific, within 500
+    characters, with at most 4-6 English technical
+    terms and no generic duplicates.
+
+[ ] Existing metadata audits return a corrected
+    copy-paste-ready version, not only comments.
 
 [ ] Chapters correspond to actual script scenes.
 

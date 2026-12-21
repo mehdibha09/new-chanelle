@@ -315,7 +315,38 @@ labeled interpretations.
 Provide the analysis in Arabic.
 ```
 
-## 6. Production workflow
+## 7. Metadata refinement — description / chapters / tags
+
+```text
+Use the YouTube Packaging Strategist skill.
+
+MODE: METADATA
+
+Here is my current YouTube description / tags:
+[PASTE CURRENT COPY]
+
+Here is the final video timing or chapter data:
+[PASTE SCENE TIMESTAMPS OR WRITE "NOT AVAILABLE"]
+
+Improve the metadata:
+- Rewrite the description in Arabic with a strong first
+  two-line mobile hook, short paragraphs, curiosity
+  bullets, chapters with real timestamps, channel line,
+  disclaimer if needed and three hashtags.
+- Keep one Arabic register throughout; do not mix
+  dialect and MSA.
+- Audit the tags: Arabic-first core terms, specific
+  episode terms, at most 4-6 English technical terms,
+  no generic high-competition tags, no duplicate forms,
+  within YouTube's 500-character limit.
+- Return the corrected description and tags as
+  copy-paste-ready blocks, then list the concrete
+  fixes in a short bullet list.
+
+Do not invent timestamps or performance data.
+```
+
+## 8. Production workflow
 
 ```text
           VIDEO IDEA
