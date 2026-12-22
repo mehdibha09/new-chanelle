@@ -5,6 +5,12 @@ const noStore = [{ key: "Cache-Control", value: "no-store" }];
 const nextConfig: NextConfig = {
   // The dev preview is proxied under <port>-<sandbox>.e2b.app.
   allowedDevOrigins: ["*.e2b.app"],
+  // Audio used by the episode soundtrack is imported as asset URLs.
+  turbopack: {
+    rules: {
+      "*.mp3": { type: "asset" },
+    },
+  },
   async headers() {
     // The HTML shell must never be cached: a stale shell points at chunk URLs
     // from an older build, and the page then dies with "X is not defined" or

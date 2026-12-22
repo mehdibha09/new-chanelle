@@ -87,7 +87,7 @@ for (const dir of episodeDirs()) {
     write: false,
     outdir,
     entryNames: "standalone",
-    loader: { ".woff2": "dataurl", ".jpg": "dataurl", ".png": "dataurl" },
+    loader: { ".woff2": "dataurl", ".jpg": "dataurl", ".png": "dataurl", ".mp3": "dataurl" },
     alias: { "@": path.join(root, "src") },
     legalComments: "none",
   });

@@ -19,17 +19,17 @@
     "brand": "Builder Studio",
     "epLabel": "EP. 002",
     "initialTag": "EP.002",
-    "initialTitle": "أقصر طريق إلى الجانب الآخر",
+    "initialTitle": "ماذا لو سقطت عبر الأرض؟",
     "voicesCopy": "هذه الحلقة بلا تعليق صوتي مدمج. يمكنك استيراد تسجيل صوتي بديل.",
     "disclaimer": "",
     "exportName": "EP002-Tunnel-Through-the-Earth"
   },
   "studio": {
     "documentTitle": "Tunnel Through the Earth · Builder Studio",
-    "documentDescription": "Preview the EP002 tunnel film with captions, layout and audio tools.",
+    "documentDescription": "Preview the expanded EP002 tunnel film with captions, layout and audio tools.",
     "projectName": "Tunnel Through the Earth",
-    "notesSubtitle": "Tunnel Through the Earth · Arabic edition",
-    "notesBody": "Migrated from the EP002 Vite studio into the shared film engine. The script, scene timing and drawing remain the original episode's.",
+    "notesSubtitle": "Tunnel Through the Earth · expanded Arabic cut",
+    "notesBody": "Expanded EP002 cut with a cold open, the race interlude and full sound design, rendered by the shared film engine.",
     "standaloneLabel": "Open standalone film",
     "exportName": "Tunnel Through the Earth",
     "srtName": "EP002-ar.srt"

@@ -1,7 +1,7 @@
 import type { SceneDraw } from "../../../engine/types.ts";
 import { drawScene } from "./frame.ts";
 
-// The migrated EP002 renderer is a single deterministic frame function that
-// reads its scene index from the narration clock. Every episode scene entry
-// points at it so the engine can dispatch by scene as usual.
-export const scenes: SceneDraw[] = Array.from({ length: 11 }, () => drawScene);
+// The expanded EP002 renderer is one deterministic frame function that reads
+// its scene index and visual key from the narration clock: cold open, the nine
+// original chapters, the race interlude, then the final two chapters (13 total).
+export const scenes: SceneDraw[] = Array.from({ length: 13 }, () => drawScene);

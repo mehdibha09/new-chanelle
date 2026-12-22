@@ -2549,6 +2549,29 @@ ${c.text}
     const sceneList = narration.scenes;
     const TOTAL = narration.total;
     const renderer = createRenderer(episode2);
+    const soundtrack = episode2.soundtrack ? episode2.soundtrack() : null;
+    let soundtrackOn = false;
+    function soundtrackState(t) {
+      const idx = sceneAt(t);
+      const sc = sceneList[idx];
+      const info = beatAt(narration, t);
+      return {
+        playing,
+        mute: muted,
+        vi: sc.vi ?? idx,
+        b: info.idx + Math.min(1, (t - info.beat.start) / Math.max(1e-3, info.beat.end - info.beat.start)),
+        p: clamp((t - sc.start) / Math.max(1e-3, sc.end - sc.start), 0, 1)
+      };
+    }
+    function updateSoundtrack(t) {
+      if (!soundtrack) return;
+      if (!soundtrackOn) {
+        if (!playing && !recording) return;
+        soundtrack.ensure(ac ?? void 0);
+        soundtrackOn = true;
+      }
+      soundtrack.update(t, soundtrackState(t));
+    }
     const normT = (t) => clamp(t, 0, TOTAL - 1e-3);
     const sceneAt = (t) => sceneIndexAt(narration, t);
     document.querySelectorAll("[data-icon]").forEach((el) => {
@@ -2921,20 +2944,25 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
         bus.connect(ac.destination);
         dest = ac.createMediaStreamDestination();
         bus.connect(dest);
-        [130.81, 196, 261.63, 329.63].forEach((freq, i) => {
-          const o = ac.createOscillator();
-          const g = ac.createGain();
-          const lfo = ac.createOscillator();
-          const d = ac.createGain();
-          o.frequency.value = freq;
-          g.gain.value = 0.018 / (1 + i * 0.35);
-          lfo.frequency.value = 0.05 + i * 0.017;
-          d.gain.value = g.gain.value * 0.85;
-          lfo.connect(d).connect(g.gain);
-          o.connect(g).connect(bus);
-          lfo.start();
-          o.start();
-        });
+        if (!soundtrack)
+          [130.81, 196, 261.63, 329.63].forEach((freq, i) => {
+            const o = ac.createOscillator();
+            const g = ac.createGain();
+            const lfo = ac.createOscillator();
+            const d = ac.createGain();
+            o.frequency.value = freq;
+            g.gain.value = 0.018 / (1 + i * 0.35);
+            lfo.frequency.value = 0.05 + i * 0.017;
+            d.gain.value = g.gain.value * 0.85;
+            lfo.connect(d).connect(g.gain);
+            o.connect(g).connect(bus);
+            lfo.start();
+            o.start();
+          });
+        if (soundtrack) {
+          soundtrack.ensure(ac);
+          soundtrackOn = true;
+        }
         void preloadAllParts();
       } catch {
         ac = null;
@@ -2952,6 +2980,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
       } else {
         syncNarration();
       }
+      if (soundtrackOn) updateSoundtrack(position);
     }
     soundBtn.onclick = () => {
       muted = !muted;
@@ -3000,6 +3029,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
       renderAt(t, alsoOutput ? outputCanvas : null);
       updateChrome(t);
       speakCurrent(t);
+      updateSoundtrack(t);
     }
     function updateCaption(t) {
       const state2 = captionStateAt(narration, t);
@@ -3204,6 +3234,10 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
         if (dest && dest.stream.getAudioTracks().length) {
           stream.addTrack(dest.stream.getAudioTracks()[0].clone());
         }
+        if (soundtrack && dest) {
+          soundtrack.ensure(ac ?? void 0);
+          soundtrack.attach(dest);
+        }
         recordChunks = [];
         recordingCanceled = false;
         let rec;
@@ -3225,6 +3259,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
           if (e.data && e.data.size) recordChunks.push(e.data);
         };
         rec.onstop = () => {
+          if (soundtrack && dest) soundtrack.detach(dest);
           stream.getTracks().forEach((tr) => tr.stop());
           if (recordingCanceled) return;
           if (!recordChunks.length) {

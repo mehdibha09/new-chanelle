@@ -2,7 +2,7 @@ import { ar, clamp, fmt } from "../canvas/math.ts";
 import { buildSrtBlob, captionStateAt } from "../captions.ts";
 import { resolvePartUrl } from "../narration.ts";
 import { createRenderer } from "../renderer.ts";
-import { createTimeline, sceneIndexAt } from "../timeline.ts";
+import { beatAt, createTimeline, sceneIndexAt } from "../timeline.ts";
 import type { EpisodeDefinition, NarrationPart } from "../types.ts";
 
 const ICONS = {
@@ -75,6 +75,29 @@ export function startStandaloneFilm(episode: EpisodeDefinition) {
   const sceneList = narration.scenes;
   const TOTAL = narration.total;
   const renderer = createRenderer(episode);
+  const soundtrack = episode.soundtrack ? episode.soundtrack() : null;
+  let soundtrackOn = false;
+  function soundtrackState(t: number) {
+    const idx = sceneAt(t);
+    const sc = sceneList[idx];
+    const info = beatAt(narration, t);
+    return {
+      playing,
+      mute: muted,
+      vi: sc.vi ?? idx,
+      b: info.idx + Math.min(1, (t - info.beat.start) / Math.max(0.001, info.beat.end - info.beat.start)),
+      p: clamp((t - sc.start) / Math.max(0.001, sc.end - sc.start), 0, 1),
+    };
+  }
+  function updateSoundtrack(t: number) {
+    if (!soundtrack) return;
+    if (!soundtrackOn) {
+      if (!playing && !recording) return;
+      soundtrack.ensure(ac ?? undefined);
+      soundtrackOn = true;
+    }
+    soundtrack.update(t, soundtrackState(t));
+  }
   const normT = (t: number) => clamp(t, 0, TOTAL - 0.001);
   const sceneAt = (t: number) => sceneIndexAt(narration, t);
 
@@ -485,7 +508,8 @@ export function startStandaloneFilm(episode: EpisodeDefinition) {
       bus.connect(ac.destination);
       dest = ac.createMediaStreamDestination();
       bus.connect(dest);
-      [130.81, 196, 261.63, 329.63].forEach((freq, i) => {
+      if (!soundtrack)
+        [130.81, 196, 261.63, 329.63].forEach((freq, i) => {
         const o = ac!.createOscillator();
         const g = ac!.createGain();
         const lfo = ac!.createOscillator();
@@ -499,6 +523,10 @@ export function startStandaloneFilm(episode: EpisodeDefinition) {
         lfo.start();
         o.start();
       });
+      if (soundtrack) {
+        soundtrack.ensure(ac);
+        soundtrackOn = true;
+      }
       void preloadAllParts();
     } catch {
       ac = null;
@@ -516,6 +544,7 @@ export function startStandaloneFilm(episode: EpisodeDefinition) {
     } else {
       syncNarration();
     }
+    if (soundtrackOn) updateSoundtrack(position);
   }
   soundBtn.onclick = () => {
     muted = !muted;
@@ -576,6 +605,7 @@ export function startStandaloneFilm(episode: EpisodeDefinition) {
     renderAt(t, alsoOutput ? outputCanvas : null);
     updateChrome(t);
     speakCurrent(t);
+    updateSoundtrack(t);
   }
   function updateCaption(t: number) {
     const state = captionStateAt(narration, t);
@@ -791,6 +821,10 @@ export function startStandaloneFilm(episode: EpisodeDefinition) {
       if (dest && dest.stream.getAudioTracks().length) {
         stream.addTrack(dest.stream.getAudioTracks()[0].clone());
       }
+      if (soundtrack && dest) {
+        soundtrack.ensure(ac ?? undefined);
+        soundtrack.attach(dest);
+      }
       recordChunks = [];
       recordingCanceled = false;
       let rec: MediaRecorder;
@@ -812,6 +846,7 @@ export function startStandaloneFilm(episode: EpisodeDefinition) {
         if (e.data && e.data.size) recordChunks.push(e.data);
       };
       rec.onstop = () => {
+        if (soundtrack && dest) soundtrack.detach(dest);
         stream.getTracks().forEach((tr) => tr.stop());
         if (recordingCanceled) return;
         if (!recordChunks.length) {

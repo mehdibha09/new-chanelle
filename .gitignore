@@ -53,6 +53,9 @@ test-results/
 *.mp3
 # EP001 voiceover is a source dependency for preview and reproducible export.
 !episodes/EP001-paper-bridge/07_voiceover/*.mp3
+# EP002 expanded cut sound design (inlined into its standalone film at build time)
+!src/episodes/EP002-tunnel-through-earth/audio/music/*.mp3
+!src/episodes/EP002-tunnel-through-earth/audio/sfx/*.mp3
 *.aac
 
 # EP001 QA scratch and render intermediates

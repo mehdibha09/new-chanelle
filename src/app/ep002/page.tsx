@@ -7,9 +7,9 @@ export const metadata = {
 };
 
 /*
- * EP.002 ships as a self-contained Vite/React studio built with
- * vite-plugin-singlefile and served from public/episodes/EP002-tunnel-through-earth.
- * This route only frames it so the Next.js preview exposes the episode at /ep002;
+ * EP.002 ships as a self-contained single-file film built from the shared
+ * engine and served from public/episodes/EP002-tunnel-through-earth.
+ * This route frames it so the Next.js preview exposes the episode at /ep002;
  * the standalone file stays usable on its own (see the header link).
  */
 const film = "/episodes/EP002-tunnel-through-earth/index.html";
@@ -42,7 +42,7 @@ export default function EpisodeTwo() {
             Builder Studio · EP.002 — نفق عبر الأرض
           </strong>
           <span style={{ color: "#a0a1ac", fontSize: 12 }}>
-            ٩:٠٠ · ١١ فصلًا · ماذا لو حفرت نفقًا عبر الأرض وقفزت فيه؟
+            ٩:٥٨ · ١٣ فصلًا · ماذا لو سقطت عبر الأرض؟
           </span>
         </div>
         <nav style={{ display: "flex", gap: 8 }}>

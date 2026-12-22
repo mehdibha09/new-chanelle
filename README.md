@@ -44,7 +44,7 @@ The standalone artifact is deterministic: the same sources produce the same byte
 | `scripts/build-films.mjs` | Deterministic esbuild-based standalone film builder. |
 | `public/audio/EP001-native/parts/` | Local narration WAV parts (not tracked). |
 | `episodes/EP001-bridge-from-scratch/` | Scripts, QA tools, exports and archived EP001 records (closed). |
-| `episodes/EP002-tunnel-through-earth/` | EP002 source script, timings, manifest and original Vite studio, kept as reference for the migrated engine module. |
+| `episodes/EP002-tunnel-through-earth/` | EP002 script, timings, manifest and references. |
 
 ## Editing in Studio
 

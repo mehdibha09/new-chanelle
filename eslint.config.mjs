@@ -12,5 +12,6 @@ export default defineConfig([
     // Episode studios are standalone Vite apps with their own toolchain.
     "episodes/*/studio/**",
     "episodes/*/_qa/**",
+    ".cache/**",
   ]),
 ]);
