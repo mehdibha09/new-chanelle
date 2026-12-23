@@ -4631,19 +4631,20 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
           circle(0, 0, 8, ink2);
           text(speed.toFixed(2) + " km/s", 0, 57, 23);
         });
-        if (i === 8 || v > 0) {
-          box(45, 120, 217, 243, white2, ink2, 4);
+        if (i === 8 || i === 4 && v > 0) {
+          const dy = i === 8 ? -55 : 0;
+          box(45, 120 + dy, 217, 243, white2, ink2, 4);
           label3(
             i === 8 ? "Air drag" : "Gravity",
             i === 8 ? "\u0645\u0642\u0627\u0648\u0645\u0629 \u0627\u0644\u0647\u0648\u0627\u0621" : "\u0627\u0644\u062C\u0627\u0630\u0628\u064A\u0629",
             152,
-            178
+            178 + dy
           );
           arrow3(
             152,
-            i === 8 ? 319 : 213,
+            i === 8 ? 319 + dy : 213,
             152,
-            i === 8 ? 212 : 338 - 40 * v,
+            i === 8 ? 212 + dy : 338 - 40 * v,
             orange2,
             9
           );
@@ -5168,8 +5169,8 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
           if (shown) {
             const wob = k === 3 ? Math.sin(t * 9) * 0.05 : 0;
             group(
-              140,
-              L.y + 36,
+              560,
+              L.y - 22,
               1,
               wob,
               () => text(k === 3 && !done ? "\u061F\u061F\u061F" : L.time, 0, 0, 24, k === 3 ? red : orange)
@@ -5210,6 +5211,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
       }
       if (i === 2) {
         const h = -175 + seg(b, 0, 7) * 130, depth = clamp((h + 181) / 181) * 6371, temp = interp(TEMP, depth), press = interp(PRESS, depth);
+        path(rr3(48, 34, 148, 392, 18), "#fffefa", ink, 3);
         thermo(122, 345, temp / 5400, 190);
         text(fmt2(temp) + "\xB0C", 122, 405, 24, red);
         c.fillStyle = "#ffffffcc";
@@ -5268,9 +5270,8 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
           if (bk > b) break;
           const yk = yAt(bk);
           line3(-30, yk, 30, yk, orange, 2.6);
-          rtext(arDigits(k) + "\u062B", -34, yk + 5, 15, orange);
         }
-        const w = win(b, 4, 8.3, 0.3);
+        const w = win(b, 5, 8.3, 0.3);
         if (w > 0.02) {
           c.globalAlpha = w;
           sticker("\u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0643\u0644 \u062B\u0627\u0646\u064A\u0629", -265, -150, w, { size: 18, tilt: -0.03 });
@@ -5309,28 +5310,12 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
           });
           c.globalAlpha = 1;
         }
-        if (b >= 5 && b < 6.99) {
-          const w = win(b, 5, 7, 0.25), cyc = (b - 5) % 1;
-          c.globalAlpha = w;
-          path(rr3(30, 120, 250, 190, 16), "#f7fafc", ink, 2.6);
-          line3(48, 262, 262, 262, "#9aa6b2", 4);
-          const cx = 70 + 150 * (cyc < 0.25 ? (cyc / 0.25) ** 2 * 0.15 : 0.15 + (cyc - 0.25) * 0.8 * 1.1);
-          group(cx, 262, 1, 0, () => {
-            path("M-28 -30H28V-6H-28Z", orange, ink, 3);
-            for (const wx of [-16, 16]) circle(wx, -3, 7, "#4b5665", ink, 2.5);
-          });
-          if (cyc < 0.25) arrow3(cx - 60, 232, cx - 36, 232, ink, 4);
-          else arrow3(cx + 40, 226, cx + 78, 226, red, 4);
-          text(cyc < 0.25 ? "\u062F\u0641\u0639\u0629\u2026" : "\u062B\u0645 \u062A\u0631\u0641\u0639 \u064A\u062F\u0643", 155, 155, 21);
-          text("\u0633\u0637\u062D \u0628\u0644\u0627 \u0627\u062D\u062A\u0643\u0627\u0643", 155, 295, 18, "#5a6672");
-          c.globalAlpha = 1;
-        }
-        sticker("\u2248 \u0662\u0663 \u0636\u0639\u0641 \u0633\u0631\u0639\u0629 \u0627\u0644\u0635\u0648\u062A!", 165, 150, win(b, 7.1, 9, 0.3), { size: 21, tilt: -0.04, fill: "#fff3e3" });
+        sticker("\u2248 \u0662\u0663 \u0636\u0639\u0641 \u0633\u0631\u0639\u0629 \u0627\u0644\u0635\u0648\u062A!", 790, 96, win(b, 7.1, 9, 0.3), { size: 21, tilt: -0.04, fill: "#fff3e3" });
       }
       if (i === 7) {
         c.save();
         c.translate(480, 270);
-        const pe = (eyv / 166) ** 2, w = win(b, 3, 7.4, 0.3);
+        const pe = (eyv / 166) ** 2, w = win(b, 3, 5, 0.3);
         if (w > 0.02) {
           c.globalAlpha = w;
           bar(-335, 120, 32, 150, 1 - pe, orange);
@@ -5343,10 +5328,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
         c.restore();
         const rf = win(b, 5, 6.7, 0.25);
         if (rf > 0.02) {
-          c.globalAlpha = rf;
-          circle(506, 482, 40 + 4 * Math.sin(t * 6), null, red, 5);
-          c.globalAlpha = 1;
-          sticker("\u0647\u0644 \u062A\u0631\u0649 \u0627\u0644\u0639\u0644\u0645\u061F", 790, 190, rf, { size: 24, tilt: 0.05 });
+          sticker("\u0647\u0644 \u062A\u0631\u0649 \u0627\u0644\u0639\u0644\u0645\u061F", 790, 120, rf, { size: 24, tilt: 0.05 });
         }
         sticker("\u0633\u0631\u0639\u062A\u0643 \u0635\u0641\u0631!", 790, 392, win(b, 6.7, 7.9, 0.2), { size: 24, tilt: -0.04 });
         sticker("\u062A\u0645\u0633\u0651\u0643!", 790, 130, win(b, 8, 9, 0.15), { size: 34, tilt: 0.06, fill: "#ffe2de", shadow: red });
@@ -5355,17 +5337,20 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
         const e = Math.exp(-4 * seg(b, 3, 8));
         c.save();
         c.translate(480, 270);
-        bar(-335, 120, 36, 150, e * e, "#ffb233");
-        text("\u0627\u0644\u0637\u0627\u0642\u0629", -317, 146, 17);
+        if (b < 5) {
+          const close = b >= 3;
+          bar(-335, close ? 200 : 120, 36, close ? 130 : 150, e * e, "#ffb233");
+          text("\u0627\u0644\u0637\u0627\u0642\u0629", -317, close ? 226 : 146, 17);
+        }
         c.restore();
-        sticker("\u0627\u0644\u0647\u0648\u0627\u0621 \u0639\u0627\u062F!", 790, 130, win(b, 3.6, 5.2, 0.2), { size: 25, tilt: 0.05, fill: "#ffe2de" });
+        sticker("\u0627\u0644\u0647\u0648\u0627\u0621 \u0639\u0627\u062F!", 790, 96, win(b, 3.6, 5.2, 0.2), { size: 25, tilt: 0.05, fill: "#ffe2de" });
         sticker("\u062A\u0633\u062A\u0642\u0631 \u0642\u0631\u0628 \u0627\u0644\u0645\u0631\u0643\u0632", 790, 130, win(b, 6.9, 8, 0.25), { size: 22, tilt: -0.03 });
         sticker("\u0646\u0641\u0631\u063A \u0627\u0644\u0646\u0641\u0642 \u0645\u0646 \u062C\u062F\u064A\u062F", 790, 130, win(b, 8, 9, 0.2), { size: 22, tilt: 0.03, fill: "#e9f8e4" });
         if (b < 3) sticker("\u0628\u0644\u0627 \u0646\u0647\u0627\u064A\u0629 \u267E", 790, 130, win(b, 1.1, 3, 0.3), { size: 24, tilt: 0.04 });
       }
       if (i === 9) {
         const seconds = Math.floor(2532 * seg(b, 1, 6.1)), yP = -158 * Math.cos(seconds / 2532 * pi) + 15;
-        const sw = win(b, 3.1, 7, 0.3);
+        const sw = win(b, 5, 7, 0.3);
         if (sw > 0.02) {
           c.globalAlpha = sw;
           line3(530, 72, 600, 72, ink, 6);
@@ -5395,24 +5380,26 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
           text("\u0642\u0645\u0631 \u0635\u0646\u0627\u0639\u064A", 565, 357, 17, orange);
           c.globalAlpha = 1;
         }
-        const gw = seg(b, 8.5, 8.9);
+        const gw = seg(b, 9.5, 9.8);
         if (gw > 0.01) {
           c.globalAlpha = gw;
-          const x0 = 640, y0 = 366, W2 = 250, H2 = 140, gx = (r) => x0 + r * W2, gyy = (g) => y0 - g / 11.5 * H2;
+          path(rr3(150, 46, 660, 450, 24), "#fffefa", ink, 4);
+          text("\u0627\u0644\u062C\u0627\u0630\u0628\u064A\u0629 \u062F\u0627\u062E\u0644 \u0627\u0644\u0623\u0631\u0636", 480, 96, 28);
+          const x0 = 250, y0 = 430, W2 = 480, H2 = 290, gx = (r) => x0 + r * W2, gyy = (g) => y0 - g / 11.5 * H2;
           path(`M${x0} ${y0 - H2 - 8}V${y0}H${x0 + W2 + 8}`, null, ink, 3.5);
           text("g", x0 - 14, y0 - H2 + 6, 20);
-          text("\u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0639\u0646 \u0627\u0644\u0645\u0631\u0643\u0632 \u2190", x0 + W2 / 2, y0 + 22, 15, "#5a6672");
+          text("\u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0639\u0646 \u0627\u0644\u0645\u0631\u0643\u0632 \u2190", x0 + W2 / 2, y0 + 36, 20, "#5a6672");
           c.setLineDash([7, 6]);
-          const uni = seg(b, 8.6, 9.3);
+          const uni = seg(b, 9.6, 10);
           line3(gx(0), gyy(0), gx(uni), gyy(9.81 * uni), "#5a6672", 3.5);
           c.setLineDash([]);
-          const pg = seg(b, 9.4, 10.8);
+          const pg = seg(b, 10, 10.7);
           if (pg > 0.01) {
             let d = "";
             for (let r = 0; r <= pg + 1e-6; r += 0.02) d += (r === 0 ? "M" : "L") + gx(r) + " " + gyy(interp(PREM, r));
             path(d, null, orange, 5);
           }
-          if (b > 10.2) sticker("\u062A\u0632\u062F\u0627\u062F!", gx(0.55), gyy(10.68) - 26, win(b, 10.2, 11, 0.2), { size: 18, tilt: -0.05, fill: "#fff3e3" });
+          if (b > 10.4) sticker("\u062A\u0632\u062F\u0627\u062F!", gx(0.55), gyy(10.68) - 34, win(b, 10.4, 11.2, 0.2), { size: 24, tilt: -0.05, fill: "#fff3e3" });
           c.globalAlpha = 1;
         }
       }
@@ -5421,7 +5408,9 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
         if (b >= 2.9 && b < 4.95) {
           const a = win(b, 2.9, 4.95, 0.25);
           c.globalAlpha = a;
-          path(rr3(130, 52, 700, 396, 24), "#fffefaf2", ink, 5);
+          c.fillStyle = "#fffefa";
+          c.fillRect(-40, -40, 1040, 620);
+          path(rr3(130, 52, 700, 396, 24), "#fffefa", ink, 5);
           text("\u0648\u0633\u064A\u0644\u0629 \u0646\u0642\u0644\u061F \u0628\u0634\u0631\u0637 \u0623\u0646 \u0646\u062D\u0644\u0651\u2026", 480, 104, 30, orange);
           const rows = ["\u0627\u0644\u062D\u0631\u0627\u0631\u0629", "\u0627\u0644\u0636\u063A\u0637", "\u062F\u0648\u0631\u0627\u0646 \u0627\u0644\u0623\u0631\u0636", "\u0645\u0642\u0627\u0648\u0645\u0629 \u0627\u0644\u0647\u0648\u0627\u0621", "\u062D\u0641\u0631 \u0661\u0662\u0667\u0664\u0662 \u0643\u0645"];
           rows.forEach((r, k) => {
@@ -5620,7 +5609,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
           text("\u0627\u0644\u062C\u0627\u0646\u0628 \u0627\u0644\u0622\u062E\u0631", 769, 436, 27);
           path("M706 448Q770 442 830 448", null, orange, 4);
           path("M685 433Q658 463 614 449M627 442L613 449L624 460", null, ink, 3);
-        } else {
+        } else if (b < 7) {
           text(
             ["\u0646\u0642\u0641\u0632\u061F", "\u0644\u062D\u0638\u0629\u2026", "\u0647\u0644 \u0633\u0646\u0635\u0644\u061F", "\u0623\u0645 \u0646\u062A\u0648\u0642\u0651\u0641\u061F", "\u0643\u0645 \u0645\u0646 \u0627\u0644\u0648\u0642\u062A\u061F"][Math.floor(b) - 5] || "\u061F",
             208,
@@ -5749,13 +5738,8 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
       });
       if (!thumb) {
         text(b >= 3 ? "12,742 km" : "", 734, 295, 33);
-        text(
-          b < 4 ? "\u062D\u0641\u0631\u0629 \u0635\u063A\u064A\u0631\u0629" : b < 7 ? "\u0622\u0644\u0629 \u0627\u0644\u062D\u0641\u0631" : "\u0623\u064A\u0646 \u0627\u062E\u062A\u0641\u062A\u061F",
-          236,
-          150,
-          22,
-          "#5b6068"
-        );
+        if (b < 4) text("\u062D\u0641\u0631\u0629 \u0635\u063A\u064A\u0631\u0629", 480, 190, 22, "#5b6068");
+        else if (b < 6) text("\u0622\u0644\u0629 \u0627\u0644\u062D\u0641\u0631", 620, 170, 22, "#5b6068");
       }
     } else if (i === 2) {
       group(480, thumb ? 285 : 306, thumb ? 1.38 : 1, 0, () => {
@@ -5780,7 +5764,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
           arrow3(99, h - 12, 30, h - 12);
         }
       });
-      if (!thumb) {
+      if (!thumb && !(b > 1.05 && b < 3)) {
         text(
           b < 3 ? "\u0627\u0644\u0642\u0634\u0631\u0629 \u0627\u0644\u0623\u0631\u0636\u064A\u0629" : b < 6 ? "\u062D\u0631\u0627\u0631\u0629 \u0648\u0636\u063A\u0637" : "\u0627\u0644\u0644\u0628 \u0627\u0644\u062E\u0627\u0631\u062C\u064A",
           773,
@@ -5837,9 +5821,9 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
         if (b >= 4 && b < 8.5 && !real) text("t = \u03C0 \u221A(R / g)", 724, 87, 29);
         if (real) {
           text("Klotz \xB7 2015", 724, 93, 19);
-          text("42:12", 325, 62, 24);
-          text("\u0643\u062B\u0627\u0641\u0629 \u0645\u0646\u062A\u0638\u0645\u0629", 325, 91, 18);
-          line3(279, 53, 371, 53, red, 3);
+          text("42:12", 80, 205, 24);
+          text("\u0643\u062B\u0627\u0641\u0629 \u0645\u0646\u062A\u0638\u0645\u0629", 80, 236, 18);
+          line3(44, 196, 116, 196, red, 3);
         }
       }
     } else {
@@ -5895,7 +5879,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
         }
         if (i === 4) y = -166 * Math.cos(seg(b, 1.7, 8) * 1.24);
         if (i === 6)
-          y = b < 3 ? 0 : 365 * seg(b, 3, 3.85) * (1 - seg(b, 5.7, 6.65));
+          y = 90 * seg(b, 3, 4.9) * (1 - seg(b, 5.9, 6.1));
         if (i === 7)
           y = 166 * Math.sin(pi * 0.5 * seg(b, 0, 6.3)) - 75 * seg(b, 8, 9);
         if (i === 8) {
@@ -5953,7 +5937,7 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
               "\u062F\u0648\u0631\u0627\u0646 \u0627\u0644\u0623\u0631\u0636",
               "\u0627\u0644\u0632\u062E\u0645 \u0627\u0644\u0632\u0627\u0648\u064A",
               "\u0646\u062A\u062C\u0627\u0647\u0644 \u0627\u0644\u062F\u0648\u0631\u0627\u0646",
-              "\u0627\u0644\u0646\u0641\u0642 \u062C\u0627\u0647\u0632",
+              b > 6.4 ? "" : "\u0627\u0644\u0646\u0641\u0642 \u062C\u0627\u0647\u0632",
               "\u0645\u062A\u0637\u0648\u0651\u0639!"
             ][Math.floor(b)],
             "\u0627\u0644\u0633\u0631\u0639\u0629",
@@ -5978,7 +5962,8 @@ ${sc.beats.filter((b) => !b.silent && !b.text.startsWith("[")).map((b) => b.text
               49,
               30
             );
-            if (b > 6) text("7.91 km/s", -299, 12, 30);
+            if (b >= 3)
+              text((7.91 * Math.sqrt(Math.max(0, 1 - (y / 166) ** 2))).toFixed(2) + " km/s", -299, 12, 30);
           }
           if (i === 5) {
             text((9.81 * Math.abs(y / 166)).toFixed(2) + " m/s\xB2", -296, 10, 27);

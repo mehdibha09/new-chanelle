@@ -392,19 +392,20 @@ export function cut(g: any) {
         circle(0, 0, 8, ink);
         text(speed.toFixed(2) + " km/s", 0, 57, 23);
       });
-      if (i === 8 || v > 0) {
-        box(45, 120, 217, 243, white, ink, 4);
+      if (i === 8 || (i === 4 && v > 0)) {
+        const dy = i === 8 ? -55 : 0;
+        box(45, 120 + dy, 217, 243, white, ink, 4);
         label(
           i === 8 ? "Air drag" : "Gravity",
           i === 8 ? "مقاومة الهواء" : "الجاذبية",
           152,
-          178,
+          178 + dy,
         );
         arrow(
           152,
-          i === 8 ? 319 : 213,
+          i === 8 ? 319 + dy : 213,
           152,
-          i === 8 ? 212 : 338 - 40 * v,
+          i === 8 ? 212 + dy : 338 - 40 * v,
           orange,
           9,
         );

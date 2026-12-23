@@ -529,7 +529,7 @@ export function drawFilm(
         const shown = done || (k === 3 && b >= 5);
         if (shown) {
           const wob = k === 3 ? Math.sin(t * 9) * 0.05 : 0;
-          group(140, L.y + 36, 1, wob, () =>
+          group(560, L.y - 22, 1, wob, () =>
             text(k === 3 && !done ? "؟؟؟" : L.time, 0, 0, 24, k === 3 ? red : orange),
           );
         }
@@ -577,6 +577,7 @@ export function drawFilm(
         depth = clamp((h + 181) / 181) * 6371,
         temp = interp(TEMP, depth),
         press = interp(PRESS, depth);
+      path(rr(48, 34, 148, 392, 18), "#fffefa", ink, 3);
       thermo(122, 345, temp / 5400, 190);
       text(fmt(temp) + "°C", 122, 405, 24, red);
       c.fillStyle = "#ffffffcc";
@@ -638,9 +639,8 @@ export function drawFilm(
         if (bk > b) break;
         const yk = yAt(bk);
         line(-30, yk, 30, yk, orange, 2.6);
-        rtext(arDigits(k) + "ث", -34, yk + 5, 15, orange);
       }
-      const w = win(b, 4.0, 8.3, 0.3);
+      const w = win(b, 5.0, 8.3, 0.3);
       if (w > 0.02) {
         c.globalAlpha = w;
         sticker("المسافة كل ثانية", -265, -150, w, { size: 18, tilt: -0.03 });
@@ -683,31 +683,13 @@ export function drawFilm(
         });
         c.globalAlpha = 1;
       }
-      if (b >= 5 && b < 6.99) {
-        // a cart on a frictionless surface keeps its speed
-        const w = win(b, 5, 7, 0.25),
-          cyc = (b - 5) % 1;
-        c.globalAlpha = w;
-        path(rr(30, 120, 250, 190, 16), "#f7fafc", ink, 2.6);
-        line(48, 262, 262, 262, "#9aa6b2", 4);
-        const cx = 70 + 150 * (cyc < 0.25 ? (cyc / 0.25) ** 2 * 0.15 : 0.15 + (cyc - 0.25) * 0.8 * 1.1);
-        group(cx, 262, 1, 0, () => {
-          path("M-28 -30H28V-6H-28Z", orange, ink, 3);
-          for (const wx of [-16, 16]) circle(wx, -3, 7, "#4b5665", ink, 2.5);
-        });
-        if (cyc < 0.25) arrow(cx - 60, 232, cx - 36, 232, ink, 4);
-        else arrow(cx + 40, 226, cx + 78, 226, red, 4);
-        text(cyc < 0.25 ? "دفعة…" : "ثم ترفع يدك", 155, 155, 21);
-        text("سطح بلا احتكاك", 155, 295, 18, "#5a6672");
-        c.globalAlpha = 1;
-      }
-      sticker("≈ ٢٣ ضعف سرعة الصوت!", 165, 150, win(b, 7.1, 9.0, 0.3), { size: 21, tilt: -0.04, fill: "#fff3e3" });
+      sticker("≈ ٢٣ ضعف سرعة الصوت!", 790, 96, win(b, 7.1, 9.0, 0.3), { size: 21, tilt: -0.04, fill: "#fff3e3" });
     }
     if (i === 7) {
       c.save();
       c.translate(480, 270);
       const pe = (eyv / 166) ** 2,
-        w = win(b, 3, 7.4, 0.3);
+        w = win(b, 3, 5.0, 0.3);
       if (w > 0.02) {
         c.globalAlpha = w;
         bar(-335, 120, 32, 150, 1 - pe, orange);
@@ -720,10 +702,7 @@ export function drawFilm(
       c.restore();
       const rf = win(b, 5, 6.7, 0.25);
       if (rf > 0.02) {
-        c.globalAlpha = rf;
-        circle(506, 482, 40 + 4 * Math.sin(t * 6), null, red, 5);
-        c.globalAlpha = 1;
-        sticker("هل ترى العلم؟", 790, 190, rf, { size: 24, tilt: 0.05 });
+        sticker("هل ترى العلم؟", 790, 120, rf, { size: 24, tilt: 0.05 });
       }
       sticker("سرعتك صفر!", 790, 392, win(b, 6.7, 7.9, 0.2), { size: 24, tilt: -0.04 });
       sticker("تمسّك!", 790, 130, win(b, 8.0, 9.0, 0.15), { size: 34, tilt: 0.06, fill: "#ffe2de", shadow: red });
@@ -732,10 +711,13 @@ export function drawFilm(
       const e = Math.exp(-4 * seg(b, 3, 8));
       c.save();
       c.translate(480, 270);
-      bar(-335, 120, 36, 150, e * e, "#ffb233");
-      text("الطاقة", -317, 146, 17);
+      if (b < 5) {
+        const close = b >= 3;
+        bar(-335, close ? 200 : 120, 36, close ? 130 : 150, e * e, "#ffb233");
+        text("الطاقة", -317, close ? 226 : 146, 17);
+      }
       c.restore();
-      sticker("الهواء عاد!", 790, 130, win(b, 3.6, 5.2, 0.2), { size: 25, tilt: 0.05, fill: "#ffe2de" });
+      sticker("الهواء عاد!", 790, 96, win(b, 3.6, 5.2, 0.2), { size: 25, tilt: 0.05, fill: "#ffe2de" });
       sticker("تستقر قرب المركز", 790, 130, win(b, 6.9, 8.0, 0.25), { size: 22, tilt: -0.03 });
       sticker("نفرغ النفق من جديد", 790, 130, win(b, 8.0, 9.0, 0.2), { size: 22, tilt: 0.03, fill: "#e9f8e4" });
       if (b < 3) sticker("بلا نهاية ♾", 790, 130, win(b, 1.1, 3.0, 0.3), { size: 24, tilt: 0.04 });
@@ -743,7 +725,7 @@ export function drawFilm(
     if (i === 9) {
       const seconds = Math.floor(2532 * seg(b, 1, 6.1)),
         yP = -158 * Math.cos((seconds / 2532) * pi) + 15;
-      const sw = win(b, 3.1, 7.0, 0.3);
+      const sw = win(b, 5.0, 7.0, 0.3);
       if (sw > 0.02) {
         c.globalAlpha = sw;
         line(530, 72, 600, 72, ink, 6);
@@ -774,29 +756,31 @@ export function drawFilm(
         c.globalAlpha = 1;
       }
       // gravity vs distance from the centre
-      const gw = seg(b, 8.5, 8.9);
+      const gw = seg(b, 9.5, 9.8);
       if (gw > 0.01) {
         c.globalAlpha = gw;
-        const x0 = 640,
-          y0 = 366,
-          W = 250,
-          H = 140,
+        path(rr(150, 46, 660, 450, 24), "#fffefa", ink, 4);
+        text("الجاذبية داخل الأرض", 480, 96, 28);
+        const x0 = 250,
+          y0 = 430,
+          W = 480,
+          H = 290,
           gx = (r) => x0 + r * W,
           gyy = (g) => y0 - (g / 11.5) * H;
         path(`M${x0} ${y0 - H - 8}V${y0}H${x0 + W + 8}`, null, ink, 3.5);
         text("g", x0 - 14, y0 - H + 6, 20);
-        text("المسافة عن المركز ←", x0 + W / 2, y0 + 22, 15, "#5a6672");
+        text("المسافة عن المركز ←", x0 + W / 2, y0 + 36, 20, "#5a6672");
         c.setLineDash([7, 6]);
-        const uni = seg(b, 8.6, 9.3);
+        const uni = seg(b, 9.6, 10);
         line(gx(0), gyy(0), gx(uni), gyy(9.81 * uni), "#5a6672", 3.5);
         c.setLineDash([]);
-        const pg = seg(b, 9.4, 10.8);
+        const pg = seg(b, 10, 10.7);
         if (pg > 0.01) {
           let d = "";
           for (let r = 0; r <= pg + 1e-6; r += 0.02) d += (r === 0 ? "M" : "L") + gx(r) + " " + gyy(interp(PREM, r));
           path(d, null, orange, 5);
         }
-        if (b > 10.2) sticker("تزداد!", gx(0.55), gyy(10.68) - 26, win(b, 10.2, 11, 0.2), { size: 18, tilt: -0.05, fill: "#fff3e3" });
+        if (b > 10.4) sticker("تزداد!", gx(0.55), gyy(10.68) - 34, win(b, 10.4, 11.2, 0.2), { size: 24, tilt: -0.05, fill: "#fff3e3" });
         c.globalAlpha = 1;
       }
     }
@@ -805,7 +789,9 @@ export function drawFilm(
       if (b >= 2.9 && b < 4.95) {
         const a = win(b, 2.9, 4.95, 0.25);
         c.globalAlpha = a;
-        path(rr(130, 52, 700, 396, 24), "#fffefaf2", ink, 5);
+        c.fillStyle = "#fffefa";
+        c.fillRect(-40, -40, 1040, 620);
+        path(rr(130, 52, 700, 396, 24), "#fffefa", ink, 5);
         text("وسيلة نقل؟ بشرط أن نحلّ…", 480, 104, 30, orange);
         const rows = ["الحرارة", "الضغط", "دوران الأرض", "مقاومة الهواء", "حفر ١٢٧٤٢ كم"];
         rows.forEach((r, k) => {
@@ -1013,7 +999,7 @@ export function drawFilm(
         text("الجانب الآخر", 769, 436, 27);
         path("M706 448Q770 442 830 448", null, orange, 4);
         path("M685 433Q658 463 614 449M627 442L613 449L624 460", null, ink, 3);
-      } else {
+      } else if (b < 7) {
         text(
           ["نقفز؟", "لحظة…", "هل سنصل؟", "أم نتوقّف؟", "كم من الوقت؟"][
             Math.floor(b) - 5
@@ -1148,13 +1134,8 @@ export function drawFilm(
     });
     if (!thumb) {
       text(b >= 3 ? "12,742 km" : "", 734, 295, 33);
-      text(
-        b < 4 ? "حفرة صغيرة" : b < 7 ? "آلة الحفر" : "أين اختفت؟",
-        236,
-        150,
-        22,
-        "#5b6068",
-      );
+      if (b < 4) text("حفرة صغيرة", 480, 190, 22, "#5b6068");
+      else if (b < 6) text("آلة الحفر", 620, 170, 22, "#5b6068");
     }
   } else if (i === 2) {
     group(480, thumb ? 285 : 306, thumb ? 1.38 : 1, 0, () => {
@@ -1179,7 +1160,7 @@ export function drawFilm(
         arrow(99, h - 12, 30, h - 12);
       }
     });
-    if (!thumb) {
+    if (!thumb && !(b > 1.05 && b < 3)) {
       text(
         b < 3 ? "القشرة الأرضية" : b < 6 ? "حرارة وضغط" : "اللب الخارجي",
         773,
@@ -1232,9 +1213,9 @@ export function drawFilm(
       if (b >= 4 && b < 8.5 && !real) text("t = π √(R / g)", 724, 87, 29);
       if (real) {
         text("Klotz · 2015", 724, 93, 19);
-        text("42:12", 325, 62, 24);
-        text("كثافة منتظمة", 325, 91, 18);
-        line(279, 53, 371, 53, red, 3);
+        text("42:12", 80, 205, 24);
+        text("كثافة منتظمة", 80, 236, 18);
+        line(44, 196, 116, 196, red, 3);
       }
     }
   } else {
@@ -1294,7 +1275,7 @@ export function drawFilm(
       }
       if (i === 4) y = -166 * Math.cos(seg(b, 1.7, 8) * 1.24);
       if (i === 6)
-        y = b < 3 ? 0 : 365 * seg(b, 3, 3.85) * (1 - seg(b, 5.7, 6.65));
+        y = 90 * seg(b, 3, 4.9) * (1 - seg(b, 5.9, 6.1));
       if (i === 7)
         y = 166 * Math.sin(pi * 0.5 * seg(b, 0, 6.3)) - 75 * seg(b, 8, 9);
       if (i === 8) {
@@ -1359,7 +1340,7 @@ export function drawFilm(
             "دوران الأرض",
             "الزخم الزاوي",
             "نتجاهل الدوران",
-            "النفق جاهز",
+            b > 6.4 ? "" : "النفق جاهز",
             "متطوّع!",
           ][Math.floor(b)],
           "السرعة",
@@ -1385,7 +1366,8 @@ export function drawFilm(
             49,
             30,
           );
-          if (b > 6) text("7.91 km/s", -299, 12, 30);
+          if (b >= 3)
+            text((7.91 * Math.sqrt(Math.max(0, 1 - (y / 166) ** 2))).toFixed(2) + " km/s", -299, 12, 30);
         }
         if (i === 5) {
           text((9.81 * Math.abs(y / 166)).toFixed(2) + " m/s²", -296, 10, 27);
